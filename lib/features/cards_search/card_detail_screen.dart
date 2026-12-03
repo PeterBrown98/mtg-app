@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,7 +10,9 @@ import '../../core/providers.dart';
 import '../../core/scryfall/scryfall_links.dart';
 import '../../core/settings/settings.dart';
 import '../../core/theme/app_theme.dart';
+import '../../shared/widgets/add_to_sheet.dart';
 import '../../shared/widgets/card_image.dart';
+import '../../shared/widgets/flippable_card_image.dart';
 import '../../shared/widgets/mana_symbols.dart';
 import 'data/card_detail.dart';
 import 'search_labels.dart';
@@ -84,7 +84,7 @@ class _DetailBody extends ConsumerWidget {
             constraints: const BoxConstraints(maxWidth: 320),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 40),
-              child: _FlippableCardImage(
+              child: FlippableCardImage(
                 key: ValueKey(printing.id),
                 scryfallUuid: printing.scryfallUuid,
                 name: displayName,
@@ -154,92 +154,18 @@ class _DetailBody extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(20, 2, 20, 0),
             child: Text(l10n.detailArtist(printing.artist!), style: TextStyle(color: muted, fontSize: 12)),
           ),
-        _PricesAndActions(detail: detail, selected: selected),
+        _PricesAndActions(detail: detail, selected: selected, displayName: displayName),
         _SectionTitle(l10n.detailLegality),
         _Legalities(legalMask: card.legalMask, restrictedMask: card.restrictedMask),
         _SectionTitle(l10n.detailPrints(detail.printings.length)),
         for (final p in detail.printings)
           _PrintingRow(
             printing: p,
+            name: displayName,
             selected: p.printing.id == printing.id,
             onTap: () => onSelectPrinting(p.printing.id),
           ),
       ],
-    );
-  }
-}
-
-/// Immagine con animazione di rotazione 3D per le carte bifronte.
-class _FlippableCardImage extends StatefulWidget {
-  const _FlippableCardImage({super.key, required this.scryfallUuid, required this.name, required this.hasBack});
-
-  final String scryfallUuid;
-  final String name;
-  final bool hasBack;
-
-  @override
-  State<_FlippableCardImage> createState() => _FlippableCardImageState();
-}
-
-class _FlippableCardImageState extends State<_FlippableCardImage> with SingleTickerProviderStateMixin {
-  late final AnimationController _controller =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 450));
-  late final Animation<double> _angle = CurvedAnimation(parent: _controller, curve: Curves.easeInOutCubic);
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _flip() {
-    HapticFeedback.lightImpact();
-    _controller.isCompleted || _controller.velocity > 0 ? _controller.reverse() : _controller.forward();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final front = CardImage(scryfallUuid: widget.scryfallUuid, name: widget.name, size: ScryfallImageSize.large);
-    if (!widget.hasBack) return front;
-
-    final back = CardImage(
-      scryfallUuid: widget.scryfallUuid,
-      name: widget.name,
-      size: ScryfallImageSize.large,
-      back: true,
-    );
-    return GestureDetector(
-      onTap: _flip,
-      child: Stack(
-        children: [
-          AnimatedBuilder(
-            animation: _angle,
-            builder: (context, _) {
-              final angle = _angle.value * math.pi;
-              final showBack = angle > math.pi / 2;
-              return Transform(
-                alignment: Alignment.center,
-                transform: Matrix4.identity()
-                  ..setEntry(3, 2, 0.0012)
-                  ..rotateY(angle),
-                child: showBack
-                    ? Transform(alignment: Alignment.center, transform: Matrix4.rotationY(math.pi), child: back)
-                    : front,
-              );
-            },
-          ),
-          Positioned(
-            right: 8,
-            bottom: 8,
-            child: IconButton.filled(
-              tooltip: context.l10n.flipCard,
-              style: IconButton.styleFrom(backgroundColor: Colors.black.withValues(alpha: 0.7)),
-              onPressed: _flip,
-              icon: const Icon(Icons.flip_rounded, color: Colors.white),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -319,10 +245,11 @@ class _RulesBox extends StatelessWidget {
 }
 
 class _PricesAndActions extends ConsumerWidget {
-  const _PricesAndActions({required this.detail, required this.selected});
+  const _PricesAndActions({required this.detail, required this.selected, required this.displayName});
 
   final CardDetail detail;
   final PrintingWithSet selected;
+  final String displayName;
 
   Future<void> _open(BuildContext context, Uri uri) async {
     final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -339,7 +266,7 @@ class _PricesAndActions extends ConsumerWidget {
     final locale = Localizations.localeOf(context);
     final p = selected.printing;
     final card = detail.card;
-    final ref_ = CardRef(
+    final cardRef = CardRef(
       scryfallUuid: p.scryfallUuid,
       oracleUuid: card.oracleUuid,
       setCode: p.setCode,
@@ -352,12 +279,8 @@ class _PricesAndActions extends ConsumerWidget {
 
     Future<void> add(ListKind kind, String message) async {
       HapticFeedback.mediumImpact();
-      await ref.read(userDatabaseProvider).addOneToSystemList(kind, ref_);
-      if (context.mounted) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(message), duration: const Duration(seconds: 1)));
-      }
+      await ref.read(userDatabaseProvider).addOneToSystemList(kind, cardRef);
+      if (context.mounted) showAddedSnackBar(context, message);
     }
 
     Widget price(String label, int? cents) => Expanded(
@@ -420,15 +343,16 @@ class _PricesAndActions extends ConsumerWidget {
                       label: Text(l10n.addWishlist),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Tooltip(
-                    message: l10n.addToDeckSoon,
-                    child: IconButton.outlined(
-                      onPressed: null,
-                      icon: const Icon(Icons.style_outlined),
-                    ),
-                  ),
                 ],
+              ),
+              const SizedBox(height: 8),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () => showAddToSheet(context, card: cardRef, cardName: displayName),
+                  icon: const Icon(Icons.playlist_add_rounded, size: 20),
+                  label: Text(l10n.addToEllipsis),
+                ),
               ),
               const SizedBox(height: 8),
               Row(
@@ -509,10 +433,12 @@ class _Legalities extends StatelessWidget {
   }
 }
 
+/// Riga di una stampa: miniatura (tap = ingrandisci), set, numero, rarità e prezzi.
 class _PrintingRow extends StatelessWidget {
-  const _PrintingRow({required this.printing, required this.selected, required this.onTap});
+  const _PrintingRow({required this.printing, required this.name, required this.selected, required this.onTap});
 
   final PrintingWithSet printing;
+  final String name;
   final bool selected;
   final VoidCallback onTap;
 
@@ -534,13 +460,26 @@ class _PrintingRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        padding: const EdgeInsets.fromLTRB(13, 8, 16, 8),
         decoration: BoxDecoration(
           color: selected ? scheme.primary.withValues(alpha: 0.10) : null,
           border: Border(left: BorderSide(color: selected ? scheme.primary : Colors.transparent, width: 3)),
         ),
         child: Row(
           children: [
+            GestureDetector(
+              onTap: () => showCardZoom(
+                context,
+                scryfallUuid: p.scryfallUuid,
+                name: name,
+                hasBack: p.hasBackImage == 1,
+              ),
+              child: SizedBox(
+                width: 42,
+                child: CardImage(scryfallUuid: p.scryfallUuid, name: '', size: ScryfallImageSize.small),
+              ),
+            ),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

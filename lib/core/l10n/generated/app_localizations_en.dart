@@ -324,6 +324,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openLinkFailed => 'Could not open the link';
 
   @override
+  String get addToEllipsis => 'Add to deck or list…';
+
+  @override
+  String addToTitle(String name) {
+    return 'Add “$name” to';
+  }
+
+  @override
+  String addedTo(String name) {
+    return 'Added to $name';
+  }
+
+  @override
+  String get sectionDecks => 'Decks';
+
+  @override
+  String get sectionLists => 'Lists';
+
+  @override
+  String get newList => 'New list';
+
+  @override
+  String get newDeck => 'New deck';
+
+  @override
+  String get listName => 'List name';
+
+  @override
+  String get deckName => 'Deck name';
+
+  @override
+  String get deckFormat => 'Format';
+
+  @override
+  String get formatCasual => 'Casual';
+
+  @override
+  String get create => 'Create';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get previewOpen => 'Open card';
+
+  @override
   String catalogSummary(int cards, int printings) {
     final intl.NumberFormat cardsNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);

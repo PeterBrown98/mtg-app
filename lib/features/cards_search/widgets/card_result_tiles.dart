@@ -9,17 +9,19 @@ import '../data/card_search_repository.dart';
 
 /// Carta nella griglia: immagine con prezzo in sovraimpressione.
 class CardGridTile extends StatelessWidget {
-  const CardGridTile({super.key, required this.card, required this.italian, required this.onTap});
+  const CardGridTile({super.key, required this.card, required this.italian, required this.onTap, this.onLongPress});
 
   final CardSummary card;
   final bool italian;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
     final price = card.displayPriceCents;
     return GestureDetector(
       onTap: onTap,
+      onLongPress: onLongPress,
       child: Stack(
         children: [
           CardImage(scryfallUuid: card.scryfallUuid, name: card.displayName(italian: italian)),
@@ -53,11 +55,12 @@ class CardGridTile extends StatelessWidget {
 
 /// Carta nella lista: miniatura, nome, tipo, costo e prezzo.
 class CardListTile extends StatelessWidget {
-  const CardListTile({super.key, required this.card, required this.italian, required this.onTap});
+  const CardListTile({super.key, required this.card, required this.italian, required this.onTap, this.onLongPress});
 
   final CardSummary card;
   final bool italian;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -65,6 +68,7 @@ class CardListTile extends StatelessWidget {
     final muted = theme.colorScheme.onSurfaceVariant;
     return InkWell(
       onTap: onTap,
+      onLongPress: onLongPress,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         child: Row(

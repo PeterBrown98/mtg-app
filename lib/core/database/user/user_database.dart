@@ -57,8 +57,11 @@ class UserDatabase extends _$UserDatabase {
     ListKind kind,
     CardRef card, {
     CardFinish finish = CardFinish.nonfoil,
-  }) async {
-    final listId = await _systemListId(kind);
+  }) async =>
+      addOneToList(await _systemListId(kind), card, finish: finish);
+
+  /// Aggiunge una copia di [card] alla lista [listId] (incrementa se già presente).
+  Future<void> addOneToList(int listId, CardRef card, {CardFinish finish = CardFinish.nonfoil}) async {
     await into(listItems).insert(
       ListItemsCompanion.insert(
         listId: listId,
@@ -83,6 +86,53 @@ class UserDatabase extends _$UserDatabase {
       ),
     );
   }
+
+  /// Crea una lista personalizzata in fondo all'elenco.
+  Future<int> createList(String name) async {
+    final maxOrder = lists.sortOrder.max();
+    final last = await (selectOnly(lists)..addColumns([maxOrder])).map((r) => r.read(maxOrder)).getSingle();
+    return into(lists).insert(
+      ListsCompanion.insert(name: name.trim(), kind: ListKind.custom, sortOrder: Value((last ?? 0) + 1)),
+    );
+  }
+
+  /// Mazzi, dal modificato più di recente.
+  Stream<List<Deck>> watchDecks() =>
+      (select(decks)..orderBy([(d) => OrderingTerm.desc(d.updatedAt)])).watch();
+
+  Future<int> createDeck(String name, String format) =>
+      into(decks).insert(DecksCompanion.insert(name: name.trim(), format: format));
+
+  /// Aggiunge [quantity] copie di [card] al mazzo (incrementa se già presente nello stesso board).
+  Future<void> addCardToDeck(
+    int deckId,
+    CardRef card, {
+    DeckBoard board = DeckBoard.main,
+    CardFinish finish = CardFinish.nonfoil,
+    int quantity = 1,
+  }) =>
+      transaction(() async {
+        await into(deckCards).insert(
+          DeckCardsCompanion.insert(
+            deckId: deckId,
+            scryfallUuid: card.scryfallUuid,
+            oracleUuid: card.oracleUuid,
+            setCode: card.setCode,
+            collectorNumber: card.collectorNumber,
+            quantity: Value(quantity),
+            board: Value(board),
+            finish: Value(finish),
+          ),
+          onConflict: DoUpdate(
+            (old) => DeckCardsCompanion.custom(quantity: old.quantity + Constant(quantity)),
+            target: [deckCards.deckId, deckCards.scryfallUuid, deckCards.board, deckCards.finish],
+          ),
+        );
+        await touchDeck(deckId);
+      });
+
+  Future<void> touchDeck(int deckId) => (update(decks)..where((d) => d.id.equals(deckId)))
+      .write(DecksCompanion(updatedAt: Value(DateTime.now())));
 
   /// Copie possedute di una carta in una lista di sistema: di qualsiasi stampa e della stampa indicata.
   Stream<OwnedCount> watchOwned(ListKind kind, {required String oracleUuid, String? scryfallUuid}) {

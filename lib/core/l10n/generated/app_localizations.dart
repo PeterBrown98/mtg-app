@@ -632,6 +632,90 @@ abstract class AppLocalizations {
   /// **'Impossibile aprire il link'**
   String get openLinkFailed;
 
+  /// No description provided for @addToEllipsis.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi a mazzo o lista…'**
+  String get addToEllipsis;
+
+  /// No description provided for @addToTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi «{name}» a'**
+  String addToTitle(String name);
+
+  /// No description provided for @addedTo.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiunta a {name}'**
+  String addedTo(String name);
+
+  /// No description provided for @sectionDecks.
+  ///
+  /// In it, this message translates to:
+  /// **'Mazzi'**
+  String get sectionDecks;
+
+  /// No description provided for @sectionLists.
+  ///
+  /// In it, this message translates to:
+  /// **'Liste'**
+  String get sectionLists;
+
+  /// No description provided for @newList.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuova lista'**
+  String get newList;
+
+  /// No description provided for @newDeck.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuovo mazzo'**
+  String get newDeck;
+
+  /// No description provided for @listName.
+  ///
+  /// In it, this message translates to:
+  /// **'Nome della lista'**
+  String get listName;
+
+  /// No description provided for @deckName.
+  ///
+  /// In it, this message translates to:
+  /// **'Nome del mazzo'**
+  String get deckName;
+
+  /// No description provided for @deckFormat.
+  ///
+  /// In it, this message translates to:
+  /// **'Formato'**
+  String get deckFormat;
+
+  /// No description provided for @formatCasual.
+  ///
+  /// In it, this message translates to:
+  /// **'Libero'**
+  String get formatCasual;
+
+  /// No description provided for @create.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea'**
+  String get create;
+
+  /// No description provided for @cancel.
+  ///
+  /// In it, this message translates to:
+  /// **'Annulla'**
+  String get cancel;
+
+  /// No description provided for @previewOpen.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri scheda'**
+  String get previewOpen;
+
   /// No description provided for @catalogSummary.
   ///
   /// In it, this message translates to:

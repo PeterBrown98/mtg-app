@@ -14,6 +14,7 @@ import 'data/card_search_repository.dart';
 import 'data/search_query.dart';
 import 'search_labels.dart';
 import 'search_providers.dart';
+import 'widgets/card_preview_pager.dart';
 import 'widgets/card_result_tiles.dart';
 import 'widgets/filters_sheet.dart';
 
@@ -221,6 +222,14 @@ class _Results extends ConsumerWidget {
     return page != null && offset < page.length ? page[offset] : null;
   }
 
+  void _preview(BuildContext context, int index) => showCardPreviewPager(
+        context,
+        query: query,
+        count: count,
+        initialIndex: index,
+        onOpen: onTap,
+      );
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final placeholderColor = Theme.of(context).colorScheme.surfaceContainerHigh;
@@ -235,7 +244,12 @@ class _Results extends ConsumerWidget {
           final card = _cardAt(ref, index);
           return card == null
               ? const SizedBox.shrink()
-              : CardListTile(card: card, italian: query.italian, onTap: () => onTap(card));
+              : CardListTile(
+                  card: card,
+                  italian: query.italian,
+                  onTap: () => onTap(card),
+                  onLongPress: () => _preview(context, index),
+                );
         }),
       );
     }
@@ -257,7 +271,12 @@ class _Results extends ConsumerWidget {
             decoration: BoxDecoration(color: placeholderColor, borderRadius: BorderRadius.circular(6)),
           );
         }
-        return CardGridTile(card: card, italian: query.italian, onTap: () => onTap(card));
+        return CardGridTile(
+          card: card,
+          italian: query.italian,
+          onTap: () => onTap(card),
+          onLongPress: () => _preview(context, index),
+        );
       }),
     );
   }

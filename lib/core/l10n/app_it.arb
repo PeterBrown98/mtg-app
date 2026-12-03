@@ -125,6 +125,26 @@
   "reservedList": "Reserved List",
   "gameChanger": "Game Changer",
   "openLinkFailed": "Impossibile aprire il link",
+  "addToEllipsis": "Aggiungi a mazzo o lista…",
+  "addToTitle": "Aggiungi «{name}» a",
+  "@addToTitle": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "addedTo": "Aggiunta a {name}",
+  "@addedTo": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "sectionDecks": "Mazzi",
+  "sectionLists": "Liste",
+  "newList": "Nuova lista",
+  "newDeck": "Nuovo mazzo",
+  "listName": "Nome della lista",
+  "deckName": "Nome del mazzo",
+  "deckFormat": "Formato",
+  "formatCasual": "Libero",
+  "create": "Crea",
+  "cancel": "Annulla",
+  "previewOpen": "Apri scheda",
   "catalogSummary": "{cards} carte · {printings} stampe",
   "@catalogSummary": {
     "placeholders": { "cards": { "type": "int", "format": "decimalPattern" }, "printings": { "type": "int", "format": "decimalPattern" } }
