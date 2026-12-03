@@ -1,0 +1,64 @@
+{
+  "@@locale": "en",
+  "appTitle": "MTG Companion",
+
+  "navSearch": "Search",
+  "navCollection": "Collection",
+  "navDecks": "Decks",
+  "navLifetap": "Game",
+  "navMore": "More",
+
+  "onboardingTitle": "Welcome",
+  "onboardingSubtitle": "To work offline, the app downloads the full card catalog with prices and translations once. After that it updates itself.",
+  "onboardingChecking": "Checking for the latest version…",
+  "onboardingDownloading": "Downloading catalog: {received} of {total}",
+  "onboardingInstalling": "Installing and verifying…",
+  "onboardingFailed": "Download failed. Check your connection and try again.",
+  "onboardingRetry": "Retry",
+  "onboardingStart": "Download catalog",
+  "appUpdateRequired": "The available catalog requires a newer version of the app.",
+
+  "searchHint": "Search for a card…",
+  "searchComingSoon": "Advanced search is coming in the next phase.",
+  "catalogSummary": "{cards} cards · {printings} printings",
+
+  "listCollection": "Collection",
+  "listWishlist": "Wishlist",
+  "listTrade": "Trade",
+  "collectionComingSoon": "Collection and list management is coming in Phase 3.",
+
+  "decksEmpty": "No decks yet. The deckbuilder is coming in Phase 3.",
+  "lifetapComingSoon": "The 2-6 player life counter is coming in Phase 4.",
+
+  "moreTrends": "Price trends",
+  "moreWebHub": "MTG sites",
+  "moreSettings": "Settings",
+  "comingSoon": "Coming soon",
+
+  "settingsAppearance": "Appearance",
+  "settingsTheme": "Theme",
+  "themeDark": "Dark",
+  "themeLight": "Light",
+  "themeSystem": "System",
+  "settingsLanguage": "Language",
+  "settingsUiLanguage": "Interface",
+  "settingsCardLanguage": "Card data",
+  "languageItalian": "Italiano",
+  "languageEnglish": "English",
+
+  "settingsCatalog": "Card catalog",
+  "catalogVersion": "Version",
+  "catalogDataDate": "Scryfall data from",
+  "catalogContents": "Contents",
+  "catalogCheckUpdates": "Check for updates",
+  "catalogUpToDate": "The catalog is up to date.",
+  "catalogUpdated": "Catalog updated.",
+  "catalogChecking": "Checking…",
+  "catalogDownloading": "Downloading {percent}%",
+  "catalogInstalling": "Installing…",
+  "catalogError": "Error: {error}",
+
+  "settingsAbout": "About",
+  "aboutDisclaimer": "MTG Companion is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards of the Coast. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Card data and images provided by Scryfall.",
+  "aboutLicenses": "Open source licenses"
+}

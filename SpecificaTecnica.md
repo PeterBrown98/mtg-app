@@ -264,12 +264,18 @@ I riferimenti al catalogo sono "leggeri" (nessuna FK tra i due file): `scryfall_
 │   └── tests/             # pytest + fixture di carte reali
 ├── lib/
 │   ├── core/
+│   │   ├── config/        # URL e percorsi dei file (AppConfig, AppPaths)
 │   │   ├── database/      # Drift: CatalogDatabase (sola lettura, query FTS5) e UserDatabase (tabelle, DAO, migrazioni)
 │   │   ├── catalog_sync/  # Manifest check, download streaming, verifica SHA-256, swap atomico, riconciliazione
+│   │   ├── router/        # GoRouter con StatefulShellRoute e redirect all'onboarding
+│   │   ├── settings/      # Preferenze utente (tema, lingua UI, lingua dati carte)
 │   │   ├── services/      # Import/Export JSON & CSV & testo MTG, PriceProviderRepository
 │   │   ├── theme/         # Dark/Light theme, palette colori, tipografia
-│   │   └── l10n/          # File ARB (app_it.arb, app_en.arb)
+│   │   └── l10n/          # File ARB (app_it.arb, app_en.arb) + codice generato
 │   ├── features/
+│   │   ├── onboarding/    # Primo download del catalogo
+│   │   ├── settings/      # Impostazioni, info catalogo, disclaimer e licenze
+│   │   ├── more/          # Hub sezioni secondarie (Trend, Siti MTG, Impostazioni)
 │   │   ├── cards_search/  # Ricerca istantanea, filtri avanzati, dettaglio carta
 │   │   ├── collection/    # Liste, collezione, wishlist, statistiche valore
 │   │   ├── deckbuilder/   # Creazione/modifica mazzi, controllo possesso, curva mana

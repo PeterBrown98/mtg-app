@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "catalog_version": "20261203090000",
+  "generated_at": "2026-12-03T14:44:55+00:00",
+  "scryfall_updated_at": "2026-12-03T09:00:00+00:00",
+  "file": "catalog.db.gz",
+  "size_bytes": 12428,
+  "uncompressed_size_bytes": 122880,
+  "sha256": "313323679de33d20fb637638fe5375ee3f8188c53e74de4dd4585ec635700e61",
+  "stats": {
+    "seen": 74,
+    "skipped": 3,
+    "image_url_mismatch": 0,
+    "oracle_cards": 9,
+    "printings": 19,
+    "translations_it": 6,
+    "price_trends": 0
+  }
+}

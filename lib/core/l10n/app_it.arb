@@ -1,0 +1,76 @@
+{
+  "@@locale": "it",
+  "appTitle": "MTG Companion",
+
+  "navSearch": "Cerca",
+  "navCollection": "Collezione",
+  "navDecks": "Mazzi",
+  "navLifetap": "Partita",
+  "navMore": "Altro",
+
+  "onboardingTitle": "Benvenuto",
+  "onboardingSubtitle": "Per funzionare offline, l'app scarica una volta il catalogo completo delle carte con prezzi e traduzioni. In seguito si aggiornerà da sola.",
+  "onboardingChecking": "Controllo la versione più recente…",
+  "onboardingDownloading": "Download catalogo: {received} di {total}",
+  "@onboardingDownloading": {
+    "placeholders": { "received": { "type": "String" }, "total": { "type": "String" } }
+  },
+  "onboardingInstalling": "Installazione e verifica…",
+  "onboardingFailed": "Download non riuscito. Controlla la connessione e riprova.",
+  "onboardingRetry": "Riprova",
+  "onboardingStart": "Scarica catalogo",
+  "appUpdateRequired": "Il catalogo disponibile richiede una versione più recente dell'app.",
+
+  "searchHint": "Cerca una carta…",
+  "searchComingSoon": "La ricerca avanzata arriverà nella prossima fase.",
+  "catalogSummary": "{cards} carte · {printings} stampe",
+  "@catalogSummary": {
+    "placeholders": { "cards": { "type": "int", "format": "decimalPattern" }, "printings": { "type": "int", "format": "decimalPattern" } }
+  },
+
+  "listCollection": "Collezione",
+  "listWishlist": "Wishlist",
+  "listTrade": "Scambi",
+  "collectionComingSoon": "La gestione di collezione e liste arriverà nella Fase 3.",
+
+  "decksEmpty": "Nessun mazzo ancora. Il deckbuilder arriverà nella Fase 3.",
+  "lifetapComingSoon": "Il segnapunti per 2-6 giocatori arriverà nella Fase 4.",
+
+  "moreTrends": "Trend prezzi",
+  "moreWebHub": "Siti MTG",
+  "moreSettings": "Impostazioni",
+  "comingSoon": "In arrivo",
+
+  "settingsAppearance": "Aspetto",
+  "settingsTheme": "Tema",
+  "themeDark": "Scuro",
+  "themeLight": "Chiaro",
+  "themeSystem": "Sistema",
+  "settingsLanguage": "Lingua",
+  "settingsUiLanguage": "Interfaccia",
+  "settingsCardLanguage": "Dati carte",
+  "languageItalian": "Italiano",
+  "languageEnglish": "English",
+
+  "settingsCatalog": "Catalogo carte",
+  "catalogVersion": "Versione",
+  "catalogDataDate": "Dati Scryfall del",
+  "catalogContents": "Contenuto",
+  "catalogCheckUpdates": "Controlla aggiornamenti",
+  "catalogUpToDate": "Il catalogo è aggiornato.",
+  "catalogUpdated": "Catalogo aggiornato.",
+  "catalogChecking": "Controllo in corso…",
+  "catalogDownloading": "Download {percent}%",
+  "@catalogDownloading": {
+    "placeholders": { "percent": { "type": "int" } }
+  },
+  "catalogInstalling": "Installazione…",
+  "catalogError": "Errore: {error}",
+  "@catalogError": {
+    "placeholders": { "error": { "type": "String" } }
+  },
+
+  "settingsAbout": "Informazioni",
+  "aboutDisclaimer": "MTG Companion è Fan Content non ufficiale, consentito dalla Fan Content Policy. Non approvato né sponsorizzato da Wizards of the Coast. Parti dei materiali utilizzati sono di proprietà di Wizards of the Coast. ©Wizards of the Coast LLC. Dati e immagini delle carte forniti da Scryfall.",
+  "aboutLicenses": "Licenze open source"
+}

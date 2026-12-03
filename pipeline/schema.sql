@@ -4,7 +4,7 @@
 -- booleani come INTEGER 0/1; date come TEXT 'YYYY-MM-DD'.
 
 CREATE TABLE meta (
-    key   TEXT PRIMARY KEY,
+    "key" TEXT PRIMARY KEY,   -- tra virgolette: "key" è una parola riservata per il parser di Drift
     value TEXT NOT NULL
 ) WITHOUT ROWID;
 
