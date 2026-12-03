@@ -44,10 +44,22 @@ class _FlippableCardImageState extends State<FlippableCardImage> with SingleTick
 
   @override
   Widget build(BuildContext context) {
-    final front = CardImage(scryfallUuid: widget.scryfallUuid, name: widget.name, size: widget.size);
+    final preview = widget.size == ScryfallImageSize.large ? ScryfallImageSize.normal : null;
+    final front = CardImage(
+      scryfallUuid: widget.scryfallUuid,
+      name: widget.name,
+      size: widget.size,
+      previewSize: preview,
+    );
     if (!widget.hasBack) return front;
 
-    final back = CardImage(scryfallUuid: widget.scryfallUuid, name: widget.name, size: widget.size, back: true);
+    final back = CardImage(
+      scryfallUuid: widget.scryfallUuid,
+      name: widget.name,
+      size: widget.size,
+      previewSize: preview,
+      back: true,
+    );
     return GestureDetector(
       onTap: _flip,
       child: Stack(
@@ -105,16 +117,19 @@ Future<void> showCardZoom(
         child: child,
       ),
     ),
-    pageBuilder: (context, _, _) => GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => Navigator.of(context).pop(),
-      child: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: FlippableCardImage(scryfallUuid: scryfallUuid, name: name, hasBack: hasBack),
+    pageBuilder: (context, _, _) => Material(
+      type: MaterialType.transparency,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => Navigator.of(context).pop(),
+        child: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: FlippableCardImage(scryfallUuid: scryfallUuid, name: name, hasBack: hasBack),
+              ),
             ),
           ),
         ),

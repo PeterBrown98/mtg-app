@@ -11,12 +11,17 @@ class CardImage extends StatelessWidget {
     required this.name,
     this.size = ScryfallImageSize.normal,
     this.back = false,
+    this.previewSize,
   });
 
   final String scryfallUuid;
   final String name;
   final ScryfallImageSize size;
   final bool back;
+
+  /// Se indicata, mentre si carica [size] si mostra questa versione più piccola
+  /// (di solito già in cache dalla griglia) invece del segnaposto col nome.
+  final ScryfallImageSize? previewSize;
 
   @override
   Widget build(BuildContext context) {
@@ -66,7 +71,15 @@ class CardImage extends StatelessWidget {
                 memCacheWidth: (width * MediaQuery.devicePixelRatioOf(context)).round(),
                 fit: BoxFit.cover,
                 fadeInDuration: const Duration(milliseconds: 150),
-                placeholder: (_, _) => placeholder,
+                placeholder: (_, _) => previewSize == null
+                    ? placeholder
+                    : CachedNetworkImage(
+                        imageUrl: scryfallImageUrl(scryfallUuid, size: previewSize!, back: back),
+                        fit: BoxFit.cover,
+                        fadeInDuration: Duration.zero,
+                        placeholder: (_, _) => placeholder,
+                        errorWidget: (_, _, _) => placeholder,
+                      ),
                 errorWidget: (_, _, _) => placeholder,
               ),
             ),
