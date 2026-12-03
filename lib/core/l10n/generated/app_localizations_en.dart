@@ -63,7 +63,265 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchHint => 'Search for a card…';
 
   @override
-  String get searchComingSoon => 'Advanced search is coming in the next phase.';
+  String searchResultsCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString cards',
+      one: '1 card',
+      zero: 'No cards',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchNoResults =>
+      'No cards found.\nTry changing your search or filters.';
+
+  @override
+  String get searchClearFilters => 'Clear filters';
+
+  @override
+  String get viewGrid => 'Grid';
+
+  @override
+  String get viewList => 'List';
+
+  @override
+  String get sortTitle => 'Sort by';
+
+  @override
+  String get sortRelevance => 'Relevance';
+
+  @override
+  String get sortName => 'Name';
+
+  @override
+  String get sortCmc => 'Mana value';
+
+  @override
+  String get sortPriceAsc => 'Price: low to high';
+
+  @override
+  String get sortPriceDesc => 'Price: high to low';
+
+  @override
+  String get filtersTitle => 'Filters';
+
+  @override
+  String get filtersReset => 'Reset';
+
+  @override
+  String filtersApply(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $countString cards',
+      one: 'Show 1 card',
+      zero: 'No cards',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filterColors => 'Colors';
+
+  @override
+  String get colorMatchExact => 'Exactly';
+
+  @override
+  String get colorMatchIncluding => 'Including';
+
+  @override
+  String get colorMatchAtMost => 'At most';
+
+  @override
+  String get filterColorless => 'Colorless';
+
+  @override
+  String get filterIdentity => 'Color identity';
+
+  @override
+  String get filterIdentityHint =>
+      'Cards playable in a Commander deck with these colors';
+
+  @override
+  String get filterTypes => 'Type';
+
+  @override
+  String get typeCreature => 'Creature';
+
+  @override
+  String get typeInstant => 'Instant';
+
+  @override
+  String get typeSorcery => 'Sorcery';
+
+  @override
+  String get typeArtifact => 'Artifact';
+
+  @override
+  String get typeEnchantment => 'Enchantment';
+
+  @override
+  String get typePlaneswalker => 'Planeswalker';
+
+  @override
+  String get typeLand => 'Land';
+
+  @override
+  String get typeBattle => 'Battle';
+
+  @override
+  String get typeLegendary => 'Legendary';
+
+  @override
+  String get filterSubtype => 'Subtype or word in type line';
+
+  @override
+  String get filterSubtypeHint => 'e.g. Goblin, Equipment';
+
+  @override
+  String get filterCmc => 'Mana value';
+
+  @override
+  String get filterRarity => 'Rarity';
+
+  @override
+  String get rarityCommon => 'Common';
+
+  @override
+  String get rarityUncommon => 'Uncommon';
+
+  @override
+  String get rarityRare => 'Rare';
+
+  @override
+  String get rarityMythic => 'Mythic';
+
+  @override
+  String get raritySpecial => 'Special';
+
+  @override
+  String get filterSet => 'Set';
+
+  @override
+  String get filterAny => 'Any';
+
+  @override
+  String get filterSetSearch => 'Search set…';
+
+  @override
+  String get filterFormat => 'Legal in';
+
+  @override
+  String get filterOracleText => 'Card text';
+
+  @override
+  String get filterOracleTextHint => 'e.g. draw a card';
+
+  @override
+  String get filterPrice => 'Price (cheapest printing)';
+
+  @override
+  String get priceMin => 'Min €';
+
+  @override
+  String get priceMax => 'Max €';
+
+  @override
+  String detailPrints(int count) {
+    return 'Printings ($count)';
+  }
+
+  @override
+  String get detailPrices => 'Cardmarket prices';
+
+  @override
+  String get priceNonFoil => 'Regular';
+
+  @override
+  String get priceFoil => 'Foil';
+
+  @override
+  String get detailLegality => 'Legality';
+
+  @override
+  String get legalityLegal => 'Legal';
+
+  @override
+  String get legalityNotLegal => 'Not legal';
+
+  @override
+  String get legalityRestricted => 'Restricted';
+
+  @override
+  String detailOwned(int total) {
+    return 'In your collection: $total';
+  }
+
+  @override
+  String detailOwnedExact(int exact) {
+    return '$exact of this printing';
+  }
+
+  @override
+  String detailInWishlist(int count) {
+    return 'In wishlist: $count';
+  }
+
+  @override
+  String get addCollection => 'Collection';
+
+  @override
+  String get addWishlist => 'Wishlist';
+
+  @override
+  String get addToDeck => 'Deck';
+
+  @override
+  String get addToDeckSoon => 'Available with the deckbuilder (Phase 3)';
+
+  @override
+  String get addedToCollection => 'Added to collection';
+
+  @override
+  String get addedToWishlist => 'Added to wishlist';
+
+  @override
+  String get flipCard => 'Flip card';
+
+  @override
+  String detailArtist(String artist) {
+    return 'Illustrated by $artist';
+  }
+
+  @override
+  String loyalty(String value) {
+    return 'Loyalty $value';
+  }
+
+  @override
+  String defense(String value) {
+    return 'Defense $value';
+  }
+
+  @override
+  String get reservedList => 'Reserved List';
+
+  @override
+  String get gameChanger => 'Game Changer';
+
+  @override
+  String get openLinkFailed => 'Could not open the link';
 
   @override
   String catalogSummary(int cards, int printings) {

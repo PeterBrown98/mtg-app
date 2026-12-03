@@ -1,0 +1,64 @@
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/scryfall/scryfall_links.dart';
+
+/// Immagine di una carta con cache su disco, angoli arrotondati e segnaposto col nome.
+class CardImage extends StatelessWidget {
+  const CardImage({
+    super.key,
+    required this.scryfallUuid,
+    required this.name,
+    this.size = ScryfallImageSize.normal,
+    this.back = false,
+  });
+
+  final String scryfallUuid;
+  final String name;
+  final ScryfallImageSize size;
+  final bool back;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return LayoutBuilder(builder: (context, constraints) {
+      final width = constraints.maxWidth.isFinite ? constraints.maxWidth : 300.0;
+      final radius = BorderRadius.circular(width * 0.047);
+      final placeholder = DecoratedBox(
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerHigh,
+          borderRadius: radius,
+          border: Border.all(color: scheme.outline),
+        ),
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: Text(
+              name,
+              textAlign: TextAlign.center,
+              maxLines: 4,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w500),
+            ),
+          ),
+        ),
+      );
+
+      return AspectRatio(
+        aspectRatio: kCardAspectRatio,
+        child: ClipRRect(
+          borderRadius: radius,
+          child: CachedNetworkImage(
+            imageUrl: scryfallImageUrl(scryfallUuid, size: size, back: back),
+            // Decodifica alla dimensione mostrata: meno memoria e scroll più fluido.
+            memCacheWidth: (width * MediaQuery.devicePixelRatioOf(context)).round(),
+            fit: BoxFit.cover,
+            fadeInDuration: const Duration(milliseconds: 150),
+            placeholder: (_, _) => placeholder,
+            errorWidget: (_, _, _) => placeholder,
+          ),
+        ),
+      );
+    });
+  }
+}

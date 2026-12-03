@@ -22,7 +22,109 @@
   "appUpdateRequired": "Il catalogo disponibile richiede una versione più recente dell'app.",
 
   "searchHint": "Cerca una carta…",
-  "searchComingSoon": "La ricerca avanzata arriverà nella prossima fase.",
+  "searchResultsCount": "{count, plural, =0{Nessuna carta} =1{1 carta} other{{count} carte}}",
+  "@searchResultsCount": {
+    "placeholders": { "count": { "type": "int", "format": "decimalPattern" } }
+  },
+  "searchNoResults": "Nessuna carta trovata.\nProva a cambiare la ricerca o i filtri.",
+  "searchClearFilters": "Azzera filtri",
+  "viewGrid": "Griglia",
+  "viewList": "Lista",
+
+  "sortTitle": "Ordina per",
+  "sortRelevance": "Rilevanza",
+  "sortName": "Nome",
+  "sortCmc": "Valore di mana",
+  "sortPriceAsc": "Prezzo crescente",
+  "sortPriceDesc": "Prezzo decrescente",
+
+  "filtersTitle": "Filtri",
+  "filtersReset": "Azzera",
+  "filtersApply": "{count, plural, =0{Nessuna carta} =1{Mostra 1 carta} other{Mostra {count} carte}}",
+  "@filtersApply": {
+    "placeholders": { "count": { "type": "int", "format": "decimalPattern" } }
+  },
+  "filterColors": "Colori",
+  "colorMatchExact": "Esatti",
+  "colorMatchIncluding": "Inclusi",
+  "colorMatchAtMost": "Al massimo",
+  "filterColorless": "Incolore",
+  "filterIdentity": "Identità di colore",
+  "filterIdentityHint": "Carte giocabili in un mazzo Commander con questi colori",
+  "filterTypes": "Tipo",
+  "typeCreature": "Creatura",
+  "typeInstant": "Istantaneo",
+  "typeSorcery": "Stregoneria",
+  "typeArtifact": "Artefatto",
+  "typeEnchantment": "Incantesimo",
+  "typePlaneswalker": "Planeswalker",
+  "typeLand": "Terra",
+  "typeBattle": "Battaglia",
+  "typeLegendary": "Leggendario",
+  "filterSubtype": "Sottotipo o parola nel tipo",
+  "filterSubtypeHint": "es. Goblin, Equipaggiamento",
+  "filterCmc": "Valore di mana",
+  "filterRarity": "Rarità",
+  "rarityCommon": "Comune",
+  "rarityUncommon": "Non comune",
+  "rarityRare": "Rara",
+  "rarityMythic": "Mitica",
+  "raritySpecial": "Speciale",
+  "filterSet": "Espansione",
+  "filterAny": "Qualsiasi",
+  "filterSetSearch": "Cerca espansione…",
+  "filterFormat": "Legale in",
+  "filterOracleText": "Testo della carta",
+  "filterOracleTextHint": "es. pesca una carta",
+  "filterPrice": "Prezzo (stampa più economica)",
+  "priceMin": "Min €",
+  "priceMax": "Max €",
+
+  "detailPrints": "Stampe ({count})",
+  "@detailPrints": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "detailPrices": "Prezzi Cardmarket",
+  "priceNonFoil": "Normale",
+  "priceFoil": "Foil",
+  "detailLegality": "Legalità",
+  "legalityLegal": "Legale",
+  "legalityNotLegal": "Non legale",
+  "legalityRestricted": "Ristretta",
+  "detailOwned": "Nella tua collezione: {total}",
+  "@detailOwned": {
+    "placeholders": { "total": { "type": "int" } }
+  },
+  "detailOwnedExact": "{exact} di questa stampa",
+  "@detailOwnedExact": {
+    "placeholders": { "exact": { "type": "int" } }
+  },
+  "detailInWishlist": "In wishlist: {count}",
+  "@detailInWishlist": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "addCollection": "Collezione",
+  "addWishlist": "Wishlist",
+  "addToDeck": "Mazzo",
+  "addToDeckSoon": "Disponibile con il deckbuilder (Fase 3)",
+  "addedToCollection": "Aggiunta alla collezione",
+  "addedToWishlist": "Aggiunta alla wishlist",
+  "flipCard": "Gira la carta",
+  "detailArtist": "Illustrata da {artist}",
+  "@detailArtist": {
+    "placeholders": { "artist": { "type": "String" } }
+  },
+  "loyalty": "Fedeltà {value}",
+  "@loyalty": {
+    "placeholders": { "value": { "type": "String" } }
+  },
+  "defense": "Difesa {value}",
+  "@defense": {
+    "placeholders": { "value": { "type": "String" } }
+  },
+  "reservedList": "Reserved List",
+  "gameChanger": "Game Changer",
+  "openLinkFailed": "Impossibile aprire il link",
   "catalogSummary": "{cards} carte · {printings} stampe",
   "@catalogSummary": {
     "placeholders": { "cards": { "type": "int", "format": "decimalPattern" }, "printings": { "type": "int", "format": "decimalPattern" } }

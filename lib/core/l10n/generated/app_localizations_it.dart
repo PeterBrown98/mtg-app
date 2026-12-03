@@ -63,8 +63,265 @@ class AppLocalizationsIt extends AppLocalizations {
   String get searchHint => 'Cerca una carta…';
 
   @override
-  String get searchComingSoon =>
-      'La ricerca avanzata arriverà nella prossima fase.';
+  String searchResultsCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString carte',
+      one: '1 carta',
+      zero: 'Nessuna carta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchNoResults =>
+      'Nessuna carta trovata.\nProva a cambiare la ricerca o i filtri.';
+
+  @override
+  String get searchClearFilters => 'Azzera filtri';
+
+  @override
+  String get viewGrid => 'Griglia';
+
+  @override
+  String get viewList => 'Lista';
+
+  @override
+  String get sortTitle => 'Ordina per';
+
+  @override
+  String get sortRelevance => 'Rilevanza';
+
+  @override
+  String get sortName => 'Nome';
+
+  @override
+  String get sortCmc => 'Valore di mana';
+
+  @override
+  String get sortPriceAsc => 'Prezzo crescente';
+
+  @override
+  String get sortPriceDesc => 'Prezzo decrescente';
+
+  @override
+  String get filtersTitle => 'Filtri';
+
+  @override
+  String get filtersReset => 'Azzera';
+
+  @override
+  String filtersApply(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mostra $countString carte',
+      one: 'Mostra 1 carta',
+      zero: 'Nessuna carta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filterColors => 'Colori';
+
+  @override
+  String get colorMatchExact => 'Esatti';
+
+  @override
+  String get colorMatchIncluding => 'Inclusi';
+
+  @override
+  String get colorMatchAtMost => 'Al massimo';
+
+  @override
+  String get filterColorless => 'Incolore';
+
+  @override
+  String get filterIdentity => 'Identità di colore';
+
+  @override
+  String get filterIdentityHint =>
+      'Carte giocabili in un mazzo Commander con questi colori';
+
+  @override
+  String get filterTypes => 'Tipo';
+
+  @override
+  String get typeCreature => 'Creatura';
+
+  @override
+  String get typeInstant => 'Istantaneo';
+
+  @override
+  String get typeSorcery => 'Stregoneria';
+
+  @override
+  String get typeArtifact => 'Artefatto';
+
+  @override
+  String get typeEnchantment => 'Incantesimo';
+
+  @override
+  String get typePlaneswalker => 'Planeswalker';
+
+  @override
+  String get typeLand => 'Terra';
+
+  @override
+  String get typeBattle => 'Battaglia';
+
+  @override
+  String get typeLegendary => 'Leggendario';
+
+  @override
+  String get filterSubtype => 'Sottotipo o parola nel tipo';
+
+  @override
+  String get filterSubtypeHint => 'es. Goblin, Equipaggiamento';
+
+  @override
+  String get filterCmc => 'Valore di mana';
+
+  @override
+  String get filterRarity => 'Rarità';
+
+  @override
+  String get rarityCommon => 'Comune';
+
+  @override
+  String get rarityUncommon => 'Non comune';
+
+  @override
+  String get rarityRare => 'Rara';
+
+  @override
+  String get rarityMythic => 'Mitica';
+
+  @override
+  String get raritySpecial => 'Speciale';
+
+  @override
+  String get filterSet => 'Espansione';
+
+  @override
+  String get filterAny => 'Qualsiasi';
+
+  @override
+  String get filterSetSearch => 'Cerca espansione…';
+
+  @override
+  String get filterFormat => 'Legale in';
+
+  @override
+  String get filterOracleText => 'Testo della carta';
+
+  @override
+  String get filterOracleTextHint => 'es. pesca una carta';
+
+  @override
+  String get filterPrice => 'Prezzo (stampa più economica)';
+
+  @override
+  String get priceMin => 'Min €';
+
+  @override
+  String get priceMax => 'Max €';
+
+  @override
+  String detailPrints(int count) {
+    return 'Stampe ($count)';
+  }
+
+  @override
+  String get detailPrices => 'Prezzi Cardmarket';
+
+  @override
+  String get priceNonFoil => 'Normale';
+
+  @override
+  String get priceFoil => 'Foil';
+
+  @override
+  String get detailLegality => 'Legalità';
+
+  @override
+  String get legalityLegal => 'Legale';
+
+  @override
+  String get legalityNotLegal => 'Non legale';
+
+  @override
+  String get legalityRestricted => 'Ristretta';
+
+  @override
+  String detailOwned(int total) {
+    return 'Nella tua collezione: $total';
+  }
+
+  @override
+  String detailOwnedExact(int exact) {
+    return '$exact di questa stampa';
+  }
+
+  @override
+  String detailInWishlist(int count) {
+    return 'In wishlist: $count';
+  }
+
+  @override
+  String get addCollection => 'Collezione';
+
+  @override
+  String get addWishlist => 'Wishlist';
+
+  @override
+  String get addToDeck => 'Mazzo';
+
+  @override
+  String get addToDeckSoon => 'Disponibile con il deckbuilder (Fase 3)';
+
+  @override
+  String get addedToCollection => 'Aggiunta alla collezione';
+
+  @override
+  String get addedToWishlist => 'Aggiunta alla wishlist';
+
+  @override
+  String get flipCard => 'Gira la carta';
+
+  @override
+  String detailArtist(String artist) {
+    return 'Illustrata da $artist';
+  }
+
+  @override
+  String loyalty(String value) {
+    return 'Fedeltà $value';
+  }
+
+  @override
+  String defense(String value) {
+    return 'Difesa $value';
+  }
+
+  @override
+  String get reservedList => 'Reserved List';
+
+  @override
+  String get gameChanger => 'Game Changer';
+
+  @override
+  String get openLinkFailed => 'Impossibile aprire il link';
 
   @override
   String catalogSummary(int cards, int printings) {

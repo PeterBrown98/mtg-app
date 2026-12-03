@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../features/cards_search/card_detail_screen.dart';
 import '../../features/cards_search/search_screen.dart';
 import '../../features/collection/collection_screen.dart';
 import '../../features/deckbuilder/decks_screen.dart';
@@ -23,6 +24,10 @@ abstract final class Routes {
   static const lifetap = '/lifetap';
   static const more = '/more';
   static const settings = '/more/settings';
+
+  /// Scheda carta (dentro la tab Cerca); [printingId] seleziona la stampa iniziale.
+  static String card(int oracleId, {int? printingId}) =>
+      '/search/card/$oracleId${printingId != null ? '?p=$printingId' : ''}';
 }
 
 /// Stato del catalogo per il redirect: null = in caricamento.
@@ -59,7 +64,19 @@ GoRouter router(Ref ref) {
         builder: (context, state, shell) => AppShell(shell: shell),
         branches: [
           StatefulShellBranch(routes: [
-            GoRoute(path: Routes.search, builder: (_, _) => const SearchScreen()),
+            GoRoute(
+              path: Routes.search,
+              builder: (_, _) => const SearchScreen(),
+              routes: [
+                GoRoute(
+                  path: 'card/:id',
+                  builder: (_, state) => CardDetailScreen(
+                    oracleId: int.parse(state.pathParameters['id']!),
+                    initialPrintingId: int.tryParse(state.uri.queryParameters['p'] ?? ''),
+                  ),
+                ),
+              ],
+            ),
           ]),
           StatefulShellBranch(routes: [
             GoRoute(path: Routes.collection, builder: (_, _) => const CollectionScreen()),

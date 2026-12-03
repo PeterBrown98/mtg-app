@@ -194,11 +194,443 @@ abstract class AppLocalizations {
   /// **'Cerca una carta…'**
   String get searchHint;
 
-  /// No description provided for @searchComingSoon.
+  /// No description provided for @searchResultsCount.
   ///
   /// In it, this message translates to:
-  /// **'La ricerca avanzata arriverà nella prossima fase.'**
-  String get searchComingSoon;
+  /// **'{count, plural, =0{Nessuna carta} =1{1 carta} other{{count} carte}}'**
+  String searchResultsCount(int count);
+
+  /// No description provided for @searchNoResults.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna carta trovata.\nProva a cambiare la ricerca o i filtri.'**
+  String get searchNoResults;
+
+  /// No description provided for @searchClearFilters.
+  ///
+  /// In it, this message translates to:
+  /// **'Azzera filtri'**
+  String get searchClearFilters;
+
+  /// No description provided for @viewGrid.
+  ///
+  /// In it, this message translates to:
+  /// **'Griglia'**
+  String get viewGrid;
+
+  /// No description provided for @viewList.
+  ///
+  /// In it, this message translates to:
+  /// **'Lista'**
+  String get viewList;
+
+  /// No description provided for @sortTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Ordina per'**
+  String get sortTitle;
+
+  /// No description provided for @sortRelevance.
+  ///
+  /// In it, this message translates to:
+  /// **'Rilevanza'**
+  String get sortRelevance;
+
+  /// No description provided for @sortName.
+  ///
+  /// In it, this message translates to:
+  /// **'Nome'**
+  String get sortName;
+
+  /// No description provided for @sortCmc.
+  ///
+  /// In it, this message translates to:
+  /// **'Valore di mana'**
+  String get sortCmc;
+
+  /// No description provided for @sortPriceAsc.
+  ///
+  /// In it, this message translates to:
+  /// **'Prezzo crescente'**
+  String get sortPriceAsc;
+
+  /// No description provided for @sortPriceDesc.
+  ///
+  /// In it, this message translates to:
+  /// **'Prezzo decrescente'**
+  String get sortPriceDesc;
+
+  /// No description provided for @filtersTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Filtri'**
+  String get filtersTitle;
+
+  /// No description provided for @filtersReset.
+  ///
+  /// In it, this message translates to:
+  /// **'Azzera'**
+  String get filtersReset;
+
+  /// No description provided for @filtersApply.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =0{Nessuna carta} =1{Mostra 1 carta} other{Mostra {count} carte}}'**
+  String filtersApply(int count);
+
+  /// No description provided for @filterColors.
+  ///
+  /// In it, this message translates to:
+  /// **'Colori'**
+  String get filterColors;
+
+  /// No description provided for @colorMatchExact.
+  ///
+  /// In it, this message translates to:
+  /// **'Esatti'**
+  String get colorMatchExact;
+
+  /// No description provided for @colorMatchIncluding.
+  ///
+  /// In it, this message translates to:
+  /// **'Inclusi'**
+  String get colorMatchIncluding;
+
+  /// No description provided for @colorMatchAtMost.
+  ///
+  /// In it, this message translates to:
+  /// **'Al massimo'**
+  String get colorMatchAtMost;
+
+  /// No description provided for @filterColorless.
+  ///
+  /// In it, this message translates to:
+  /// **'Incolore'**
+  String get filterColorless;
+
+  /// No description provided for @filterIdentity.
+  ///
+  /// In it, this message translates to:
+  /// **'Identità di colore'**
+  String get filterIdentity;
+
+  /// No description provided for @filterIdentityHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Carte giocabili in un mazzo Commander con questi colori'**
+  String get filterIdentityHint;
+
+  /// No description provided for @filterTypes.
+  ///
+  /// In it, this message translates to:
+  /// **'Tipo'**
+  String get filterTypes;
+
+  /// No description provided for @typeCreature.
+  ///
+  /// In it, this message translates to:
+  /// **'Creatura'**
+  String get typeCreature;
+
+  /// No description provided for @typeInstant.
+  ///
+  /// In it, this message translates to:
+  /// **'Istantaneo'**
+  String get typeInstant;
+
+  /// No description provided for @typeSorcery.
+  ///
+  /// In it, this message translates to:
+  /// **'Stregoneria'**
+  String get typeSorcery;
+
+  /// No description provided for @typeArtifact.
+  ///
+  /// In it, this message translates to:
+  /// **'Artefatto'**
+  String get typeArtifact;
+
+  /// No description provided for @typeEnchantment.
+  ///
+  /// In it, this message translates to:
+  /// **'Incantesimo'**
+  String get typeEnchantment;
+
+  /// No description provided for @typePlaneswalker.
+  ///
+  /// In it, this message translates to:
+  /// **'Planeswalker'**
+  String get typePlaneswalker;
+
+  /// No description provided for @typeLand.
+  ///
+  /// In it, this message translates to:
+  /// **'Terra'**
+  String get typeLand;
+
+  /// No description provided for @typeBattle.
+  ///
+  /// In it, this message translates to:
+  /// **'Battaglia'**
+  String get typeBattle;
+
+  /// No description provided for @typeLegendary.
+  ///
+  /// In it, this message translates to:
+  /// **'Leggendario'**
+  String get typeLegendary;
+
+  /// No description provided for @filterSubtype.
+  ///
+  /// In it, this message translates to:
+  /// **'Sottotipo o parola nel tipo'**
+  String get filterSubtype;
+
+  /// No description provided for @filterSubtypeHint.
+  ///
+  /// In it, this message translates to:
+  /// **'es. Goblin, Equipaggiamento'**
+  String get filterSubtypeHint;
+
+  /// No description provided for @filterCmc.
+  ///
+  /// In it, this message translates to:
+  /// **'Valore di mana'**
+  String get filterCmc;
+
+  /// No description provided for @filterRarity.
+  ///
+  /// In it, this message translates to:
+  /// **'Rarità'**
+  String get filterRarity;
+
+  /// No description provided for @rarityCommon.
+  ///
+  /// In it, this message translates to:
+  /// **'Comune'**
+  String get rarityCommon;
+
+  /// No description provided for @rarityUncommon.
+  ///
+  /// In it, this message translates to:
+  /// **'Non comune'**
+  String get rarityUncommon;
+
+  /// No description provided for @rarityRare.
+  ///
+  /// In it, this message translates to:
+  /// **'Rara'**
+  String get rarityRare;
+
+  /// No description provided for @rarityMythic.
+  ///
+  /// In it, this message translates to:
+  /// **'Mitica'**
+  String get rarityMythic;
+
+  /// No description provided for @raritySpecial.
+  ///
+  /// In it, this message translates to:
+  /// **'Speciale'**
+  String get raritySpecial;
+
+  /// No description provided for @filterSet.
+  ///
+  /// In it, this message translates to:
+  /// **'Espansione'**
+  String get filterSet;
+
+  /// No description provided for @filterAny.
+  ///
+  /// In it, this message translates to:
+  /// **'Qualsiasi'**
+  String get filterAny;
+
+  /// No description provided for @filterSetSearch.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca espansione…'**
+  String get filterSetSearch;
+
+  /// No description provided for @filterFormat.
+  ///
+  /// In it, this message translates to:
+  /// **'Legale in'**
+  String get filterFormat;
+
+  /// No description provided for @filterOracleText.
+  ///
+  /// In it, this message translates to:
+  /// **'Testo della carta'**
+  String get filterOracleText;
+
+  /// No description provided for @filterOracleTextHint.
+  ///
+  /// In it, this message translates to:
+  /// **'es. pesca una carta'**
+  String get filterOracleTextHint;
+
+  /// No description provided for @filterPrice.
+  ///
+  /// In it, this message translates to:
+  /// **'Prezzo (stampa più economica)'**
+  String get filterPrice;
+
+  /// No description provided for @priceMin.
+  ///
+  /// In it, this message translates to:
+  /// **'Min €'**
+  String get priceMin;
+
+  /// No description provided for @priceMax.
+  ///
+  /// In it, this message translates to:
+  /// **'Max €'**
+  String get priceMax;
+
+  /// No description provided for @detailPrints.
+  ///
+  /// In it, this message translates to:
+  /// **'Stampe ({count})'**
+  String detailPrints(int count);
+
+  /// No description provided for @detailPrices.
+  ///
+  /// In it, this message translates to:
+  /// **'Prezzi Cardmarket'**
+  String get detailPrices;
+
+  /// No description provided for @priceNonFoil.
+  ///
+  /// In it, this message translates to:
+  /// **'Normale'**
+  String get priceNonFoil;
+
+  /// No description provided for @priceFoil.
+  ///
+  /// In it, this message translates to:
+  /// **'Foil'**
+  String get priceFoil;
+
+  /// No description provided for @detailLegality.
+  ///
+  /// In it, this message translates to:
+  /// **'Legalità'**
+  String get detailLegality;
+
+  /// No description provided for @legalityLegal.
+  ///
+  /// In it, this message translates to:
+  /// **'Legale'**
+  String get legalityLegal;
+
+  /// No description provided for @legalityNotLegal.
+  ///
+  /// In it, this message translates to:
+  /// **'Non legale'**
+  String get legalityNotLegal;
+
+  /// No description provided for @legalityRestricted.
+  ///
+  /// In it, this message translates to:
+  /// **'Ristretta'**
+  String get legalityRestricted;
+
+  /// No description provided for @detailOwned.
+  ///
+  /// In it, this message translates to:
+  /// **'Nella tua collezione: {total}'**
+  String detailOwned(int total);
+
+  /// No description provided for @detailOwnedExact.
+  ///
+  /// In it, this message translates to:
+  /// **'{exact} di questa stampa'**
+  String detailOwnedExact(int exact);
+
+  /// No description provided for @detailInWishlist.
+  ///
+  /// In it, this message translates to:
+  /// **'In wishlist: {count}'**
+  String detailInWishlist(int count);
+
+  /// No description provided for @addCollection.
+  ///
+  /// In it, this message translates to:
+  /// **'Collezione'**
+  String get addCollection;
+
+  /// No description provided for @addWishlist.
+  ///
+  /// In it, this message translates to:
+  /// **'Wishlist'**
+  String get addWishlist;
+
+  /// No description provided for @addToDeck.
+  ///
+  /// In it, this message translates to:
+  /// **'Mazzo'**
+  String get addToDeck;
+
+  /// No description provided for @addToDeckSoon.
+  ///
+  /// In it, this message translates to:
+  /// **'Disponibile con il deckbuilder (Fase 3)'**
+  String get addToDeckSoon;
+
+  /// No description provided for @addedToCollection.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiunta alla collezione'**
+  String get addedToCollection;
+
+  /// No description provided for @addedToWishlist.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiunta alla wishlist'**
+  String get addedToWishlist;
+
+  /// No description provided for @flipCard.
+  ///
+  /// In it, this message translates to:
+  /// **'Gira la carta'**
+  String get flipCard;
+
+  /// No description provided for @detailArtist.
+  ///
+  /// In it, this message translates to:
+  /// **'Illustrata da {artist}'**
+  String detailArtist(String artist);
+
+  /// No description provided for @loyalty.
+  ///
+  /// In it, this message translates to:
+  /// **'Fedeltà {value}'**
+  String loyalty(String value);
+
+  /// No description provided for @defense.
+  ///
+  /// In it, this message translates to:
+  /// **'Difesa {value}'**
+  String defense(String value);
+
+  /// No description provided for @reservedList.
+  ///
+  /// In it, this message translates to:
+  /// **'Reserved List'**
+  String get reservedList;
+
+  /// No description provided for @gameChanger.
+  ///
+  /// In it, this message translates to:
+  /// **'Game Changer'**
+  String get gameChanger;
+
+  /// No description provided for @openLinkFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile aprire il link'**
+  String get openLinkFailed;
 
   /// No description provided for @catalogSummary.
   ///
