@@ -58,7 +58,14 @@ class CatalogBuilder:
         if lang in self.translations:
             tr = extract_translation(card)
             if tr:
-                score = (tr["text"] is not None, card.get("released_at") or "")
+                # Alcune stampe "non inglesi" su Scryfall riportano il testo inglese:
+                # si preferiscono quelle con nome/testo davvero tradotti, poi le più recenti.
+                english = extract_oracle(card)
+                score = (
+                    tr["name"].casefold() != card["name"].casefold(),
+                    tr["text"] is not None and tr["text"] != english["oracle_text"],
+                    card.get("released_at") or "",
+                )
                 best = self.translations[lang].get(oracle_uuid)
                 if best is None or score > best[0]:
                     self.translations[lang][oracle_uuid] = (score, tr)

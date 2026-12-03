@@ -38,8 +38,8 @@ FORMAT_BITS = {name: 1 << i for i, name in enumerate(FORMATS)}
 
 FINISH_BITS = {"nonfoil": 1, "foil": 2, "etched": 4}
 
-# Layout che non rappresentano carte giocabili.
-EXCLUDED_LAYOUTS = {"token", "double_faced_token", "emblem", "art_series"}
+# Layout che non rappresentano carte giocabili (front_card = copertine delle buste Jumpstart).
+EXCLUDED_LAYOUTS = {"token", "double_faced_token", "emblem", "art_series", "front_card"}
 
 # Lingua delle traduzioni incluse nel catalogo.
 TRANSLATION_LANGS = ("it",)

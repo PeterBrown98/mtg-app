@@ -97,6 +97,30 @@ def test_translations(catalog):
     assert one(conn, "SELECT COUNT(*) FROM card_face_translations WHERE lang='it' AND name='Insetto Aberrante'") == 1
 
 
+def test_translation_prefers_really_translated_printing(cards, tmp_path):
+    """Una stampa 'it' più recente ma con testo inglese non deve sostituire la traduzione vera."""
+    import copy
+    real_it = next(c for c in cards if c["set"] == "isd" and c["lang"] == "it")
+    fake_it = copy.deepcopy(real_it)
+    fake_it["id"] = "00000000-0000-0000-0000-000000000001"
+    fake_it["set"], fake_it["released_at"] = "zzz", "2099-01-01"
+    for face in fake_it["card_faces"]:
+        face["printed_name"] = face["name"]
+        face["printed_type_line"] = face["type_line"]
+        face["printed_text"] = face["oracle_text"]
+
+    builder = CatalogBuilder()
+    builder.add_all([*cards, fake_it])
+    tr = builder.translations["it"][real_it["oracle_id"]][1]
+    assert tr["name"] == "Scopritore di Segreti // Insetto Aberrante"
+
+
+def test_front_cards_excluded():
+    from mtgcatalog.transform import is_relevant
+    card = {"layout": "front_card", "oracle_id": "x", "games": ["paper"], "name": "Aang", "type_line": "Card"}
+    assert not is_relevant(card)
+
+
 def test_masks_and_filters(catalog):
     conn, *_ = catalog
     # "Al massimo blu": carte con colori sottoinsieme di U
