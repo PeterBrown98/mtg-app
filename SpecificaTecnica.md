@@ -60,8 +60,8 @@ Questo file contiene le specifiche architetturali, funzionali e di design per lo
 | `catalog.db` | Carte, stampe, set, traduzioni, prezzi correnti, trend | Sola lettura per l'app | Sostituito **per intero** ad ogni aggiornamento (swap atomico) |
 | `user.db` | Liste/collezione, mazzi | Lettura/scrittura | Mai toccato dagli aggiornamenti del catalogo. È l'oggetto del backup |
 
-* L'app apre `user.db` come database principale Drift e collega il catalogo con `ATTACH DATABASE ... AS cat`, così le query incrociate (es. costo per completare un mazzo) restano singole query SQL.
-* Per il catalogo, Drift **non** deve creare né migrare tabelle: lo schema è prodotto dalla pipeline. Il campo `meta.schema_version` del catalogo deve corrispondere a quello atteso dall'app; in caso contrario l'app mantiene il catalogo precedente e segnala che serve aggiornare l'app.
+* L'app usa **due istanze Drift indipendenti** (`CatalogDatabase` in sola lettura e `UserDatabase`). Niente `ATTACH`: lo swap del catalogo si riduce a chiudere l'istanza, rinominare il file e riaprirla, senza rischio di lock. Le operazioni incrociate (possesso, costo per completare un mazzo) si fanno in Dart con query `IN (...)` sui due DB: un mazzo ha al massimo qualche centinaio di carte, quindi restano nell'ordine dei millisecondi.
+* Per il catalogo, Drift **non** deve creare né migrare tabelle: lo schema è prodotto dalla pipeline, che imposta `PRAGMA user_version = schema_version`. Se coincide con lo `schemaVersion` di `CatalogDatabase`, Drift apre il file senza scritture; in caso contrario l'app mantiene il catalogo precedente e segnala che serve aggiornare l'app.
 
 ### 4.2 Data Pipeline (GitHub Actions)
 Workflow schedulato (es. ogni 6 ore) nel repository del progetto:
@@ -79,7 +79,7 @@ Workflow schedulato (es. ogni 6 ore) nel repository del progetto:
 ### 4.3 Aggiornamento lato app
 1. All'apertura (e opportunisticamente via `workmanager` su Android, solo su Wi-Fi), l'app scarica `manifest.json` (pochi KB).
 2. Se `catalog_version` è più recente di quello locale: scarica `catalog.db.gz` in streaming con barra di avanzamento (in background, senza bloccare l'uso dell'app), verifica SHA-256, decomprime in un file temporaneo, verifica `meta.schema_version` e integrità (`PRAGMA quick_check`).
-3. Swap atomico: `DETACH` del vecchio catalogo → rename del file → `ATTACH` del nuovo → invalidazione dei provider Riverpod che dipendono dal catalogo.
+3. Swap atomico: chiusura di `CatalogDatabase` → rename del file → riapertura → invalidazione dei provider Riverpod che dipendono dal catalogo.
 4. **Riconciliazione:** dopo lo swap, verifica che ogni riferimento in `user.db` esista nel nuovo catalogo; in caso contrario prova il match per (`set_code`, `collector_number`), altrimenti marca la riga come "carta non trovata" senza mai cancellarla.
 
 ### 4.4 Prezzi
@@ -264,7 +264,7 @@ I riferimenti al catalogo sono "leggeri" (nessuna FK tra i due file): `scryfall_
 │   └── tests/             # pytest + fixture di carte reali
 ├── lib/
 │   ├── core/
-│   │   ├── database/      # Drift: user.db (tabelle, DAO, migrazioni), accesso a catalog.db via ATTACH, query FTS5
+│   │   ├── database/      # Drift: CatalogDatabase (sola lettura, query FTS5) e UserDatabase (tabelle, DAO, migrazioni)
 │   │   ├── catalog_sync/  # Manifest check, download streaming, verifica SHA-256, swap atomico, riconciliazione
 │   │   ├── services/      # Import/Export JSON & CSV & testo MTG, PriceProviderRepository
 │   │   ├── theme/         # Dark/Light theme, palette colori, tipografia
@@ -302,7 +302,7 @@ Sviluppa il progetto seguendo rigorosamente queste fasi, verificando che ogni fa
   * Test sull'output (conteggi, carte bifronte, traduzioni, bitmask).
   * Workflow GitHub Actions schedulato, pubblicazione su Releases con `manifest.json`, keep-alive.
 * **Fase 1 — Fondamenta App & Sync Catalogo:**
-  * Setup progetto Flutter, Riverpod, GoRouter, Drift (`user.db` + ATTACH `catalog.db`) e tema OLED Dark.
+  * Setup progetto Flutter, Riverpod, GoRouter, Drift (`CatalogDatabase` + `UserDatabase`) e tema OLED Dark.
   * Modulo `catalog_sync`: manifest check, download con progress, verifica, swap atomico, riconciliazione.
   * Schermata di onboarding/primo download con barra di avanzamento.
 * **Fase 2 — Ricerca Avanzata & Scheda Carta:**

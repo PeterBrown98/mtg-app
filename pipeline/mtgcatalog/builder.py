@@ -170,6 +170,9 @@ class CatalogBuilder:
         }
         with conn:
             conn.executemany("INSERT INTO meta(key, value) VALUES (?, ?)", meta.items())
+        # Drift (app) confronta user_version con il proprio schemaVersion: se coincidono
+        # apre il catalogo senza tentare migrazioni (che fallirebbero in sola lettura).
+        conn.execute(f"PRAGMA user_version = {int(SCHEMA_VERSION)}")
         conn.execute("ANALYZE")
         conn.execute("VACUUM")
         conn.close()

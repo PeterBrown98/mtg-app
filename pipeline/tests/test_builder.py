@@ -39,6 +39,7 @@ def test_meta(catalog):
     conn, *_ = catalog
     assert one(conn, "SELECT value FROM meta WHERE key='schema_version'") == str(SCHEMA_VERSION)
     assert one(conn, "SELECT value FROM meta WHERE key='catalog_version'") == "20261203000000"
+    assert one(conn, "PRAGMA user_version") == SCHEMA_VERSION
 
 
 def test_excluded_cards_absent(catalog):
