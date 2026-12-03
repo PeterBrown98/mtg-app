@@ -1,0 +1,320 @@
+# Specifica Tecnica — MTG Companion App (All-in-One)
+
+Questo file contiene le specifiche architetturali, funzionali e di design per lo sviluppo dell'applicazione mobile **MTG Companion**. Segui rigorosamente queste linee guida per mantenere coerenza, prestazioni elevate e pulizia del codice.
+
+> **Revisione 2 (2026-12-03):** introdotta la Data Pipeline su GitHub Actions (Fase 0), separazione `catalog.db` / `user.db`, schema normalizzato (carta logica vs stampa), bitmask per colori e legalità, supporto carte bifronte, liste custom, storico prezzi calcolato lato pipeline.
+
+---
+
+## 1. Visione e Principi Fondamentali
+
+* **Obiettivo:** Creare un'applicazione mobile cross-platform (iOS e Android) per giocatori di Magic: The Gathering che unisca deckbuilding, gestione collezione, ricerca avanzata, tracking dei prezzi/trend, Lifetap per partite e navigazione intelligente verso i principali portali MTG.
+* **Destinatari:** uso personale e di un gruppo di amici. App **gratuita**, non commerciale.
+* **Vincolo #0 — Costo Zero:** Nessun servizio a pagamento. Ogni componente (hosting dati, CI, librerie, API) deve rientrare in tier gratuiti senza carta di credito. Qualsiasi scelta che introduca un costo va segnalata esplicitamente prima di essere adottata.
+* **Priorità #1 — Fluidità e UX (60/120 FPS):** L'app deve essere istantanea, minimale, elegante e priva di lag. Nessuna attesa di rete durante la ricerca o la navigazione nei mazzi (eccezione: le immagini delle carte, gestite con cache su disco).
+* **Architettura Local-First:** Tutti i dati delle carte, i prezzi, i trend, i mazzi e la collezione risiedono localmente sul dispositivo. Nessun account, nessun server proprietario da mantenere. I dati di catalogo vengono pre-elaborati da un job automatico gratuito (GitHub Actions) e scaricati come file SQLite pronto all'uso.
+
+---
+
+## 2. Stack Tecnologico
+
+### App (Flutter)
+* **Framework:** Flutter (Dart).
+* **State Management:** `flutter_riverpod` (con generatori `@riverpod`).
+* **Database Locale:** `drift` + `sqlite3_flutter_libs` (SQLite recente, con FTS5 e tokenizer `trigram`).
+* **Networking:** `dio` (download streaming del catalogo, con progress) + `crypto` (verifica SHA-256) + `archive`/`dart:io` gzip (decompressione).
+* **Background:** `workmanager` solo come *opportunistico* su Android. Il meccanismo principale di aggiornamento è il **controllo all'apertura dell'app** (iOS non garantisce esecuzioni in background programmate).
+* **Immagini:** `cached_network_image` (cache su disco delle immagini Scryfall).
+* **Navigazione:** `go_router` con `StatefulShellRoute` (Bottom Navigation Bar persistente).
+* **Preferenze utente:** `shared_preferences` (lingua UI, lingua dati, tema, soglie trend).
+* **WebView In-App:** `flutter_inappwebview`.
+* **Camera & OCR (Fase Finale):** `camera` + `google_mlkit_text_recognition` (on-device, gratuito).
+
+### Data Pipeline (GitHub Actions)
+* **Linguaggio:** Python 3.12, librerie: `ijson` (parsing JSON in streaming, memoria costante), `requests`, `sqlite3` (stdlib).
+* **Esecuzione:** GitHub Actions, workflow schedulato (cron). Gratuito: illimitato su repository pubblico, 2000 min/mese su privato (il job stimato richiede ~5-10 min/giorno → ~300 min/mese).
+* **Distribuzione:** GitHub Releases di un repository **pubblico** (asset gratuiti, fino a 2 GB per file, nessun costo di banda).
+
+---
+
+## 3. Design System, Tema e Localizzazione
+
+### Tema Visivo (UI/UX)
+* **Stile:** Minimale, moderno, ispirato al design OLED Dark Mode (sfondo nero profondo `#0D0E12`, superfici elevate `#16181F`, bordi sottili `#262934`).
+* **Tema Chiaro:** Supportato come opzione secondaria nelle impostazioni.
+* **Tipografia:** Sans-serif pulito (es. `Inter` o `Plus Jakarta Sans`, incluso come asset — niente download runtime) con numeri tabulari (`FontFeature.tabularFigures()`) per prezzi, punti vita e statistiche dei mazzi.
+* **Feedback Tattile:** `HapticFeedback` leggero sulle interazioni chiave (variazione punti vita nel Lifetap, aggiunta carta al mazzo, filtri).
+
+### Lingua e Localizzazione (`l10n`)
+* **Lingua Interfaccia (UI):** Italiano (default) e Inglese, selezionabile dalle impostazioni (`flutter_localizations` + file `.arb`).
+* **Lingua Dati Carte:** Inglese (default) e Italiano, selezionabile indipendentemente dalla lingua dell'interfaccia.
+  * *Implementazione dati:* le traduzioni italiane sono estratte dalla pipeline dal dataset `all_cards` e salvate **a livello di carta logica** (`oracle_id`) nella tabella `card_translations`, prendendo la stampa italiana più recente. In questo modo anche una ristampa mai uscita in italiano mostra il nome/testo italiano ufficiale. Fallback all'inglese solo se la carta non è mai stata stampata in italiano.
+
+---
+
+## 4. Architettura Dati
+
+### 4.1 Due database separati
+| File | Contenuto | Scrittura | Ciclo di vita |
+|---|---|---|---|
+| `catalog.db` | Carte, stampe, set, traduzioni, prezzi correnti, trend | Sola lettura per l'app | Sostituito **per intero** ad ogni aggiornamento (swap atomico) |
+| `user.db` | Liste/collezione, mazzi | Lettura/scrittura | Mai toccato dagli aggiornamenti del catalogo. È l'oggetto del backup |
+
+* L'app apre `user.db` come database principale Drift e collega il catalogo con `ATTACH DATABASE ... AS cat`, così le query incrociate (es. costo per completare un mazzo) restano singole query SQL.
+* Per il catalogo, Drift **non** deve creare né migrare tabelle: lo schema è prodotto dalla pipeline. Il campo `meta.schema_version` del catalogo deve corrispondere a quello atteso dall'app; in caso contrario l'app mantiene il catalogo precedente e segnala che serve aggiornare l'app.
+
+### 4.2 Data Pipeline (GitHub Actions)
+Workflow schedulato (es. ogni 6 ore) nel repository del progetto:
+1. Legge il manifest `https://api.scryfall.com/bulk-data` e confronta `updated_at` di `all_cards` con l'ultima build; se invariato, termina subito.
+2. Scarica `all_cards` in streaming e lo elabora con `ijson` (memoria costante): costruisce `catalog.db` secondo lo schema §5.1 a partire dalle stampe inglesi (o della lingua unica disponibile), ed estrae le traduzioni italiane.
+3. **Storico prezzi:** mantiene un `history.db` (persistito come asset di una release dedicata, scaricato e riaggiornato ad ogni run) con i prezzi giornalieri degli ultimi 90 giorni. Da questo calcola la tabella `price_trends` inclusa nel catalogo.
+4. Costruisce gli indici e le tabelle FTS5, esegue `VACUUM` e `ANALYZE`, comprime il file in gzip.
+5. Pubblica su GitHub Releases con tag fissi (asset sovrascritti ad ogni build): release `catalog` con `catalog.db.gz` + `manifest.json` (`catalog_version`, `schema_version`, `generated_at`, `scryfall_updated_at`, `size_bytes`, `sha256`, statistiche), release `history` con `history.db.gz`. Il manifest viene caricato per ultimo. URL stabile per l'app: `https://github.com/<utente>/<repo>/releases/download/catalog/manifest.json`.
+   * Il repository deve essere **pubblico**: gli asset delle release di un repository privato richiedono autenticazione e l'app non potrebbe scaricarli.
+6. **Keep-alive:** su repository pubblici GitHub disabilita i workflow schedulati dopo 60 giorni senza attività. Se l'ultimo commit ha più di 45 giorni, il workflow committa `pipeline/last_run.txt`.
+7. Rispetta le linee guida API di Scryfall: header `User-Agent` identificativo e `Accept`, nessun uso commerciale dei dati.
+
+> Lo storico prezzi inizia ad accumularsi dal primo giorno in cui la pipeline è attiva: per questo la Fase 0 va messa in produzione il prima possibile.
+
+### 4.3 Aggiornamento lato app
+1. All'apertura (e opportunisticamente via `workmanager` su Android, solo su Wi-Fi), l'app scarica `manifest.json` (pochi KB).
+2. Se `catalog_version` è più recente di quello locale: scarica `catalog.db.gz` in streaming con barra di avanzamento (in background, senza bloccare l'uso dell'app), verifica SHA-256, decomprime in un file temporaneo, verifica `meta.schema_version` e integrità (`PRAGMA quick_check`).
+3. Swap atomico: `DETACH` del vecchio catalogo → rename del file → `ATTACH` del nuovo → invalidazione dei provider Riverpod che dipendono dal catalogo.
+4. **Riconciliazione:** dopo lo swap, verifica che ogni riferimento in `user.db` esista nel nuovo catalogo; in caso contrario prova il match per (`set_code`, `collector_number`), altrimenti marca la riga come "carta non trovata" senza mai cancellarla.
+
+### 4.4 Prezzi
+* Fonte attuale: `prices.eur` / `prices.eur_foil` di Scryfall (prezzi trend **Cardmarket** per stampa, aggiornati ~1 volta al giorno).
+* **Predisposizione CardTrader:** il layer prezzi è astratto tramite l'interfaccia `PriceProviderRepository`; la colonna `price_cardtrader_cents` è già presente nello schema.
+* Tutti i prezzi sono salvati come **INTEGER in centesimi di euro** (niente errori di arrotondamento, meno spazio).
+
+---
+
+## 5. Schema Database
+
+### Convenzioni
+* **Colori (bitmask INTEGER):** `W=1, U=2, B=4, R=8, G=16`; incolore = `0`. Filtri: *esatti* `colors = m`; *inclusi* `(colors & m) = m`; *al massimo* `(colors & ~m) = 0`. Stessa codifica per `color_identity`.
+* **Formati (bitmask INTEGER)**, ordine fisso dei bit: `0 standard, 1 pioneer, 2 modern, 3 legacy, 4 vintage, 5 commander, 6 pauper, 7 historic, 8 timeless, 9 brawl, 10 standardbrawl, 11 oathbreaker, 12 paupercommander, 13 duel, 14 premodern, 15 alchemy, 16 explorer, 17 gladiator, 18 penny, 19 predh`. Filtro "legale in X": `(legal_mask & (1<<X)) != 0`. Nuovi formati vanno aggiunti solo in coda.
+* **Chiavi:** nel catalogo si usano ID interi surrogati per le join e per lo storico; gli UUID Scryfall restano come colonne `UNIQUE` per riferimenti esterni e per `user.db`.
+* **Immagini:** gli URL Scryfall sono deterministici (`https://cards.scryfall.io/{size}/{front|back}/{u[0]}/{u[1]}/{uuid}.jpg`) e vengono costruiti nell'app a partire dall'UUID, senza salvarli nel DB. La pipeline verifica ad ogni build che la regola valga (statistica `image_url_mismatch` nel manifest).
+* **Link esterni (non salvati, costruiti nell'app):**
+  * Cardmarket prodotto: `https://www.cardmarket.com/it/Magic/Products?idProduct={cardmarket_id}`; se `cardmarket_id` manca, ricerca per nome `https://www.cardmarket.com/it/Magic/Products/Search?searchString={nome}`.
+  * EDHREC carta: `https://edhrec.com/route/?cc={nome}` (stesso formato fornito da Scryfall).
+
+> **Fonte di verità dello schema del catalogo:** [`pipeline/schema.sql`](pipeline/schema.sql). Le sezioni seguenti sono un riepilogo.
+
+### 5.1 `catalog.db`
+
+**`meta`** — `key` (TEXT PK), `value` (TEXT). Chiavi: `schema_version`, `catalog_version`, `generated_at`, `scryfall_updated_at`.
+
+**`sets`** — `code` (TEXT PK), `name`, `set_type`, `released_at` (TEXT `YYYY-MM-DD`), `card_count`, `icon_svg_uri`.
+
+**`oracle_cards`** (carta logica, ~30k righe)
+* `id` (INTEGER PK)
+* `oracle_uuid` (TEXT UNIQUE)
+* `name` (TEXT, INDEX)
+* `layout` (TEXT — normal, transform, modal_dfc, split, adventure, …)
+* `mana_cost`, `cmc` (REAL, INDEX), `type_line`, `oracle_text`
+* `power`, `toughness`, `loyalty`, `defense` (TEXT, NULLABLE)
+* `colors` (INTEGER bitmask, INDEX), `color_identity` (INTEGER bitmask, INDEX)
+* `keywords` (TEXT — JSON array, solo visualizzazione)
+* `legal_mask` (INTEGER — le carte *restricted* contano come legali), `restricted_mask` (INTEGER)
+* `edhrec_rank` (INTEGER, NULLABLE)
+* `is_reserved` (BOOLEAN — Reserved List), `is_game_changer` (BOOLEAN — lista Game Changers dei bracket Commander)
+* `default_printing_id` (INTEGER — stampa mostrata di default nei risultati)
+* `min_price_eur_cents` (INTEGER, NULLABLE, INDEX — stampa più economica, per filtri e ordinamenti)
+
+**`card_faces`** (solo per carte multi-faccia: transform, MDFC, split, adventure, flip)
+* `oracle_id` (INTEGER FK), `face_index` (INTEGER), PK (`oracle_id`, `face_index`)
+* `name`, `mana_cost`, `type_line`, `oracle_text`, `power`, `toughness`, `loyalty`, `defense`, `colors`
+
+**`printings`** (singola stampa, ~100k righe)
+* `id` (INTEGER PK)
+* `scryfall_uuid` (TEXT UNIQUE)
+* `oracle_id` (INTEGER FK, INDEX)
+* `set_code` (TEXT, INDEX), `collector_number` (TEXT) — INDEX composto (`set_code`, `collector_number`)
+* `lang` (TEXT — `en` se esiste la versione inglese; altrimenti la lingua dell'unica stampa disponibile, es. Foreign Black Border. Tra più lingue si preferisce quella con prezzo, poi l'italiano)
+* `rarity` (TEXT), `released_at` (TEXT), `artist` (TEXT)
+* `finishes` (INTEGER bitmask: `nonfoil=1, foil=2, etched=4`)
+* `has_image`, `has_back_image` (BOOLEAN)
+* `is_promo`, `is_full_art`, `is_textless` (BOOLEAN)
+* `price_eur_cents`, `price_eur_foil_cents`, `price_cardtrader_cents` (INTEGER, NULLABLE)
+* `cardmarket_id` (INTEGER, NULLABLE)
+
+**`card_translations`** (nome completo della carta, es. `"Scopritore di Segreti // Insetto Aberrante"`)
+* `oracle_id` (INTEGER FK), `lang` (TEXT, es. `it`), `name`, `type_line`, `text` (TEXT, NULLABLE)
+* PK (`oracle_id`, `lang`)
+
+**`card_face_translations`** (solo carte multi-faccia)
+* `oracle_id`, `lang`, `face_index`, `name`, `type_line`, `text`
+* PK (`oracle_id`, `lang`, `face_index`)
+
+**Ricerca full-text (FTS5, a livello di carta logica)**
+* `names_fts` — tokenizer `trigram`: `name`, `name_it` (anche nomi delle facce). Ricerca istantanea per sottostringa ("bolt" → "Lightning Bolt"). Per query < 3 caratteri si usa `name LIKE 'xx%'` sull'indice.
+* `text_fts` — tokenizer `unicode61 remove_diacritics 2`: `type_line`, `oracle_text`, `type_line_it`, `text_it` (incluse le facce). Usato per filtri su tipo/sottotipo e testo nel box.
+
+**`price_trends`** (calcolata dalla pipeline; solo stampe con prezzo ≥ 0,10 €)
+* `printing_id` (INTEGER PK)
+* `price_1d_cents`, `price_7d_cents`, `price_30d_cents` (INTEGER, NULLABLE — prezzo di 1/7/30 giorni fa)
+* Le variazioni (assolute e %) si calcolano in query rispetto a `printings.price_eur_cents`.
+
+### 5.2 `user.db`
+I riferimenti al catalogo sono "leggeri" (nessuna FK tra i due file): `scryfall_uuid` + `oracle_uuid` + `set_code` + `collector_number`, per sopravvivere agli aggiornamenti del catalogo (§4.3, riconciliazione).
+
+**`lists`**
+* `id` (INTEGER PK), `name` (TEXT), `kind` (TEXT — `COLLECTION`, `WISHLIST`, `TRADE`, `CUSTOM`), `sort_order` (INTEGER), `created_at` (DATETIME)
+* Al primo avvio vengono create le liste di sistema: *Collezione*, *Wishlist*, *Scambi*.
+
+**`list_items`**
+* `id` (INTEGER PK), `list_id` (INTEGER FK → `lists.id`, ON DELETE CASCADE)
+* `scryfall_uuid` (TEXT), `oracle_uuid` (TEXT, INDEX), `set_code` (TEXT), `collector_number` (TEXT)
+* `quantity` (INTEGER), `finish` (TEXT — `NONFOIL`, `FOIL`, `ETCHED`)
+* `condition` (TEXT — NM, EX, GD, LP, PL, PO), `language` (TEXT — EN, IT, …)
+* `is_orphan` (BOOLEAN — carta non più trovata nel catalogo)
+* `added_at`, `updated_at` (DATETIME)
+* UNIQUE (`list_id`, `scryfall_uuid`, `finish`, `condition`, `language`) → le aggiunte ripetute incrementano `quantity`.
+
+**`decks`**
+* `id` (INTEGER PK), `name`, `format` (TEXT), `description` (TEXT, NULLABLE), `cover_scryfall_uuid` (TEXT, NULLABLE), `sort_order`, `created_at`, `updated_at`
+
+**`deck_cards`**
+* `id` (INTEGER PK), `deck_id` (INTEGER FK → `decks.id`, ON DELETE CASCADE)
+* `scryfall_uuid`, `oracle_uuid` (INDEX), `set_code`, `collector_number`
+* `quantity` (INTEGER), `finish` (TEXT)
+* `board` (TEXT — `MAIN`, `SIDEBOARD`, `MAYBEBOARD`, `COMMANDER`) — comandante, partner, companion e background stanno tutti qui (unica fonte di verità)
+* `category` (TEXT, NULLABLE — es. Ramp, Removal, Draw)
+* `is_orphan` (BOOLEAN)
+* UNIQUE (`deck_id`, `scryfall_uuid`, `board`, `finish`)
+
+---
+
+## 6. Specifiche Dettagliate delle Funzionalità
+
+### Modulo 1: Ricerca Avanzata & Dettaglio Carta
+* **Barra di ricerca istantanea:** Ricerca per nome (IT/EN) con aggiornamento dei risultati ad ogni battitura (< 30ms via FTS5 `trigram`), con debounce minimo (~50ms) e query eseguite fuori dal thread UI.
+* **Filtri granulari:** Colori (esatti, inclusi, al massimo — via bitmask), Identità di colore (Commander), Tipo/Sottotipo, Costo di Mana (CMC), Rarità, Espansione (Set), Formato legale (via bitmask), Testo nel box (FTS5), Range di prezzo EUR.
+* **Scheda Dettaglio Carta:**
+  * Visualizzazione immagine ad alta risoluzione (con flip animato per carte bifronte / MDFC, usando `has_back_image` e `card_faces`).
+  * Selettore rapido di tutte le **versioni/ristampe** (stesso `oracle_id`) con confronto prezzi Cardmarket (Foil / Non-Foil).
+  * Contatore immediato: *"Ne possiedi X nella tua collezione"* + pulsanti rapidi `+1 Collezione`, `+1 Wishlist`, `Aggiungi a Mazzo`.
+  * **Link Intelligenti:** Pulsante diretto per aprire la carta/comandante su **EDHREC** o **Cardmarket** nel browser integrato.
+
+### Modulo 2: Deckbuilder & Gestione Collezione
+* **Deckbuilder:**
+  * Creazione mazzi con validazione regole formato (es. 100 carte singleton + identità colore per Commander, usando `color_identity` bitmask).
+  * Raggruppamento per Tipo, Costo di Mana, Colore o Categoria Custom.
+  * **Indicatore Possesso Intelligente:** Accanto ad ogni carta nel mazzo, un pallino/badge indica:
+    * Verde: Possiedi questa esatta versione.
+    * Giallo/Blu: Possiedi la carta, ma di un'altra edizione (match su `oracle_uuid`).
+    * Grigio/Rosso: Non la possiedi (con calcolo automatico del **costo stimato per completare il mazzo**, usando `min_price_eur_cents`).
+  * Statistiche visuali: Curva di mana, distribuzione colori (pip count vs fonti di mana), valore totale del mazzo.
+* **Collezione & Liste:**
+  * Dashboard valore totale collezione, suddivisione per set/rarità.
+  * Liste di sistema (Collezione, Wishlist, Scambi) + liste custom create dall'utente.
+* **Import / Export (Backup & Condivisione):**
+  * Export/Import completo di `user.db` (Liste + Mazzi) in `.json` per backup locale o trasferimento tra dispositivi (condivisione tramite share sheet di sistema).
+  * Import/Export mazzi in formato testo standard MTG (`1 Sol Ring (CMM) 412`) e CSV compatibile con Moxfield/ManaBox.
+
+### Modulo 3: Lifetap Custom & Modulare
+* **Setup Partita:** Selezione rapida da **2 a 6 giocatori**, punti vita iniziali (20, 30, 40, custom).
+* **Layout Adattivo:** Griglia dinamica con rotazione automatica dei quadranti in base al numero di giocatori seduti al tavolo.
+* **Funzionalità Core:**
+  * Tap / Long-press (`+1` / `-1` e `+5` / `-5`) ultra-reattivo con preview numerica temporanea della variazione (es. `-7` che svanisce dopo 1.5s).
+  * Tracciamento **Commander Damage** per singolo avversario (con avviso automatico a 21 danni).
+  * Contatori standard: Veleno (Poison), Energia, Esperienza, Tasse Comandante, Monarca, Iniziativa, Giorno/Notte.
+  * Utility tavolo: Tiro dadi (d4, d6, d8, d10, d12, d20), lancio moneta, selezione casuale del primo giocatore.
+  * Schermo sempre acceso durante la partita (`wakelock_plus`).
+* **Architettura Estensibile (Plugin Counters):**
+  * I contatori secondari di ogni giocatore sono renderizzati da una lista di modelli `PlayerCounterWidget`. Questo permette di aggiungere in futuro meccaniche custom (es. Mana Pool flottante, contatore Storm, Radiazioni, effetti visivi custom) semplicemente registrando un nuovo widget nel registry senza modificare la UI principale.
+
+### Modulo 4: Trend Carte (Market Movers)
+* **Logica:** Confronta `printings.price_eur_cents` corrente con `price_trends.price_{1d|7d|30d}_cents` (intervalli **24h**, **7 giorni**, **30 giorni**). I dati sono pronti dal primo avvio perché lo storico è mantenuto dalla pipeline.
+* **UI:** Due tab principali: **Top Rialzi (Winners)** e **Top Ribassi (Losers)**, filtrabili per variazione percentuale (`%`) o assoluta (`€`), con soglia minima di prezzo configurabile (es. escludi carte sotto 1€ per evitare rumore statistico).
+
+### Modulo 5: Browser In-App Intelligente
+* **Hub Siti MTG:** Griglia di accesso rapido con icona e apertura in WebView integrata per:
+  * **EDHREC** (`https://edhrec.com`)
+  * **Moxfield** (`https://www.moxfield.com`)
+  * **Archidekt** (`https://archidekt.com`)
+  * **MTGGoldfish** (`https://www.mtggoldfish.com`)
+  * **Cardmarket** (`https://www.cardmarket.com/it/Magic`)
+  * **CardTrader** (`https://www.cardtrader.com/it`)
+* **Navigazione Contestuale:**
+  * Dalla scheda di una carta: apertura diretta su EDHREC (`https://edhrec.com/route/?cc={nome}`, vedi §5). Per i comandanti si costruisce `edhrec.com/commanders/<slug>` dal nome (minuscolo, spazi → `-`, rimozione punteggiatura/apostrofi; per le coppie partner `<slug1>-<slug2>`).
+  * Dal browser integrato: barra superiore minimale con pulsante "Indietro", "Copia URL", "Apri nel browser di sistema" e "Chiudi". Il pulsante "Apri nel browser di sistema" è il fallback per i siti che bloccano le WebView (es. protezione Cloudflare su Cardmarket).
+
+### Modulo 6: Scanner Carte (Priorità Bassa — Fase Finale)
+* **Pipeline di Riconoscimento:**
+  1. Preview fotocamera con riquadro guida proporzionato a una carta MTG.
+  2. Estrazione testo tramite `google_mlkit_text_recognition` focalizzata su: area superiore (Titolo carta) e area inferiore sinistra (Set Code + Collector Number, presenti solo sulle carte con frame dal 2014 circa in poi).
+  3. Query immediata sul DB locale (`WHERE set_code = ? AND collector_number = ?`), con fallback fuzzy match sul nome (`names_fts` trigram) per carte più vecchie o lettura parziale.
+  4. Overlay istantaneo con la versione esatta riconosciuta, prezzo Cardmarket attuale e pulsanti rapidi: `+ Collezione`, `+ Wishlist`, `+ Mazzo`.
+
+---
+
+## 7. Struttura Repository
+
+```text
+/                          # Root progetto Flutter
+├── .github/workflows/
+│   └── build_catalog.yml  # Workflow schedulato della Data Pipeline
+├── pipeline/              # Data Pipeline Python (vedi pipeline/README.md)
+│   ├── mtgcatalog/        # transform, builder, history, package, CLI (python -m mtgcatalog)
+│   ├── schema.sql         # Schema di catalog.db (fonte di verità condivisa con l'app)
+│   ├── requirements.txt
+│   └── tests/             # pytest + fixture di carte reali
+├── lib/
+│   ├── core/
+│   │   ├── database/      # Drift: user.db (tabelle, DAO, migrazioni), accesso a catalog.db via ATTACH, query FTS5
+│   │   ├── catalog_sync/  # Manifest check, download streaming, verifica SHA-256, swap atomico, riconciliazione
+│   │   ├── services/      # Import/Export JSON & CSV & testo MTG, PriceProviderRepository
+│   │   ├── theme/         # Dark/Light theme, palette colori, tipografia
+│   │   └── l10n/          # File ARB (app_it.arb, app_en.arb)
+│   ├── features/
+│   │   ├── cards_search/  # Ricerca istantanea, filtri avanzati, dettaglio carta
+│   │   ├── collection/    # Liste, collezione, wishlist, statistiche valore
+│   │   ├── deckbuilder/   # Creazione/modifica mazzi, controllo possesso, curva mana
+│   │   ├── lifetap/       # Schermata gioco, layout 2-6 giocatori, counter modulari
+│   │   ├── market_trends/ # Dashboard rialzi/ribassi
+│   │   ├── web_hub/       # Browser in-app e link rapidi siti MTG
+│   │   └── scanner/       # Fotocamera + ML Kit OCR
+│   ├── shared/
+│   │   └── widgets/       # Componenti UI riutilizzabili (CardTile, ManaSymbols, ecc.)
+│   └── main.dart
+└── test/
+```
+
+---
+
+## 8. Distribuzione (a costo zero)
+
+* **Android:** APK firmato distribuito direttamente agli amici (es. tramite GitHub Releases). Gratuito.
+* **iOS:** la compilazione richiede un Mac con Xcode. Senza Apple Developer Program (99 $/anno, **escluso dal vincolo costo zero**) l'installazione è possibile solo via Xcode con Apple ID gratuito, con scadenza dell'app ogni 7 giorni. Il supporto iOS resta nel codice (Flutter), ma la distribuzione iOS è da valutare separatamente.
+* **Disclaimer:** l'app è Fan Content non ufficiale, conforme alla *Wizards of the Coast Fan Content Policy*; dati e immagini forniti da Scryfall. Inserire il disclaimer nella schermata Info/Impostazioni.
+
+---
+
+## 9. Roadmap di Sviluppo Incrementale
+
+Sviluppa il progetto seguendo rigorosamente queste fasi, verificando che ogni fase compili senza errori, abbia test sulle parti logiche e sia fluida prima di passare alla successiva:
+
+* **Fase 0 — Data Pipeline (da mettere in produzione per prima):**
+  * Package Python `pipeline/mtgcatalog` (streaming `ijson` in un'unica passata, schema `pipeline/schema.sql`, traduzioni IT, FTS5, `history.db`, `price_trends`).
+  * Test sull'output (conteggi, carte bifronte, traduzioni, bitmask).
+  * Workflow GitHub Actions schedulato, pubblicazione su Releases con `manifest.json`, keep-alive.
+* **Fase 1 — Fondamenta App & Sync Catalogo:**
+  * Setup progetto Flutter, Riverpod, GoRouter, Drift (`user.db` + ATTACH `catalog.db`) e tema OLED Dark.
+  * Modulo `catalog_sync`: manifest check, download con progress, verifica, swap atomico, riconciliazione.
+  * Schermata di onboarding/primo download con barra di avanzamento.
+* **Fase 2 — Ricerca Avanzata & Scheda Carta:**
+  * UI di ricerca con filtri completi, elenco risultati virtualizzato (`ListView.builder` / `GridView.builder` ottimizzati) e scheda dettaglio carta con selettore edizioni, flip DFC e prezzi Cardmarket.
+* **Fase 3 — Collezione, Liste & Deckbuilder:**
+  * Implementazione `lists`, `list_items`, `decks`, `deck_cards`.
+  * Logica di matching `oracle_uuid` tra mazzo e collezione (posseduta esatta vs altra edizione vs mancante) e costo per completare.
+  * Funzioni di Export/Import JSON, formato testo MTG e CSV.
+* **Fase 4 — Lifetap Modulare:**
+  * Schermata di gioco 2-6 giocatori con rotazione quadranti, Commander Damage, dadi/moneta e architettura `PlayerCounterWidget` estensibile.
+* **Fase 5 — Trend Carte & Browser In-App:**
+  * Query delta prezzi (24h / 7g / 30g) su `price_trends` e UI Market Movers.
+  * Hub siti esterni + WebView integrata con deep-link contestuali dalle schede carta.
+* **Fase 6 — Card Scanner:**
+  * Integrazione fotocamera + ML Kit OCR per riconoscimento carta/set/numero e aggiunta rapida.

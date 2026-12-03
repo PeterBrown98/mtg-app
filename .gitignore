@@ -1,0 +1,17 @@
+# Pipeline
+pipeline/.venv/
+pipeline/work/
+pipeline/dist/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Segreti
+.env
+.claude/settings.local.json
