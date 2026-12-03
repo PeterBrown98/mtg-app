@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,6 +7,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/catalog_sync/catalog_providers.dart';
 import '../../core/catalog_sync/catalog_sync_controller.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/providers.dart';
+import '../../core/services/backup.dart';
+import '../../core/services/file_transfer.dart';
+import '../../shared/widgets/user_dialogs.dart';
 import '../../core/settings/settings.dart';
 import '../../core/theme/app_theme.dart';
 
@@ -47,6 +53,26 @@ class SettingsScreen extends ConsumerWidget {
           ),
           _SectionHeader(l10n.settingsCatalog),
           const _CatalogSection(),
+          _SectionHeader(l10n.settingsData),
+          ListTile(
+            leading: const Icon(Icons.upload_file_rounded),
+            title: Text(l10n.backupExport),
+            subtitle: Text(l10n.backupExportHint),
+            onTap: () async {
+              final json = await ref.read(userDatabaseProvider).exportBackup();
+              await shareTextFile(
+                fileName: datedFileName('mtg-companion-backup', 'json'),
+                content: const JsonEncoder.withIndent(' ').convert(json),
+                mimeType: 'application/json',
+              );
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.settings_backup_restore_rounded),
+            title: Text(l10n.backupRestore),
+            subtitle: Text(l10n.backupRestoreHint),
+            onTap: () => _restoreBackup(context, ref),
+          ),
           _SectionHeader(l10n.settingsAbout),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -63,6 +89,23 @@ class SettingsScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+}
+
+Future<void> _restoreBackup(BuildContext context, WidgetRef ref) async {
+  final l10n = context.l10n;
+  final text = await pickTextFile(extensions: const ['json']);
+  if (text == null || !context.mounted) return;
+  if (!await confirmDelete(context, l10n.backupRestoreConfirm, confirmLabel: l10n.backupRestoreAction)) return;
+  String message;
+  try {
+    final result = await ref.read(userDatabaseProvider).restoreBackup(jsonDecode(text) as Map<String, Object?>);
+    message = l10n.backupRestored(result.lists, result.decks);
+  } catch (e) {
+    message = l10n.catalogError('$e');
+  }
+  if (context.mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 }
 

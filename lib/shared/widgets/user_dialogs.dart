@@ -68,7 +68,7 @@ Future<String?> showNewListDialog(BuildContext context) => showTextInputDialog(
     );
 
 /// Conferma di eliminazione. Ritorna true se confermata.
-Future<bool> confirmDelete(BuildContext context, String message) async {
+Future<bool> confirmDelete(BuildContext context, String message, {String? confirmLabel}) async {
   final l10n = context.l10n;
   final ok = await showDialog<bool>(
     context: context,
@@ -79,7 +79,7 @@ Future<bool> confirmDelete(BuildContext context, String message) async {
         FilledButton(
           style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
           onPressed: () => Navigator.pop(context, true),
-          child: Text(l10n.delete),
+          child: Text(confirmLabel ?? l10n.delete),
         ),
       ],
     ),

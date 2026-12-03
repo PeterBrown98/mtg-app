@@ -248,6 +248,18 @@
   "colorBalance": "Colori",
   "colorPips": "Simboli nei costi",
   "colorSources": "Fonti (terre)",
+
+  "importCsv": "Importa CSV (Moxfield, ManaBox…)",
+  "exportCsv": "Esporta CSV",
+  "settingsData": "I tuoi dati",
+  "backupExport": "Esporta backup",
+  "backupExportHint": "Collezione, liste e mazzi in un file JSON da salvare o inviare",
+  "backupRestore": "Ripristina backup",
+  "backupRestoreHint": "Sostituisce tutti i dati attuali con quelli di un backup",
+  "backupRestoreConfirm": "Tutte le liste e i mazzi attuali verranno sostituiti dal contenuto del backup. Continuare?",
+  "backupRestoreAction": "Ripristina",
+  "backupRestored": "Backup ripristinato: {lists} liste e {decks} mazzi",
+  "@backupRestored": { "placeholders": { "lists": { "type": "int" }, "decks": { "type": "int" } } },
   "catalogSummary": "{cards} carte · {printings} stampe",
   "@catalogSummary": {
     "placeholders": { "cards": { "type": "int", "format": "decimalPattern" }, "printings": { "type": "int", "format": "decimalPattern" } }

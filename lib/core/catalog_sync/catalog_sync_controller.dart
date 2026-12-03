@@ -6,6 +6,7 @@ import '../database/catalog/catalog_database.dart';
 import '../providers.dart';
 import 'catalog_installer.dart';
 import 'catalog_providers.dart';
+import 'reconcile.dart';
 
 part 'catalog_sync_controller.g.dart';
 
@@ -84,6 +85,14 @@ class CatalogSync extends _$CatalogSync {
         target: paths.catalogFile,
       );
       await ref.read(catalogProvider.notifier).install(prepared, _installer);
+      final handle = await ref.read(catalogProvider.future);
+      if (handle != null) {
+        try {
+          await reconcileUserData(ref.read(userDatabaseProvider), handle.db);
+        } catch (_) {
+          // Il riallineamento è un'ottimizzazione: un errore non deve invalidare l'aggiornamento.
+        }
+      }
       state = const CatalogSyncState(SyncPhase.updated);
     } catch (e) {
       if (ref.mounted) state = CatalogSyncState(SyncPhase.failed, error: e);

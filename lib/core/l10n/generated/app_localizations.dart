@@ -1184,6 +1184,66 @@ abstract class AppLocalizations {
   /// **'Fonti (terre)'**
   String get colorSources;
 
+  /// No description provided for @importCsv.
+  ///
+  /// In it, this message translates to:
+  /// **'Importa CSV (Moxfield, ManaBox…)'**
+  String get importCsv;
+
+  /// No description provided for @exportCsv.
+  ///
+  /// In it, this message translates to:
+  /// **'Esporta CSV'**
+  String get exportCsv;
+
+  /// No description provided for @settingsData.
+  ///
+  /// In it, this message translates to:
+  /// **'I tuoi dati'**
+  String get settingsData;
+
+  /// No description provided for @backupExport.
+  ///
+  /// In it, this message translates to:
+  /// **'Esporta backup'**
+  String get backupExport;
+
+  /// No description provided for @backupExportHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Collezione, liste e mazzi in un file JSON da salvare o inviare'**
+  String get backupExportHint;
+
+  /// No description provided for @backupRestore.
+  ///
+  /// In it, this message translates to:
+  /// **'Ripristina backup'**
+  String get backupRestore;
+
+  /// No description provided for @backupRestoreHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Sostituisce tutti i dati attuali con quelli di un backup'**
+  String get backupRestoreHint;
+
+  /// No description provided for @backupRestoreConfirm.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutte le liste e i mazzi attuali verranno sostituiti dal contenuto del backup. Continuare?'**
+  String get backupRestoreConfirm;
+
+  /// No description provided for @backupRestoreAction.
+  ///
+  /// In it, this message translates to:
+  /// **'Ripristina'**
+  String get backupRestoreAction;
+
+  /// No description provided for @backupRestored.
+  ///
+  /// In it, this message translates to:
+  /// **'Backup ripristinato: {lists} liste e {decks} mazzi'**
+  String backupRestored(int lists, int decks);
+
   /// No description provided for @catalogSummary.
   ///
   /// In it, this message translates to:

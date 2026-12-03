@@ -677,6 +677,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get colorSources => 'Sources (lands)';
 
   @override
+  String get importCsv => 'Import CSV (Moxfield, ManaBox…)';
+
+  @override
+  String get exportCsv => 'Export CSV';
+
+  @override
+  String get settingsData => 'Your data';
+
+  @override
+  String get backupExport => 'Export backup';
+
+  @override
+  String get backupExportHint =>
+      'Collection, lists and decks in a JSON file to save or send';
+
+  @override
+  String get backupRestore => 'Restore backup';
+
+  @override
+  String get backupRestoreHint => 'Replaces all current data with a backup';
+
+  @override
+  String get backupRestoreConfirm =>
+      'All current lists and decks will be replaced by the backup. Continue?';
+
+  @override
+  String get backupRestoreAction => 'Restore';
+
+  @override
+  String backupRestored(int lists, int decks) {
+    return 'Backup restored: $lists lists and $decks decks';
+  }
+
+  @override
   String catalogSummary(int cards, int printings) {
     final intl.NumberFormat cardsNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);

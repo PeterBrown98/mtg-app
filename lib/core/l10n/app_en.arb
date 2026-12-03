@@ -189,6 +189,17 @@
   "colorBalance": "Colors",
   "colorPips": "Symbols in costs",
   "colorSources": "Sources (lands)",
+
+  "importCsv": "Import CSV (Moxfield, ManaBox…)",
+  "exportCsv": "Export CSV",
+  "settingsData": "Your data",
+  "backupExport": "Export backup",
+  "backupExportHint": "Collection, lists and decks in a JSON file to save or send",
+  "backupRestore": "Restore backup",
+  "backupRestoreHint": "Replaces all current data with a backup",
+  "backupRestoreConfirm": "All current lists and decks will be replaced by the backup. Continue?",
+  "backupRestoreAction": "Restore",
+  "backupRestored": "Backup restored: {lists} lists and {decks} decks",
   "catalogSummary": "{cards} cards · {printings} printings",
 
   "listCollection": "Collection",

@@ -2,7 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/catalog_sync/catalog_providers.dart';
+import '../../core/database/catalog/catalog_lookup.dart';
 import '../../core/database/user/user_database.dart';
+import '../../core/services/file_transfer.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/providers.dart';
 import '../../core/router/app_router.dart';
@@ -16,6 +19,7 @@ import '../../shared/widgets/quantity_stepper.dart';
 import '../../shared/widgets/user_dialogs.dart';
 import '../cards_search/search_labels.dart';
 import 'collection_providers.dart';
+import 'data/collection_csv.dart';
 import 'item_labels.dart';
 
 enum _ListSort { recent, name, value }
@@ -77,6 +81,15 @@ class _ListDetailScreenState extends ConsumerState<ListDetailScreen> {
             onPressed: entries == null || entries.isEmpty ? null : () => _showStats(context, entries),
             icon: const Icon(Icons.insights_rounded),
           ),
+          PopupMenuButton<String>(
+            onSelected: (action) => action == 'export'
+                ? _exportCsv(context, list, entries ?? const [])
+                : _importCsv(context),
+            itemBuilder: (_) => [
+              PopupMenuItem(value: 'import', child: Text(l10n.importCsv)),
+              PopupMenuItem(value: 'export', enabled: entries?.isNotEmpty ?? false, child: Text(l10n.exportCsv)),
+            ],
+          ),
           PopupMenuButton<_ListSort>(
             tooltip: l10n.sortTitle,
             icon: const Icon(Icons.sort_rounded),
@@ -131,6 +144,65 @@ class _ListDetailScreenState extends ConsumerState<ListDetailScreen> {
                     ),
                   ],
                 ),
+    );
+  }
+
+  Future<void> _exportCsv(BuildContext context, UserList? list, List<CollectionEntry> entries) async {
+    final name = list == null ? 'lista' : listDisplayName(context, list).toLowerCase().replaceAll(RegExp(r'\W+'), '-');
+    await shareTextFile(
+      fileName: datedFileName('mtg-$name', 'csv'),
+      content: exportCollectionCsv(entries),
+      mimeType: 'text/csv',
+    );
+  }
+
+  /// Importa un CSV (Moxfield, ManaBox…) nella lista corrente.
+  Future<void> _importCsv(BuildContext context) async {
+    final l10n = context.l10n;
+    final text = await pickTextFile(extensions: const ['csv', 'txt']);
+    if (text == null) return;
+    final parsed = parseCollectionCsv(text);
+    final handle = await ref.read(catalogProvider.future);
+    if (handle == null) return;
+    final db = ref.read(userDatabaseProvider);
+    final byId = await handle.db.cardsByUuid(parsed.rows.map((r) => r.scryfallId).nonNulls);
+    var imported = 0;
+    final notFound = <String>[];
+    for (final row in parsed.rows) {
+      var card = row.scryfallId == null ? null : byId[row.scryfallId];
+      if (card == null && row.setCode != null && row.collectorNumber != null) {
+        card = await handle.db.cardBySetNumber(row.setCode!, row.collectorNumber!);
+      }
+      if (card == null && row.name.isNotEmpty) card = await handle.db.cardByName(row.name);
+      if (card == null) {
+        notFound.add(row.name.isEmpty ? (row.scryfallId ?? '?') : row.name);
+        continue;
+      }
+      await db.addToList(
+        widget.listId,
+        CardRef(
+          scryfallUuid: card.scryfallUuid,
+          oracleUuid: card.oracleUuid,
+          setCode: card.setCode,
+          collectorNumber: card.collectorNumber,
+        ),
+        quantity: row.quantity,
+        finish: row.finish,
+        condition: row.condition,
+        language: row.language,
+      );
+      imported += row.quantity;
+    }
+    if (!context.mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.importDone(imported)),
+        content: notFound.isEmpty
+            ? null
+            : SingleChildScrollView(child: Text('${l10n.importNotFound}\n\n${notFound.join('\n')}')),
+        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('OK'))],
+      ),
     );
   }
 

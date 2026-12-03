@@ -47,7 +47,7 @@ final class CatalogSyncProvider
   }
 }
 
-String _$catalogSyncHash() => r'887026efa3beb9354e2e32e6d5d93d8f074b4f06';
+String _$catalogSyncHash() => r'de57a8110b41000c0f194494cee8258e46b759b9';
 
 /// Controlla il manifest remoto e, se c'è una versione più recente, scarica e installa
 /// il nuovo catalogo. Chiamato all'avvio, dall'onboarding e dalle impostazioni.

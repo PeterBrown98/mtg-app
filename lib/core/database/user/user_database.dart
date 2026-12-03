@@ -61,7 +61,19 @@ class UserDatabase extends _$UserDatabase {
       addOneToList(await _systemListId(kind), card, finish: finish);
 
   /// Aggiunge una copia di [card] alla lista [listId] (incrementa se già presente).
-  Future<void> addOneToList(int listId, CardRef card, {CardFinish finish = CardFinish.nonfoil}) async {
+  Future<void> addOneToList(int listId, CardRef card, {CardFinish finish = CardFinish.nonfoil}) =>
+      addToList(listId, card, finish: finish);
+
+  /// Aggiunge [quantity] copie alla lista (somma alla riga con stessa stampa, finitura,
+  /// condizione e lingua, se esiste).
+  Future<void> addToList(
+    int listId,
+    CardRef card, {
+    int quantity = 1,
+    CardFinish finish = CardFinish.nonfoil,
+    CardCondition condition = CardCondition.nm,
+    String language = 'en',
+  }) async {
     await into(listItems).insert(
       ListItemsCompanion.insert(
         listId: listId,
@@ -69,11 +81,14 @@ class UserDatabase extends _$UserDatabase {
         oracleUuid: card.oracleUuid,
         setCode: card.setCode,
         collectorNumber: card.collectorNumber,
+        quantity: Value(quantity),
         finish: Value(finish),
+        condition: Value(condition),
+        language: Value(language),
       ),
       onConflict: DoUpdate(
         (old) => ListItemsCompanion.custom(
-          quantity: old.quantity + const Constant(1),
+          quantity: old.quantity + Constant(quantity),
           updatedAt: currentDateAndTime,
         ),
         target: [
