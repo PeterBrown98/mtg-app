@@ -60,6 +60,37 @@ void main() {
     expect((await db.watchDecks().first).single.name, 'Atraxa');
   });
 
+  test('cambiare attributi unisce le righe identiche', () async {
+    await db.addOneToSystemList(ListKind.collection, solRing);
+    await db.addOneToSystemList(ListKind.collection, solRing, finish: CardFinish.foil);
+    final items = await db.select(db.listItems).get();
+    final foil = items.firstWhere((i) => i.finish == CardFinish.foil);
+    await db.updateListItemAttributes(foil.id, finish: CardFinish.nonfoil, condition: CardCondition.nm, language: 'en');
+    final after = await db.select(db.listItems).get();
+    expect(after.single.quantity, 2);
+  });
+
+  test('mazzo: spostare tra board unisce, quantità zero rimuove', () async {
+    final deckId = await db.createDeck('Test', 'modern');
+    await db.addCardToDeck(deckId, solRing, quantity: 2);
+    await db.addCardToDeck(deckId, solRing, board: DeckBoard.sideboard);
+    var cards = await db.watchDeckCards(deckId).first;
+    final side = cards.firstWhere((c) => c.board == DeckBoard.sideboard);
+    await db.moveDeckCard(side.id, DeckBoard.main);
+    cards = await db.watchDeckCards(deckId).first;
+    expect(cards.single.quantity, 3);
+    await db.setDeckCardQuantity(cards.single.id, 0);
+    expect(await db.watchDeckCards(deckId).first, isEmpty);
+  });
+
+  test('conteggi della collezione per stampa', () async {
+    await db.addOneToSystemList(ListKind.collection, solRing);
+    await db.addOneToSystemList(ListKind.collection, solRingOther);
+    await db.addOneToSystemList(ListKind.wishlist, solRing); // la wishlist non conta
+    final counts = await db.watchCollectionCounts().first;
+    expect(counts, unorderedEquals([('uuid-1', 'oracle-1', 1), ('uuid-2', 'oracle-1', 1)]));
+  });
+
   test('eliminare una lista elimina le sue carte (foreign key)', () async {
     final listId = (await db.watchLists().first).first.id;
     await db.into(db.listItems).insert(item(listId));

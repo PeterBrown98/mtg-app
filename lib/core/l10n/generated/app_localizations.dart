@@ -716,6 +716,474 @@ abstract class AppLocalizations {
   /// **'Apri scheda'**
   String get previewOpen;
 
+  /// No description provided for @rename.
+  ///
+  /// In it, this message translates to:
+  /// **'Rinomina'**
+  String get rename;
+
+  /// No description provided for @delete.
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina'**
+  String get delete;
+
+  /// No description provided for @save.
+  ///
+  /// In it, this message translates to:
+  /// **'Salva'**
+  String get save;
+
+  /// No description provided for @deleteListConfirm.
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminare la lista «{name}» e tutte le sue carte?'**
+  String deleteListConfirm(String name);
+
+  /// No description provided for @collectionValue.
+  ///
+  /// In it, this message translates to:
+  /// **'Valore della collezione'**
+  String get collectionValue;
+
+  /// No description provided for @cardsAndUnique.
+  ///
+  /// In it, this message translates to:
+  /// **'{cards} carte · {unique} diverse'**
+  String cardsAndUnique(int cards, int unique);
+
+  /// No description provided for @cardsCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 carta} other{{count} carte}}'**
+  String cardsCount(int count);
+
+  /// No description provided for @cardsWord.
+  ///
+  /// In it, this message translates to:
+  /// **'carte'**
+  String get cardsWord;
+
+  /// No description provided for @statistics.
+  ///
+  /// In it, this message translates to:
+  /// **'Statistiche'**
+  String get statistics;
+
+  /// No description provided for @sortRecent.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiunte di recente'**
+  String get sortRecent;
+
+  /// No description provided for @sortValue.
+  ///
+  /// In it, this message translates to:
+  /// **'Valore'**
+  String get sortValue;
+
+  /// No description provided for @listEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Lista vuota.\nAggiungi carte dalla scheda di una carta in Cerca.'**
+  String get listEmpty;
+
+  /// No description provided for @filterInList.
+  ///
+  /// In it, this message translates to:
+  /// **'Filtra per nome…'**
+  String get filterInList;
+
+  /// No description provided for @cardNotFound.
+  ///
+  /// In it, this message translates to:
+  /// **'Carta non trovata'**
+  String get cardNotFound;
+
+  /// No description provided for @finish.
+  ///
+  /// In it, this message translates to:
+  /// **'Finitura'**
+  String get finish;
+
+  /// No description provided for @finishEtched.
+  ///
+  /// In it, this message translates to:
+  /// **'Etched'**
+  String get finishEtched;
+
+  /// No description provided for @condition.
+  ///
+  /// In it, this message translates to:
+  /// **'Condizione'**
+  String get condition;
+
+  /// No description provided for @conditionNm.
+  ///
+  /// In it, this message translates to:
+  /// **'Near Mint'**
+  String get conditionNm;
+
+  /// No description provided for @conditionEx.
+  ///
+  /// In it, this message translates to:
+  /// **'Excellent'**
+  String get conditionEx;
+
+  /// No description provided for @conditionGd.
+  ///
+  /// In it, this message translates to:
+  /// **'Good'**
+  String get conditionGd;
+
+  /// No description provided for @conditionLp.
+  ///
+  /// In it, this message translates to:
+  /// **'Light Played'**
+  String get conditionLp;
+
+  /// No description provided for @conditionPl.
+  ///
+  /// In it, this message translates to:
+  /// **'Played'**
+  String get conditionPl;
+
+  /// No description provided for @conditionPo.
+  ///
+  /// In it, this message translates to:
+  /// **'Poor'**
+  String get conditionPo;
+
+  /// No description provided for @language.
+  ///
+  /// In it, this message translates to:
+  /// **'Lingua'**
+  String get language;
+
+  /// No description provided for @byRarity.
+  ///
+  /// In it, this message translates to:
+  /// **'Per rarità'**
+  String get byRarity;
+
+  /// No description provided for @bySet.
+  ///
+  /// In it, this message translates to:
+  /// **'Per espansione'**
+  String get bySet;
+
+  /// No description provided for @decksEmptyHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun mazzo.\nCreane uno con il pulsante qui sotto.'**
+  String get decksEmptyHint;
+
+  /// No description provided for @deckEmptyHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Mazzo vuoto.\nAggiungi carte con il pulsante qui sotto o importa una lista dal menu.'**
+  String get deckEmptyHint;
+
+  /// No description provided for @deckCards.
+  ///
+  /// In it, this message translates to:
+  /// **'Carte'**
+  String get deckCards;
+
+  /// No description provided for @groupBy.
+  ///
+  /// In it, this message translates to:
+  /// **'Raggruppa per'**
+  String get groupBy;
+
+  /// No description provided for @groupType.
+  ///
+  /// In it, this message translates to:
+  /// **'Tipo'**
+  String get groupType;
+
+  /// No description provided for @groupCategory.
+  ///
+  /// In it, this message translates to:
+  /// **'Categoria'**
+  String get groupCategory;
+
+  /// No description provided for @typeOther.
+  ///
+  /// In it, this message translates to:
+  /// **'Altro'**
+  String get typeOther;
+
+  /// No description provided for @manaValueN.
+  ///
+  /// In it, this message translates to:
+  /// **'Valore {value}'**
+  String manaValueN(String value);
+
+  /// No description provided for @colorWhite.
+  ///
+  /// In it, this message translates to:
+  /// **'Bianco'**
+  String get colorWhite;
+
+  /// No description provided for @colorBlue.
+  ///
+  /// In it, this message translates to:
+  /// **'Blu'**
+  String get colorBlue;
+
+  /// No description provided for @colorBlack.
+  ///
+  /// In it, this message translates to:
+  /// **'Nero'**
+  String get colorBlack;
+
+  /// No description provided for @colorRed.
+  ///
+  /// In it, this message translates to:
+  /// **'Rosso'**
+  String get colorRed;
+
+  /// No description provided for @colorGreen.
+  ///
+  /// In it, this message translates to:
+  /// **'Verde'**
+  String get colorGreen;
+
+  /// No description provided for @colorMulticolor.
+  ///
+  /// In it, this message translates to:
+  /// **'Multicolore'**
+  String get colorMulticolor;
+
+  /// No description provided for @noCategory.
+  ///
+  /// In it, this message translates to:
+  /// **'Senza categoria'**
+  String get noCategory;
+
+  /// No description provided for @boardCommander.
+  ///
+  /// In it, this message translates to:
+  /// **'Comandante'**
+  String get boardCommander;
+
+  /// No description provided for @boardMain.
+  ///
+  /// In it, this message translates to:
+  /// **'Mazzo'**
+  String get boardMain;
+
+  /// No description provided for @boardSideboard.
+  ///
+  /// In it, this message translates to:
+  /// **'Sideboard'**
+  String get boardSideboard;
+
+  /// No description provided for @boardMaybeboard.
+  ///
+  /// In it, this message translates to:
+  /// **'Forse'**
+  String get boardMaybeboard;
+
+  /// No description provided for @ownedExact.
+  ///
+  /// In it, this message translates to:
+  /// **'Possiedi questa stampa'**
+  String get ownedExact;
+
+  /// No description provided for @ownedOther.
+  ///
+  /// In it, this message translates to:
+  /// **'Possiedi un\'altra edizione'**
+  String get ownedOther;
+
+  /// No description provided for @ownedMissing.
+  ///
+  /// In it, this message translates to:
+  /// **'Mancanti'**
+  String get ownedMissing;
+
+  /// No description provided for @missingToComplete.
+  ///
+  /// In it, this message translates to:
+  /// **'Mancano {count} carte · circa {cost} per completare'**
+  String missingToComplete(int count, String cost);
+
+  /// No description provided for @missingCopies.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 mancante} other{{count} mancanti}}'**
+  String missingCopies(int count);
+
+  /// No description provided for @deckIssuesCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 problema con le regole del formato} other{{count} problemi con le regole del formato}}'**
+  String deckIssuesCount(int count);
+
+  /// No description provided for @issueDeckSize.
+  ///
+  /// In it, this message translates to:
+  /// **'Il mazzo ha {count} carte, ne servono {expected}'**
+  String issueDeckSize(int count, int expected);
+
+  /// No description provided for @issueSideboard.
+  ///
+  /// In it, this message translates to:
+  /// **'La sideboard ha {count} carte (massimo {expected})'**
+  String issueSideboard(int count, int expected);
+
+  /// No description provided for @issueNoCommander.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun comandante: spostane uno nella sezione Comandante'**
+  String get issueNoCommander;
+
+  /// No description provided for @issueTooManyCopies.
+  ///
+  /// In it, this message translates to:
+  /// **'{name}: {count} copie (massimo {max})'**
+  String issueTooManyCopies(String name, int count, int max);
+
+  /// No description provided for @issueNotLegal.
+  ///
+  /// In it, this message translates to:
+  /// **'{name} non è legale in questo formato'**
+  String issueNotLegal(String name);
+
+  /// No description provided for @issueOutsideIdentity.
+  ///
+  /// In it, this message translates to:
+  /// **'{name} è fuori dall\'identità di colore del comandante'**
+  String issueOutsideIdentity(String name);
+
+  /// No description provided for @moveTo.
+  ///
+  /// In it, this message translates to:
+  /// **'Sposta in {board}'**
+  String moveTo(String board);
+
+  /// No description provided for @setCategory.
+  ///
+  /// In it, this message translates to:
+  /// **'Imposta categoria'**
+  String get setCategory;
+
+  /// No description provided for @setAsCover.
+  ///
+  /// In it, this message translates to:
+  /// **'Usa come copertina'**
+  String get setAsCover;
+
+  /// No description provided for @setAsCommander.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi come comandante'**
+  String get setAsCommander;
+
+  /// No description provided for @removeFromDeck.
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovi dal mazzo'**
+  String get removeFromDeck;
+
+  /// No description provided for @addCards.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi carte'**
+  String get addCards;
+
+  /// No description provided for @onlyCommanderIdentity.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo carte nell\'identità del comandante'**
+  String get onlyCommanderIdentity;
+
+  /// No description provided for @onlyLegalIn.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo carte legali in {format}'**
+  String onlyLegalIn(String format);
+
+  /// No description provided for @importText.
+  ///
+  /// In it, this message translates to:
+  /// **'Importa lista testuale'**
+  String get importText;
+
+  /// No description provided for @importTextHint.
+  ///
+  /// In it, this message translates to:
+  /// **'1 Sol Ring (CMM) 410\n1 Command Tower\n…'**
+  String get importTextHint;
+
+  /// No description provided for @importAction.
+  ///
+  /// In it, this message translates to:
+  /// **'Importa'**
+  String get importAction;
+
+  /// No description provided for @importDone.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 carta importata} other{{count} carte importate}}'**
+  String importDone(int count);
+
+  /// No description provided for @importNotFound.
+  ///
+  /// In it, this message translates to:
+  /// **'Righe non riconosciute:'**
+  String get importNotFound;
+
+  /// No description provided for @exportText.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia come testo'**
+  String get exportText;
+
+  /// No description provided for @deckCopied.
+  ///
+  /// In it, this message translates to:
+  /// **'Lista copiata negli appunti'**
+  String get deckCopied;
+
+  /// No description provided for @deleteDeckConfirm.
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminare il mazzo «{name}»?'**
+  String deleteDeckConfirm(String name);
+
+  /// No description provided for @manaCurve.
+  ///
+  /// In it, this message translates to:
+  /// **'Curva di mana'**
+  String get manaCurve;
+
+  /// No description provided for @averageManaValue.
+  ///
+  /// In it, this message translates to:
+  /// **'Valore di mana medio: {value}'**
+  String averageManaValue(String value);
+
+  /// No description provided for @colorBalance.
+  ///
+  /// In it, this message translates to:
+  /// **'Colori'**
+  String get colorBalance;
+
+  /// No description provided for @colorPips.
+  ///
+  /// In it, this message translates to:
+  /// **'Simboli nei costi'**
+  String get colorPips;
+
+  /// No description provided for @colorSources.
+  ///
+  /// In it, this message translates to:
+  /// **'Fonti (terre)'**
+  String get colorSources;
+
   /// No description provided for @catalogSummary.
   ///
   /// In it, this message translates to:

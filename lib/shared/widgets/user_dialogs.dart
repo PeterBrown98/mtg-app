@@ -25,29 +25,66 @@ IconData listIcon(ListKind kind) => switch (kind) {
 String deckFormatName(BuildContext context, String format) =>
     deckFormatLabel(format, casualLabel: context.l10n.formatCasual);
 
-/// Chiede il nome di una nuova lista. Ritorna null se annullato.
-Future<String?> showNewListDialog(BuildContext context) async {
+/// Campo di testo in un dialogo. Ritorna il testo (non vuoto) o null se annullato.
+Future<String?> showTextInputDialog(
+  BuildContext context, {
+  required String title,
+  String initial = '',
+  String? hint,
+  String? confirmLabel,
+}) async {
   final l10n = context.l10n;
-  final controller = TextEditingController();
-  final name = await showDialog<String>(
+  final controller = TextEditingController(text: initial);
+  final text = await showDialog<String>(
     context: context,
     builder: (context) => AlertDialog(
-      title: Text(l10n.newList),
+      title: Text(title),
       content: TextField(
         controller: controller,
         autofocus: true,
         textCapitalization: TextCapitalization.sentences,
-        decoration: InputDecoration(hintText: l10n.listName),
+        decoration: InputDecoration(hintText: hint),
         onSubmitted: (v) => Navigator.pop(context, v),
       ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
-        FilledButton(onPressed: () => Navigator.pop(context, controller.text), child: Text(l10n.create)),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, controller.text),
+          child: Text(confirmLabel ?? l10n.save),
+        ),
       ],
     ),
   );
   controller.dispose();
-  return (name == null || name.trim().isEmpty) ? null : name.trim();
+  return (text == null || text.trim().isEmpty) ? null : text.trim();
+}
+
+/// Chiede il nome di una nuova lista. Ritorna null se annullato.
+Future<String?> showNewListDialog(BuildContext context) => showTextInputDialog(
+      context,
+      title: context.l10n.newList,
+      hint: context.l10n.listName,
+      confirmLabel: context.l10n.create,
+    );
+
+/// Conferma di eliminazione. Ritorna true se confermata.
+Future<bool> confirmDelete(BuildContext context, String message) async {
+  final l10n = context.l10n;
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      content: Text(message),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(l10n.delete),
+        ),
+      ],
+    ),
+  );
+  return ok ?? false;
 }
 
 /// Chiede nome e formato di un nuovo mazzo. Ritorna null se annullato.

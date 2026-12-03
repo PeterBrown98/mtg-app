@@ -370,6 +370,313 @@ class AppLocalizationsEn extends AppLocalizations {
   String get previewOpen => 'Open card';
 
   @override
+  String get rename => 'Rename';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String deleteListConfirm(String name) {
+    return 'Delete the list “$name” and all its cards?';
+  }
+
+  @override
+  String get collectionValue => 'Collection value';
+
+  @override
+  String cardsAndUnique(int cards, int unique) {
+    final intl.NumberFormat cardsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String cardsString = cardsNumberFormat.format(cards);
+    final intl.NumberFormat uniqueNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String uniqueString = uniqueNumberFormat.format(unique);
+
+    return '$cardsString cards · $uniqueString unique';
+  }
+
+  @override
+  String cardsCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString cards',
+      one: '1 card',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cardsWord => 'cards';
+
+  @override
+  String get statistics => 'Statistics';
+
+  @override
+  String get sortRecent => 'Recently added';
+
+  @override
+  String get sortValue => 'Value';
+
+  @override
+  String get listEmpty =>
+      'Empty list.\nAdd cards from a card\'s page in Search.';
+
+  @override
+  String get filterInList => 'Filter by name…';
+
+  @override
+  String get cardNotFound => 'Card not found';
+
+  @override
+  String get finish => 'Finish';
+
+  @override
+  String get finishEtched => 'Etched';
+
+  @override
+  String get condition => 'Condition';
+
+  @override
+  String get conditionNm => 'Near Mint';
+
+  @override
+  String get conditionEx => 'Excellent';
+
+  @override
+  String get conditionGd => 'Good';
+
+  @override
+  String get conditionLp => 'Light Played';
+
+  @override
+  String get conditionPl => 'Played';
+
+  @override
+  String get conditionPo => 'Poor';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get byRarity => 'By rarity';
+
+  @override
+  String get bySet => 'By set';
+
+  @override
+  String get decksEmptyHint =>
+      'No decks yet.\nCreate one with the button below.';
+
+  @override
+  String get deckEmptyHint =>
+      'Empty deck.\nAdd cards with the button below or import a list from the menu.';
+
+  @override
+  String get deckCards => 'Cards';
+
+  @override
+  String get groupBy => 'Group by';
+
+  @override
+  String get groupType => 'Type';
+
+  @override
+  String get groupCategory => 'Category';
+
+  @override
+  String get typeOther => 'Other';
+
+  @override
+  String manaValueN(String value) {
+    return 'Mana value $value';
+  }
+
+  @override
+  String get colorWhite => 'White';
+
+  @override
+  String get colorBlue => 'Blue';
+
+  @override
+  String get colorBlack => 'Black';
+
+  @override
+  String get colorRed => 'Red';
+
+  @override
+  String get colorGreen => 'Green';
+
+  @override
+  String get colorMulticolor => 'Multicolor';
+
+  @override
+  String get noCategory => 'Uncategorized';
+
+  @override
+  String get boardCommander => 'Commander';
+
+  @override
+  String get boardMain => 'Main deck';
+
+  @override
+  String get boardSideboard => 'Sideboard';
+
+  @override
+  String get boardMaybeboard => 'Maybeboard';
+
+  @override
+  String get ownedExact => 'You own this printing';
+
+  @override
+  String get ownedOther => 'You own another printing';
+
+  @override
+  String get ownedMissing => 'Missing';
+
+  @override
+  String missingToComplete(int count, String cost) {
+    return '$count cards missing · about $cost to complete';
+  }
+
+  @override
+  String missingCopies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count missing',
+      one: '1 missing',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deckIssuesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count format rules issues',
+      one: '1 format rules issue',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String issueDeckSize(int count, int expected) {
+    return 'The deck has $count cards, $expected required';
+  }
+
+  @override
+  String issueSideboard(int count, int expected) {
+    return 'The sideboard has $count cards (max $expected)';
+  }
+
+  @override
+  String get issueNoCommander =>
+      'No commander: move one to the Commander section';
+
+  @override
+  String issueTooManyCopies(String name, int count, int max) {
+    return '$name: $count copies (max $max)';
+  }
+
+  @override
+  String issueNotLegal(String name) {
+    return '$name is not legal in this format';
+  }
+
+  @override
+  String issueOutsideIdentity(String name) {
+    return '$name is outside the commander\'s color identity';
+  }
+
+  @override
+  String moveTo(String board) {
+    return 'Move to $board';
+  }
+
+  @override
+  String get setCategory => 'Set category';
+
+  @override
+  String get setAsCover => 'Use as cover';
+
+  @override
+  String get setAsCommander => 'Add as commander';
+
+  @override
+  String get removeFromDeck => 'Remove from deck';
+
+  @override
+  String get addCards => 'Add cards';
+
+  @override
+  String get onlyCommanderIdentity => 'Only cards in the commander\'s identity';
+
+  @override
+  String onlyLegalIn(String format) {
+    return 'Only cards legal in $format';
+  }
+
+  @override
+  String get importText => 'Import text list';
+
+  @override
+  String get importTextHint => '1 Sol Ring (CMM) 410\n1 Command Tower\n…';
+
+  @override
+  String get importAction => 'Import';
+
+  @override
+  String importDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cards imported',
+      one: '1 card imported',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importNotFound => 'Unrecognized lines:';
+
+  @override
+  String get exportText => 'Copy as text';
+
+  @override
+  String get deckCopied => 'List copied to clipboard';
+
+  @override
+  String deleteDeckConfirm(String name) {
+    return 'Delete the deck “$name”?';
+  }
+
+  @override
+  String get manaCurve => 'Mana curve';
+
+  @override
+  String averageManaValue(String value) {
+    return 'Average mana value: $value';
+  }
+
+  @override
+  String get colorBalance => 'Colors';
+
+  @override
+  String get colorPips => 'Symbols in costs';
+
+  @override
+  String get colorSources => 'Sources (lands)';
+
+  @override
   String catalogSummary(int cards, int printings) {
     final intl.NumberFormat cardsNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);

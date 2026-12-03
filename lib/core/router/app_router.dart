@@ -5,6 +5,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../features/cards_search/card_detail_screen.dart';
 import '../../features/cards_search/search_screen.dart';
 import '../../features/collection/collection_screen.dart';
+import '../../features/collection/list_detail_screen.dart';
+import '../../features/deckbuilder/deck_detail_screen.dart';
 import '../../features/deckbuilder/decks_screen.dart';
 import '../../features/lifetap/lifetap_screen.dart';
 import '../../features/more/more_screen.dart';
@@ -25,10 +27,22 @@ abstract final class Routes {
   static const more = '/more';
   static const settings = '/more/settings';
 
-  /// Scheda carta (dentro la tab Cerca); [printingId] seleziona la stampa iniziale.
-  static String card(int oracleId, {int? printingId}) =>
-      '/search/card/$oracleId${printingId != null ? '?p=$printingId' : ''}';
+  /// Scheda carta dentro la tab indicata da [base]; [printingId] seleziona la stampa iniziale.
+  static String card(int oracleId, {int? printingId, String base = search}) =>
+      '$base/card/$oracleId${printingId != null ? '?p=$printingId' : ''}';
+
+  static String list(int listId) => '$collection/list/$listId';
+  static String deck(int deckId) => '$decks/$deckId';
 }
+
+/// Rotta della scheda carta, registrata in ogni tab che può aprirla.
+GoRoute _cardRoute() => GoRoute(
+      path: 'card/:id',
+      builder: (_, state) => CardDetailScreen(
+        oracleId: int.parse(state.pathParameters['id']!),
+        initialPrintingId: int.tryParse(state.uri.queryParameters['p'] ?? ''),
+      ),
+    );
 
 /// Stato del catalogo per il redirect: null = in caricamento.
 enum _CatalogGate { loading, missing, ready }
@@ -67,22 +81,34 @@ GoRouter router(Ref ref) {
             GoRoute(
               path: Routes.search,
               builder: (_, _) => const SearchScreen(),
+              routes: [_cardRoute()],
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: Routes.collection,
+              builder: (_, _) => const CollectionScreen(),
               routes: [
+                _cardRoute(),
                 GoRoute(
-                  path: 'card/:id',
-                  builder: (_, state) => CardDetailScreen(
-                    oracleId: int.parse(state.pathParameters['id']!),
-                    initialPrintingId: int.tryParse(state.uri.queryParameters['p'] ?? ''),
-                  ),
+                  path: 'list/:id',
+                  builder: (_, state) => ListDetailScreen(listId: int.parse(state.pathParameters['id']!)),
                 ),
               ],
             ),
           ]),
           StatefulShellBranch(routes: [
-            GoRoute(path: Routes.collection, builder: (_, _) => const CollectionScreen()),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: Routes.decks, builder: (_, _) => const DecksScreen()),
+            GoRoute(
+              path: Routes.decks,
+              builder: (_, _) => const DecksScreen(),
+              routes: [
+                _cardRoute(),
+                GoRoute(
+                  path: ':id',
+                  builder: (_, state) => DeckDetailScreen(deckId: int.parse(state.pathParameters['id']!)),
+                ),
+              ],
+            ),
           ]),
           StatefulShellBranch(routes: [
             GoRoute(path: Routes.lifetap, builder: (_, _) => const LifetapScreen()),
