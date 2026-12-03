@@ -21,44 +21,58 @@ class CardImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return LayoutBuilder(builder: (context, constraints) {
-      final width = constraints.maxWidth.isFinite ? constraints.maxWidth : 300.0;
-      final radius = BorderRadius.circular(width * 0.047);
-      final placeholder = DecoratedBox(
-        decoration: BoxDecoration(
-          color: scheme.surfaceContainerHigh,
-          borderRadius: radius,
-          border: Border.all(color: scheme.outline),
-        ),
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(8),
-            child: Text(
-              name,
-              textAlign: TextAlign.center,
-              maxLines: 4,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w500),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth.isFinite ? constraints.maxWidth : 300.0;
+        final radius = BorderRadius.circular(width * 0.047);
+        final placeholder = DecoratedBox(
+          decoration: BoxDecoration(
+            color: scheme.surfaceContainerHigh,
+            borderRadius: radius,
+            border: Border.all(color: scheme.outline),
+          ),
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Text(
+                name,
+                textAlign: TextAlign.center,
+                maxLines: 4,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w500),
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      return AspectRatio(
-        aspectRatio: kCardAspectRatio,
-        child: ClipRRect(
-          borderRadius: radius,
-          child: CachedNetworkImage(
-            imageUrl: scryfallImageUrl(scryfallUuid, size: size, back: back),
-            // Decodifica alla dimensione mostrata: meno memoria e scroll più fluido.
-            memCacheWidth: (width * MediaQuery.devicePixelRatioOf(context)).round(),
-            fit: BoxFit.cover,
-            fadeInDuration: const Duration(milliseconds: 150),
-            placeholder: (_, _) => placeholder,
-            errorWidget: (_, _, _) => placeholder,
+        // Contorno sottile: separa il bordo nero delle carte dallo sfondo scuro dell'app.
+        final outline = Theme.of(context).brightness == Brightness.dark
+            ? Colors.white.withValues(alpha: 0.14)
+            : Colors.black.withValues(alpha: 0.12);
+
+        return AspectRatio(
+          aspectRatio: kCardAspectRatio,
+          child: DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              border: Border.all(color: outline, width: width < 80 ? 0.5 : 1),
+            ),
+            child: ClipRRect(
+              borderRadius: radius,
+              child: CachedNetworkImage(
+                imageUrl: scryfallImageUrl(scryfallUuid, size: size, back: back),
+                // Decodifica alla dimensione mostrata: meno memoria e scroll più fluido.
+                memCacheWidth: (width * MediaQuery.devicePixelRatioOf(context)).round(),
+                fit: BoxFit.cover,
+                fadeInDuration: const Duration(milliseconds: 150),
+                placeholder: (_, _) => placeholder,
+                errorWidget: (_, _, _) => placeholder,
+              ),
+            ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
   }
 }
