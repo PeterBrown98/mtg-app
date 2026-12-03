@@ -73,9 +73,10 @@ def cmd_build(args: argparse.Namespace) -> int:
     else:
         info = scryfall.bulk_info()
         updated_at = info["updated_at"]
-        bulk_path = work / "all_cards.json"
-        print(f"Download all_cards ({info.get('size', 0) / 1e6:,.0f} MB) ...")
-        scryfall.download(info["download_uri"], bulk_path)
+        url, filename, size = scryfall.bulk_download(info)
+        bulk_path = work / filename
+        print(f"Download {url} ({size / 1e6:,.0f} MB) ...")
+        scryfall.download(url, bulk_path)
 
     sets_api = None
     if args.sets_file:
