@@ -489,7 +489,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupType => 'Type';
 
   @override
-  String get groupCategory => 'Category';
+  String get groupCategory => 'Tag';
 
   @override
   String get typeOther => 'Other';
@@ -518,7 +518,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get colorMulticolor => 'Multicolor';
 
   @override
-  String get noCategory => 'Uncategorized';
+  String get noCategory => 'Untagged';
 
   @override
   String get boardCommander => 'Commander';
@@ -601,9 +601,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String moveTo(String board) {
     return 'Move to $board';
   }
-
-  @override
-  String get setCategory => 'Set category';
 
   @override
   String get setAsCover => 'Use as cover';
@@ -1044,4 +1041,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutLicenses => 'Open source licenses';
+
+  @override
+  String get deckTags => 'Deck tags';
+
+  @override
+  String get deckTagsHint => 'Tags offered for the cards of every deck';
+
+  @override
+  String get settingsDecks => 'Decks';
+
+  @override
+  String get tagsTitle => 'Tags';
+
+  @override
+  String get newTag => 'New tag';
+
+  @override
+  String deleteTagConfirm(String name) {
+    return 'Remove “$name” from the list? Cards that use it keep it.';
+  }
+
+  @override
+  String get deckTagsReorderHint => 'Press and drag to reorder.';
+
+  @override
+  String get inDeck => 'In deck';
+
+  @override
+  String get inCollection => 'In collection';
+
+  @override
+  String ownedSummary(int total, int exact) {
+    return '$total · $exact of this printing';
+  }
+
+  @override
+  String get changePrinting => 'Change printing';
+
+  @override
+  String get openCardDetail => 'Full card details';
+
+  @override
+  String get viewAsGrid => 'Show as grid';
+
+  @override
+  String get viewAsList => 'Show as list';
 }

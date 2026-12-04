@@ -87,3 +87,23 @@ final deckSummariesProvider = FutureProvider.autoDispose<Map<int, DeckSummary>>(
       }(),
   };
 });
+
+/// Elenco dei tag proposti, comune a tutti i mazzi.
+final deckTagsProvider = StreamProvider.autoDispose<List<DeckTag>>(
+  (ref) => ref.watch(userDatabaseProvider).watchDeckTags(),
+);
+
+/// Visualizzazione delle carte del mazzo: lista compatta o griglia di immagini.
+final deckGridViewProvider = NotifierProvider<DeckGridView, bool>(DeckGridView.new);
+
+class DeckGridView extends Notifier<bool> {
+  static const _key = 'deck.grid_view';
+
+  @override
+  bool build() => ref.watch(sharedPreferencesProvider).getBool(_key) ?? false;
+
+  Future<void> toggle() async {
+    state = !state;
+    await ref.read(sharedPreferencesProvider).setBool(_key, state);
+  }
+}

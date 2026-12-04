@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,6 +9,7 @@ import '../../core/catalog_sync/catalog_providers.dart';
 import '../../core/catalog_sync/catalog_sync_controller.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/providers.dart';
+import '../../core/router/app_router.dart';
 import '../../core/services/backup.dart';
 import '../../core/services/file_transfer.dart';
 import '../../shared/widgets/user_dialogs.dart';
@@ -50,6 +52,14 @@ class SettingsScreen extends ConsumerWidget {
           _LabeledControl(
             label: l10n.settingsCardLanguage,
             child: _LanguagePicker(value: settings.cardLanguage, onChanged: notifier.setCardLanguage),
+          ),
+          _SectionHeader(l10n.settingsDecks),
+          ListTile(
+            leading: const Icon(Icons.sell_outlined),
+            title: Text(l10n.deckTags),
+            subtitle: Text(l10n.deckTagsHint),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => context.push(Routes.deckTags),
           ),
           _SectionHeader(l10n.settingsCatalog),
           const _CatalogSection(),

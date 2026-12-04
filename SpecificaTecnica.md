@@ -184,9 +184,14 @@ I riferimenti al catalogo sono "leggeri" (nessuna FK tra i due file): `scryfall_
 * `scryfall_uuid`, `oracle_uuid` (INDEX), `set_code`, `collector_number`
 * `quantity` (INTEGER), `finish` (TEXT)
 * `board` (TEXT — `MAIN`, `SIDEBOARD`, `MAYBEBOARD`, `COMMANDER`) — comandante, partner, companion e background stanno tutti qui (unica fonte di verità)
-* `category` (TEXT, NULLABLE — es. Ramp, Removal, Draw)
+* `tags` (TEXT — array JSON di tag, es. `["Ramp","Draw"]`; una carta può averne più di uno)
 * `is_orphan` (BOOLEAN)
 * UNIQUE (`deck_id`, `scryfall_uuid`, `board`, `finish`)
+
+**`deck_tags`** (elenco dei tag proposti, comune a tutti i mazzi, modificabile dalle Impostazioni)
+* `id` (INTEGER PK), `name` (TEXT UNIQUE), `sort_order` (INTEGER)
+* Default al primo avvio: Draw, Land, Ramp, +1/+1, Interaction, Recursion, Landfall, Support.
+* Schema `user.db` v2: la vecchia colonna `category` è migrata in `tags`. Backup JSON v2 (`tags` per carta + `deck_tags`); i backup v1 restano importabili.
 
 ---
 
@@ -204,7 +209,8 @@ I riferimenti al catalogo sono "leggeri" (nessuna FK tra i due file): `scryfall_
 ### Modulo 2: Deckbuilder & Gestione Collezione
 * **Deckbuilder:**
   * Creazione mazzi con validazione regole formato (es. 100 carte singleton + identità colore per Commander, usando `color_identity` bitmask).
-  * Raggruppamento per Tipo, Costo di Mana, Colore o Categoria Custom.
+  * Raggruppamento per Tipo, Costo di Mana, Colore o Tag (una carta compare in ognuno dei suoi tag). Vista a **lista compatta** (miniatura, quantità, costo, possesso, prezzo) o a **griglia** di immagini.
+  * **Anteprima carta nel mazzo** (tap su una carta, stile ManaBox): immagine, nome, quantità modificabile, copie in collezione (totali e di questa stampa), pulsanti rapidi Mazzo / Sideboard / Forse / Comandante, tag selezionabili dall'elenco comune con creazione di nuovi tag, **cambio versione** (griglia delle stampe), scheda completa, copertina, rimozione.
   * **Indicatore Possesso Intelligente:** Accanto ad ogni carta nel mazzo, un pallino/badge indica:
     * Verde: Possiedi questa esatta versione.
     * Giallo/Blu: Possiedi la carta, ma di un'altra edizione (match su `oracle_uuid`).

@@ -16,6 +16,7 @@ import '../../features/web_hub/browser_screen.dart';
 import '../../features/web_hub/web_hub_screen.dart';
 import '../../features/more/more_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
+import '../../features/settings/deck_tags_screen.dart';
 import '../../features/settings/settings_screen.dart';
 import '../../shared/widgets/app_shell.dart';
 import '../catalog_sync/catalog_providers.dart';
@@ -31,6 +32,7 @@ abstract final class Routes {
   static const lifetap = '/lifetap';
   static const more = '/more';
   static const settings = '/more/settings';
+  static const deckTags = '/more/settings/tags';
   static const trends = '/more/trends';
   static const webHub = '/more/web';
   static const browser = '/browser';
@@ -139,7 +141,11 @@ GoRouter router(Ref ref) {
               builder: (_, _) => const MoreScreen(),
               routes: [
                 _cardRoute(),
-                GoRoute(path: 'settings', builder: (_, _) => const SettingsScreen()),
+                GoRoute(
+                  path: 'settings',
+                  builder: (_, _) => const SettingsScreen(),
+                  routes: [GoRoute(path: 'tags', builder: (_, _) => const DeckTagsScreen())],
+                ),
                 GoRoute(path: 'trends', builder: (_, _) => const TrendsScreen()),
                 GoRoute(path: 'web', builder: (_, _) => const WebHubScreen()),
               ],

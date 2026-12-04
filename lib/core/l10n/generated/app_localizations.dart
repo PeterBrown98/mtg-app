@@ -905,7 +905,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupCategory.
   ///
   /// In it, this message translates to:
-  /// **'Categoria'**
+  /// **'Tag'**
   String get groupCategory;
 
   /// No description provided for @typeOther.
@@ -959,7 +959,7 @@ abstract class AppLocalizations {
   /// No description provided for @noCategory.
   ///
   /// In it, this message translates to:
-  /// **'Senza categoria'**
+  /// **'Senza tag'**
   String get noCategory;
 
   /// No description provided for @boardCommander.
@@ -1063,12 +1063,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Sposta in {board}'**
   String moveTo(String board);
-
-  /// No description provided for @setCategory.
-  ///
-  /// In it, this message translates to:
-  /// **'Imposta categoria'**
-  String get setCategory;
 
   /// No description provided for @setAsCover.
   ///
@@ -1843,6 +1837,90 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Licenze open source'**
   String get aboutLicenses;
+
+  /// No description provided for @deckTags.
+  ///
+  /// In it, this message translates to:
+  /// **'Tag dei mazzi'**
+  String get deckTags;
+
+  /// No description provided for @deckTagsHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Tag proposti per le carte di tutti i mazzi'**
+  String get deckTagsHint;
+
+  /// No description provided for @settingsDecks.
+  ///
+  /// In it, this message translates to:
+  /// **'Mazzi'**
+  String get settingsDecks;
+
+  /// No description provided for @tagsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Tag'**
+  String get tagsTitle;
+
+  /// No description provided for @newTag.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuovo tag'**
+  String get newTag;
+
+  /// No description provided for @deleteTagConfirm.
+  ///
+  /// In it, this message translates to:
+  /// **'Togliere «{name}» dall\'elenco? Le carte che lo usano lo mantengono.'**
+  String deleteTagConfirm(String name);
+
+  /// No description provided for @deckTagsReorderHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Tieni premuto e trascina per riordinare.'**
+  String get deckTagsReorderHint;
+
+  /// No description provided for @inDeck.
+  ///
+  /// In it, this message translates to:
+  /// **'Nel mazzo'**
+  String get inDeck;
+
+  /// No description provided for @inCollection.
+  ///
+  /// In it, this message translates to:
+  /// **'In collezione'**
+  String get inCollection;
+
+  /// No description provided for @ownedSummary.
+  ///
+  /// In it, this message translates to:
+  /// **'{total} · {exact} di questa versione'**
+  String ownedSummary(int total, int exact);
+
+  /// No description provided for @changePrinting.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambia versione'**
+  String get changePrinting;
+
+  /// No description provided for @openCardDetail.
+  ///
+  /// In it, this message translates to:
+  /// **'Scheda completa'**
+  String get openCardDetail;
+
+  /// No description provided for @viewAsGrid.
+  ///
+  /// In it, this message translates to:
+  /// **'Visualizza come griglia'**
+  String get viewAsGrid;
+
+  /// No description provided for @viewAsList.
+  ///
+  /// In it, this message translates to:
+  /// **'Visualizza come lista'**
+  String get viewAsList;
 }
 
 class _AppLocalizationsDelegate

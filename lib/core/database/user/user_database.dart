@@ -10,7 +10,7 @@ export 'user_tables.dart';
 part 'user_database.g.dart';
 
 /// Dati dell'utente (liste, collezione, mazzi). Mai toccato dagli aggiornamenti del catalogo.
-@DriftDatabase(tables: [Lists, ListItems, Decks, DeckCards])
+@DriftDatabase(tables: [Lists, ListItems, Decks, DeckCards, DeckTags])
 class UserDatabase extends _$UserDatabase {
   UserDatabase(super.executor);
 
@@ -18,13 +18,35 @@ class UserDatabase extends _$UserDatabase {
       UserDatabase(NativeDatabase.createInBackground(file));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) async {
           await m.createAll();
           await _seedSystemLists();
+          await _seedDeckTags();
+        },
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            // v2: la categoria singola diventa una lista di tag + elenco tag condiviso.
+            await m.alterTable(TableMigration(
+              deckCards,
+              newColumns: [deckCards.tags],
+              columnTransformer: {
+                deckCards.tags: const CustomExpression<String>(
+                  "CASE WHEN category IS NULL OR trim(category) = '' THEN '[]' ELSE json_array(trim(category)) END",
+                ),
+              },
+            ));
+            await m.createTable(deckTags);
+            await _seedDeckTags();
+            // I vecchi nomi di categoria entrano nell'elenco dei tag.
+            await customStatement(
+              'INSERT OR IGNORE INTO deck_tags (name, sort_order) '
+              'SELECT DISTINCT j.value, 1000 FROM deck_cards, json_each(deck_cards.tags) j',
+            );
+          }
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
@@ -44,6 +66,12 @@ class UserDatabase extends _$UserDatabase {
       }
     });
   }
+
+  Future<void> _seedDeckTags() => batch((b) {
+        for (final (i, name) in kDefaultDeckTags.indexed) {
+          b.insert(deckTags, DeckTagsCompanion.insert(name: name, sortOrder: Value(i)), mode: InsertMode.insertOrIgnore);
+        }
+      });
 
   Stream<List<UserList>> watchLists() =>
       (select(lists)..orderBy([(l) => OrderingTerm(expression: l.sortOrder)])).watch();
@@ -229,32 +257,103 @@ class UserDatabase extends _$UserDatabase {
         await touchDeck(card.deckId);
       });
 
-  /// Sposta una carta in un altro board (unendo le quantità se già presente lì).
-  Future<void> moveDeckCard(int cardId, DeckBoard board) => transaction(() async {
+  /// Sposta una carta in un altro board (unendo quantità e tag se già presente lì).
+  /// Restituisce l'id della riga risultante.
+  Future<int> moveDeckCard(int cardId, DeckBoard board) => _relocateDeckCard(cardId, board: board);
+
+  /// Sostituisce la stampa di una carta del mazzo (es. per un'altra illustrazione), unendo
+  /// la riga a un'eventuale riga identica. Restituisce l'id della riga risultante.
+  Future<int> changeDeckCardPrinting(int cardId, CardRef printing) => _relocateDeckCard(cardId, printing: printing);
+
+  Future<int> _relocateDeckCard(int cardId, {DeckBoard? board, CardRef? printing}) => transaction(() async {
         final card = await (select(deckCards)..where((c) => c.id.equals(cardId))).getSingle();
-        if (card.board == board) return;
+        final targetBoard = board ?? card.board;
+        final targetUuid = printing?.scryfallUuid ?? card.scryfallUuid;
+        if (targetBoard == card.board && targetUuid == card.scryfallUuid) return cardId;
         final twin = await (select(deckCards)
               ..where((c) =>
+                  c.id.equals(cardId).not() &
                   c.deckId.equals(card.deckId) &
-                  c.scryfallUuid.equals(card.scryfallUuid) &
-                  c.board.equalsValue(board) &
+                  c.scryfallUuid.equals(targetUuid) &
+                  c.board.equalsValue(targetBoard) &
                   c.finish.equalsValue(card.finish)))
             .getSingleOrNull();
+        final int result;
         if (twin != null) {
-          await (update(deckCards)..where((c) => c.id.equals(twin.id)))
-              .write(DeckCardsCompanion(quantity: Value(twin.quantity + card.quantity)));
+          await (update(deckCards)..where((c) => c.id.equals(twin.id))).write(DeckCardsCompanion(
+            quantity: Value(twin.quantity + card.quantity),
+            tags: Value(mergeTags(twin.tags, card.tags)),
+          ));
           await (delete(deckCards)..where((c) => c.id.equals(cardId))).go();
+          result = twin.id;
         } else {
-          await (update(deckCards)..where((c) => c.id.equals(cardId))).write(DeckCardsCompanion(board: Value(board)));
+          await (update(deckCards)..where((c) => c.id.equals(cardId))).write(DeckCardsCompanion(
+            board: Value(targetBoard),
+            scryfallUuid: Value(targetUuid),
+            setCode: printing == null ? const Value.absent() : Value(printing.setCode),
+            collectorNumber: printing == null ? const Value.absent() : Value(printing.collectorNumber),
+            isOrphan: printing == null ? const Value.absent() : const Value(false),
+          ));
+          result = cardId;
         }
         await touchDeck(card.deckId);
+        return result;
       });
 
-  /// Categoria personalizzata (es. Ramp, Removal); vuota = nessuna.
-  Future<void> setDeckCardCategory(int cardId, String? category) =>
-      (update(deckCards)..where((c) => c.id.equals(cardId))).write(DeckCardsCompanion(
-        category: Value(category == null || category.trim().isEmpty ? null : category.trim()),
-      ));
+  /// Imposta i tag di una carta del mazzo.
+  Future<void> setDeckCardTags(int cardId, List<String> tags) =>
+      (update(deckCards)..where((c) => c.id.equals(cardId)))
+          .write(DeckCardsCompanion(tags: Value(mergeTags(const [], tags))));
+
+  /// Tag proposti per le carte dei mazzi, nell'ordine scelto dall'utente.
+  Stream<List<DeckTag>> watchDeckTags() =>
+      (select(deckTags)..orderBy([(t) => OrderingTerm.asc(t.sortOrder), (t) => OrderingTerm.asc(t.id)])).watch();
+
+  /// Aggiunge un tag in fondo all'elenco (ignorato se esiste già, anche con maiuscole diverse).
+  /// Restituisce il nome effettivo del tag.
+  Future<String> addDeckTag(String name) => transaction(() async {
+        final clean = name.trim();
+        final existing = await _deckTagByName(clean);
+        if (existing != null) return existing.name;
+        final maxOrder = deckTags.sortOrder.max();
+        final last = await (selectOnly(deckTags)..addColumns([maxOrder])).map((r) => r.read(maxOrder)).getSingle();
+        await into(deckTags).insert(DeckTagsCompanion.insert(name: clean, sortOrder: Value((last ?? -1) + 1)));
+        return clean;
+      });
+
+  Future<DeckTag?> _deckTagByName(String name) async => (await select(deckTags).get())
+      .where((t) => t.name.toLowerCase() == name.toLowerCase())
+      .firstOrNull;
+
+  /// Rinomina un tag nell'elenco e su tutte le carte dei mazzi che lo usano.
+  Future<void> renameDeckTag(int tagId, String newName) => transaction(() async {
+        final tag = await (select(deckTags)..where((t) => t.id.equals(tagId))).getSingle();
+        final clean = newName.trim();
+        if (clean.isEmpty || clean == tag.name) return;
+        final clash = await _deckTagByName(clean);
+        if (clash != null && clash.id != tagId) {
+          await (delete(deckTags)..where((t) => t.id.equals(tagId))).go();
+        } else {
+          await (update(deckTags)..where((t) => t.id.equals(tagId))).write(DeckTagsCompanion(name: Value(clean)));
+        }
+        final target = clash != null && clash.id != tagId ? clash.name : clean;
+        for (final c in await select(deckCards).get()) {
+          if (!c.tags.contains(tag.name)) continue;
+          await (update(deckCards)..where((x) => x.id.equals(c.id))).write(DeckCardsCompanion(
+            tags: Value(mergeTags(const [], [for (final t in c.tags) t == tag.name ? target : t])),
+          ));
+        }
+      });
+
+  /// Toglie un tag dall'elenco proposto (le carte che lo usano lo mantengono).
+  Future<void> deleteDeckTag(int tagId) => (delete(deckTags)..where((t) => t.id.equals(tagId))).go();
+
+  /// Nuovo ordine dell'elenco dei tag.
+  Future<void> reorderDeckTags(List<int> orderedIds) => batch((b) {
+        for (final (i, id) in orderedIds.indexed) {
+          b.update(deckTags, DeckTagsCompanion(sortOrder: Value(i)), where: (t) => t.id.equals(id));
+        }
+      });
 
   Future<void> touchDeck(int deckId) => (update(decks)..where((d) => d.id.equals(deckId)))
       .write(DecksCompanion(updatedAt: Value(DateTime.now())));
@@ -308,4 +407,13 @@ class OwnedCount {
   final int exact;
 
   static const zero = OwnedCount(total: 0, exact: 0);
+}
+
+/// Unisce liste di tag eliminando vuoti e duplicati (senza distinguere maiuscole), mantenendo l'ordine.
+List<String> mergeTags(List<String> a, List<String> b) {
+  final seen = <String>{};
+  return [
+    for (final t in [...a, ...b].map((t) => t.trim()))
+      if (t.isNotEmpty && seen.add(t.toLowerCase())) t,
+  ];
 }

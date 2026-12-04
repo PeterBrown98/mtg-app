@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 
 /// Tipo di lista. Le liste di sistema vengono create al primo avvio.
@@ -68,10 +70,36 @@ class DeckCards extends Table with CatalogCardRef {
   IntColumn get quantity => integer().withDefault(const Constant(1))();
   TextColumn get finish => textEnum<CardFinish>().withDefault(Constant(CardFinish.nonfoil.name))();
   TextColumn get board => textEnum<DeckBoard>().withDefault(Constant(DeckBoard.main.name))();
-  TextColumn get category => text().nullable()();
+
+  /// Tag della carta nel mazzo (es. Ramp, Draw), salvati come array JSON.
+  TextColumn get tags => text().map(const TagListConverter()).withDefault(const Constant('[]'))();
 
   @override
   List<Set<Column>> get uniqueKeys => [
         {deckId, scryfallUuid, board, finish},
       ];
+}
+
+/// Elenco dei tag proposti per le carte dei mazzi, comune a tutti i mazzi.
+@DataClassName('DeckTag')
+class DeckTags extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text().unique()();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+}
+
+/// Tag di default creati al primo avvio (modificabili dalle impostazioni).
+const kDefaultDeckTags = ['Draw', 'Land', 'Ramp', '+1/+1', 'Interaction', 'Recursion', 'Landfall', 'Support'];
+
+class TagListConverter extends TypeConverter<List<String>, String> {
+  const TagListConverter();
+
+  @override
+  List<String> fromSql(String fromDb) {
+    final decoded = jsonDecode(fromDb);
+    return decoded is List ? [for (final t in decoded) t.toString()] : const [];
+  }
+
+  @override
+  String toSql(List<String> value) => jsonEncode(value);
 }

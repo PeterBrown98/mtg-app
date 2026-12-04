@@ -10,13 +10,13 @@ import '../../core/database/user/deck_formats.dart';
 import '../../core/database/user/user_database.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/providers.dart';
-import '../../core/router/app_router.dart';
 import '../../core/settings/settings.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/scryfall/scryfall_links.dart';
+import '../../shared/widgets/card_image.dart';
 import '../../shared/widgets/flippable_card_image.dart';
 import '../../shared/widgets/mana_symbols.dart';
 import '../../shared/widgets/placeholder_view.dart';
-import '../../shared/widgets/quantity_stepper.dart';
 import '../../shared/widgets/user_dialogs.dart';
 import '../cards_search/search_labels.dart';
 import '../cards_search/data/search_query.dart';
@@ -25,6 +25,7 @@ import 'data/deck_text.dart';
 import 'deck_labels.dart';
 import 'deck_providers.dart';
 import 'widgets/add_cards_sheet.dart';
+import 'widgets/deck_card_sheet.dart';
 import 'widgets/deck_stats_view.dart';
 
 class DeckDetailScreen extends ConsumerStatefulWidget {
@@ -129,6 +130,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
     final deck = ref.watch(deckProvider(widget.deckId)).value;
     final analysis = ref.watch(deckAnalysisProvider(widget.deckId)).value;
     final italian = ref.watch(settingsProvider).cardLanguage == AppLanguage.it;
+    final grid = ref.watch(deckGridViewProvider);
 
     if (deck == null) return const Scaffold(body: SizedBox.shrink());
 
@@ -175,6 +177,12 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                           ),
                         ),
                         if (!_showStats)
+                          IconButton(
+                            tooltip: grid ? l10n.viewAsList : l10n.viewAsGrid,
+                            icon: Icon(grid ? Icons.view_list_rounded : Icons.grid_view_rounded),
+                            onPressed: () => ref.read(deckGridViewProvider.notifier).toggle(),
+                          ),
+                        if (!_showStats)
                           PopupMenuButton<DeckGrouping>(
                             tooltip: l10n.groupBy,
                             icon: const Icon(Icons.view_agenda_outlined),
@@ -196,14 +204,14 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                     child: PlaceholderView(icon: Icons.style_outlined, message: l10n.deckEmptyHint),
                   )
                 else
-                  ..._cardSections(context, analysis, italian),
+                  ..._cardSections(context, analysis, italian, grid),
                 const SliverToBoxAdapter(child: SizedBox(height: 96)),
               ],
             ),
     );
   }
 
-  List<Widget> _cardSections(BuildContext context, DeckAnalysis analysis, bool italian) {
+  List<Widget> _cardSections(BuildContext context, DeckAnalysis analysis, bool italian, bool grid) {
     final l10n = context.l10n;
     final sections = <(String, List<DeckEntry>)>[];
     List<DeckEntry> board(DeckBoard b) => analysis.entries.where((e) => e.row.board == b).toList();
@@ -213,11 +221,13 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
     final groups = <String, List<DeckEntry>>{};
     final order = <String, int>{};
     for (final e in board(DeckBoard.main)) {
-      final (key, rank) = groupOf(l10n, _grouping, e);
-      (groups[key] ??= []).add(e);
-      order[key] = rank;
+      for (final (key, rank) in groupsOf(l10n, _grouping, e)) {
+        (groups[key] ??= []).add(e);
+        order[key] = rank;
+      }
     }
-    final keys = groups.keys.toList()..sort((a, b) => order[a]!.compareTo(order[b]!));
+    final keys = groups.keys.toList()
+      ..sort((a, b) => order[a] != order[b] ? order[a]!.compareTo(order[b]!) : a.toLowerCase().compareTo(b.toLowerCase()));
     for (final k in keys) {
       sections.add((k, groups[k]!));
     }
@@ -226,6 +236,9 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
       if (rows.isNotEmpty) sections.add((l10n.boardName(b), rows));
     }
 
+    for (final (_, rows) in sections) {
+      _sort(rows);
+    }
     return [
       for (final (title, rows) in sections) ...[
         SliverToBoxAdapter(
@@ -241,18 +254,33 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
             ),
           ),
         ),
-        SliverList.list(
-          children: [
-            for (final e in rows
-              ..sort((a, b) => (a.card?.cmc ?? 0).compareTo(b.card?.cmc ?? 0) != 0
-                  ? (a.card?.cmc ?? 0).compareTo(b.card?.cmc ?? 0)
-                  : (a.card?.name ?? '').compareTo(b.card?.name ?? '')))
-              _DeckCardRow(entry: e, italian: italian, deckId: widget.deckId),
-          ],
-        ),
+        if (grid)
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            sliver: SliverGrid.builder(
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 130,
+                mainAxisSpacing: 8,
+                crossAxisSpacing: 8,
+                childAspectRatio: kCardAspectRatio,
+              ),
+              itemCount: rows.length,
+              itemBuilder: (context, i) => _DeckCardTile(entry: rows[i], italian: italian, deckId: widget.deckId),
+            ),
+          )
+        else
+          SliverList.list(
+            children: [
+              for (final e in rows) _DeckCardRow(entry: e, italian: italian, deckId: widget.deckId),
+            ],
+          ),
       ],
     ];
   }
+
+  static void _sort(List<DeckEntry> rows) => rows.sort((a, b) => (a.card?.cmc ?? 0).compareTo(b.card?.cmc ?? 0) != 0
+        ? (a.card?.cmc ?? 0).compareTo(b.card?.cmc ?? 0)
+        : (a.card?.name ?? '').compareTo(b.card?.name ?? ''));
 }
 
 CardRef refOf(CatalogCard card) => CardRef(
@@ -262,26 +290,27 @@ CardRef refOf(CatalogCard card) => CardRef(
       collectorNumber: card.collectorNumber,
     );
 
-/// Gruppo e ordine di una carta del main secondo il raggruppamento scelto.
-(String, int) groupOf(AppLocalizations l10n, DeckGrouping grouping, DeckEntry e) {
+/// Gruppi (con ordine) di una carta del main secondo il raggruppamento scelto.
+/// Per i tag una carta compare in ciascuno dei suoi tag.
+List<(String, int)> groupsOf(AppLocalizations l10n, DeckGrouping grouping, DeckEntry e) {
   final card = e.card;
   switch (grouping) {
     case DeckGrouping.type:
       final type = mainType(card?.typeLine ?? '');
-      return (type == null ? l10n.typeOther : l10n.cardType(type), type?.index ?? 99);
+      return [(type == null ? l10n.typeOther : l10n.cardType(type), type?.index ?? 99)];
     case DeckGrouping.cmc:
-      if (card == null || card.isLand) return (l10n.typeLand, 99);
+      if (card == null || card.isLand) return [(l10n.typeLand, 99)];
       final cmc = card.cmc.floor().clamp(0, kCurveBuckets - 1);
-      return (cmc == kCurveBuckets - 1 ? l10n.manaValueN('$cmc+') : l10n.manaValueN('$cmc'), cmc);
+      return [(cmc == kCurveBuckets - 1 ? l10n.manaValueN('$cmc+') : l10n.manaValueN('$cmc'), cmc)];
     case DeckGrouping.color:
-      if (card == null || card.isLand) return (l10n.typeLand, 99);
+      if (card == null || card.isLand) return [(l10n.typeLand, 99)];
       final colors = MtgColor.values.where((c) => card.colors & c.bit != 0).toList();
-      if (colors.isEmpty) return (l10n.filterColorless, 6);
-      if (colors.length > 1) return (l10n.colorMulticolor, 5);
-      return (l10n.colorName(colors.single), colors.single.index);
+      if (colors.isEmpty) return [(l10n.filterColorless, 6)];
+      if (colors.length > 1) return [(l10n.colorMulticolor, 5)];
+      return [(l10n.colorName(colors.single), colors.single.index)];
     case DeckGrouping.category:
-      final category = e.row.category;
-      return category == null ? (l10n.noCategory, 999) : (category, category.toLowerCase().codeUnitAt(0));
+      final tags = e.row.tags;
+      return tags.isEmpty ? [(l10n.noCategory, 1)] : [for (final t in tags) (t, 0)];
   }
 }
 
@@ -409,146 +438,120 @@ class _DeckHeader extends StatelessWidget {
       );
 }
 
-class OwnershipDot extends StatelessWidget {
-  const OwnershipDot({super.key, required this.color});
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) =>
-      Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle));
-}
-
-Color ownershipColor(Ownership o) => switch (o) {
-      Ownership.exact => AppColors.positive,
-      Ownership.otherPrinting => AppColors.warning,
-      Ownership.missing => AppColors.negative,
-    };
-
-class _DeckCardRow extends ConsumerWidget {
+class _DeckCardRow extends StatelessWidget {
   const _DeckCardRow({required this.entry, required this.italian, required this.deckId});
   final DeckEntry entry;
   final bool italian;
   final int deckId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     final locale = Localizations.localeOf(context);
     final card = entry.card;
     final name = card?.displayName(italian: italian) ?? context.l10n.cardNotFound;
+    final subtitle = [
+      ...entry.row.tags,
+      if (entry.missing > 0) context.l10n.missingCopies(entry.missing),
+    ].join(' · ');
 
     return InkWell(
-      onTap: card == null
-          ? null
-          : () => context.push(Routes.card(card.oracleId, printingId: card.printingId, base: Routes.decks)),
+      onTap: () => showDeckCardSheet(context, deckId: deckId, rowId: entry.row.id),
       onLongPress: card == null
           ? null
           : () => showCardZoom(context, scryfallUuid: card.scryfallUuid, name: name, hasBack: card.hasBackImage),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 8, 4, 8),
+        padding: const EdgeInsets.fromLTRB(16, 3, 16, 3),
         child: Row(
           children: [
-            OwnershipDot(color: ownershipColor(entry.ownership)),
-            const SizedBox(width: 12),
             SizedBox(
-              width: 22,
+              width: 30,
+              child: card == null
+                  ? const AspectRatio(aspectRatio: kCardAspectRatio, child: Icon(Icons.help_outline_rounded, size: 18))
+                  : CardImage(scryfallUuid: card.scryfallUuid, name: name, size: ScryfallImageSize.small),
+            ),
+            const SizedBox(width: 10),
+            SizedBox(
+              width: 20,
               child: Text('${entry.quantity}', style: const TextStyle(fontWeight: FontWeight.w700).tabular),
             ),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  if (entry.row.category != null || entry.missing > 0)
+                  Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14.5)),
+                  if (subtitle.isNotEmpty)
                     Text(
-                      [
-                        ?entry.row.category,
-                        if (entry.missing > 0) context.l10n.missingCopies(entry.missing),
-                      ].join(' · '),
-                      style: TextStyle(color: muted, fontSize: 12),
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: muted, fontSize: 11.5),
                     ),
                 ],
               ),
             ),
-            ManaCost(card?.manaCost, size: 14),
+            const SizedBox(width: 6),
+            ManaCost(card?.manaCost, size: 13),
             const SizedBox(width: 8),
+            OwnershipDot(color: ownershipColor(entry.ownership), size: 8),
             SizedBox(
-              width: 64,
+              width: 58,
               child: Text(
                 formatEuro(entry.totalCents, locale),
                 textAlign: TextAlign.right,
-                style: TextStyle(color: muted, fontSize: 13).tabular,
+                style: TextStyle(color: muted, fontSize: 12).tabular,
               ),
-            ),
-            IconButton(
-              icon: const Icon(Icons.more_vert_rounded, size: 20),
-              onPressed: () => _actions(context, ref, name),
             ),
           ],
         ),
       ),
     );
   }
+}
 
-  Future<void> _actions(BuildContext context, WidgetRef ref, String name) async {
-    final l10n = context.l10n;
-    final db = ref.read(userDatabaseProvider);
-    final row = entry.row;
-    await showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (sheet) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              title: Text(name, style: Theme.of(sheet).textTheme.titleMedium),
-              trailing: QuantityStepper(
-                quantity: row.quantity,
-                onChanged: (q) {
-                  db.setDeckCardQuantity(row.id, q);
-                  Navigator.pop(sheet);
-                },
+/// Carta del mazzo nella vista a griglia: immagine con quantità e pallino di possesso.
+class _DeckCardTile extends StatelessWidget {
+  const _DeckCardTile({required this.entry, required this.italian, required this.deckId});
+  final DeckEntry entry;
+  final bool italian;
+  final int deckId;
+
+  @override
+  Widget build(BuildContext context) {
+    final card = entry.card;
+    final name = card?.displayName(italian: italian) ?? context.l10n.cardNotFound;
+    return GestureDetector(
+      onTap: () => showDeckCardSheet(context, deckId: deckId, rowId: entry.row.id),
+      onLongPress: card == null
+          ? null
+          : () => showCardZoom(context, scryfallUuid: card.scryfallUuid, name: name, hasBack: card.hasBackImage),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: card == null
+                ? CardImage(scryfallUuid: entry.row.scryfallUuid, name: name)
+                : CardImage(scryfallUuid: card.scryfallUuid, name: name),
+          ),
+          Positioned(
+            left: 6,
+            bottom: 6,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: 0.78),
+                borderRadius: BorderRadius.circular(8),
               ),
-            ),
-            const Divider(),
-            for (final b in DeckBoard.values)
-              if (b != row.board)
-                ListTile(
-                  leading: Icon(boardIcon(b)),
-                  title: Text(l10n.moveTo(l10n.boardName(b))),
-                  onTap: () {
-                    db.moveDeckCard(row.id, b);
-                    Navigator.pop(sheet);
-                  },
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Text(
+                  '${entry.quantity}',
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12).tabular,
                 ),
-            ListTile(
-              leading: const Icon(Icons.label_outline_rounded),
-              title: Text(l10n.setCategory),
-              onTap: () async {
-                Navigator.pop(sheet);
-                final category = await showTextInputDialog(context, title: l10n.setCategory, initial: row.category ?? '');
-                await db.setDeckCardCategory(row.id, category);
-              },
+                const SizedBox(width: 5),
+                OwnershipDot(color: ownershipColor(entry.ownership), size: 7),
+              ]),
             ),
-            ListTile(
-              leading: const Icon(Icons.image_outlined),
-              title: Text(l10n.setAsCover),
-              onTap: () {
-                db.updateDeck(deckId, coverScryfallUuid: row.scryfallUuid);
-                Navigator.pop(sheet);
-              },
-            ),
-            ListTile(
-              leading: Icon(Icons.delete_outline_rounded, color: Theme.of(sheet).colorScheme.error),
-              title: Text(l10n.removeFromDeck, style: TextStyle(color: Theme.of(sheet).colorScheme.error)),
-              onTap: () {
-                db.setDeckCardQuantity(row.id, 0);
-                Navigator.pop(sheet);
-              },
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

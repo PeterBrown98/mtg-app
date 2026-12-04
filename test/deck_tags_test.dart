@@ -1,0 +1,144 @@
+import 'dart:io';
+
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mtg_companion/core/database/user/user_database.dart';
+import 'package:mtg_companion/core/services/backup.dart';
+
+const _a = CardRef(scryfallUuid: 'print-a', oracleUuid: 'oracle-1', setCode: 'aaa', collectorNumber: '1');
+const _b = CardRef(scryfallUuid: 'print-b', oracleUuid: 'oracle-1', setCode: 'bbb', collectorNumber: '7');
+
+void main() {
+  late UserDatabase db;
+  late int deckId;
+
+  setUp(() async {
+    db = UserDatabase(NativeDatabase.memory());
+    deckId = await db.createDeck('Test', 'commander');
+  });
+  tearDown(() => db.close());
+
+  Future<List<DeckCard>> cards() => db.select(db.deckCards).get();
+
+  test('tag di default creati al primo avvio', () async {
+    final tags = await db.watchDeckTags().first;
+    expect(tags.map((t) => t.name), kDefaultDeckTags);
+  });
+
+  test('aggiunta tag: niente duplicati con maiuscole diverse, in fondo all\'elenco', () async {
+    expect(await db.addDeckTag('  removal '), 'removal');
+    expect(await db.addDeckTag('RAMP'), 'Ramp');
+    final tags = await db.watchDeckTags().first;
+    expect(tags.last.name, 'removal');
+    expect(tags.length, kDefaultDeckTags.length + 1);
+  });
+
+  test('tag multipli su una carta e rinomina globale', () async {
+    await db.addCardToDeck(deckId, _a);
+    final row = (await cards()).single;
+    await db.setDeckCardTags(row.id, ['Ramp', 'Draw', 'ramp', ' ']);
+    expect((await cards()).single.tags, ['Ramp', 'Draw']);
+
+    final ramp = (await db.watchDeckTags().first).firstWhere((t) => t.name == 'Ramp');
+    await db.renameDeckTag(ramp.id, 'Mana');
+    expect((await cards()).single.tags, ['Mana', 'Draw']);
+    expect((await db.watchDeckTags().first).map((t) => t.name), contains('Mana'));
+
+    // Rinominare su un tag esistente unisce i due tag.
+    final mana = (await db.watchDeckTags().first).firstWhere((t) => t.name == 'Mana');
+    await db.renameDeckTag(mana.id, 'draw');
+    expect((await cards()).single.tags, ['Draw']);
+    expect((await db.watchDeckTags().first).where((t) => t.name == 'Mana'), isEmpty);
+  });
+
+  test('cambio versione e spostamento di board uniscono righe e tag', () async {
+    await db.addCardToDeck(deckId, _a, quantity: 2);
+    await db.addCardToDeck(deckId, _b);
+    var rows = await cards();
+    final rowA = rows.firstWhere((r) => r.scryfallUuid == _a.scryfallUuid);
+    final rowB = rows.firstWhere((r) => r.scryfallUuid == _b.scryfallUuid);
+    await db.setDeckCardTags(rowA.id, ['Ramp']);
+    await db.setDeckCardTags(rowB.id, ['Draw']);
+
+    final merged = await db.changeDeckCardPrinting(rowA.id, _b);
+    rows = await cards();
+    expect(merged, rowB.id);
+    expect(rows.single.quantity, 3);
+    expect(rows.single.tags, ['Draw', 'Ramp']);
+
+    final moved = await db.moveDeckCard(merged, DeckBoard.maybeboard);
+    expect(moved, merged);
+    expect((await cards()).single.board, DeckBoard.maybeboard);
+
+    final back = await db.changeDeckCardPrinting(moved, _a);
+    final row = (await cards()).single;
+    expect(back, moved);
+    expect((row.scryfallUuid, row.setCode, row.collectorNumber), ('print-a', 'aaa', '1'));
+  });
+
+  test('backup: tag delle carte ed elenco dei tag; i backup v1 con "category" restano leggibili', () async {
+    await db.addCardToDeck(deckId, _a);
+    await db.setDeckCardTags((await cards()).single.id, ['Ramp', 'Combo']);
+    await db.addDeckTag('Combo');
+    final json = await db.exportBackup();
+    expect(json['backup_version'], 2);
+
+    final other = UserDatabase(NativeDatabase.memory());
+    addTearDown(other.close);
+    await other.restoreBackup(json);
+    expect((await other.select(other.deckCards).get()).single.tags, ['Ramp', 'Combo']);
+    expect((await other.watchDeckTags().first).last.name, 'Combo');
+
+    final v1 = {
+      'app': 'mtg_companion',
+      'backup_version': 1,
+      'lists': [],
+      'decks': [
+        {
+          'name': 'Vecchio',
+          'format': 'commander',
+          'cards': [
+            {
+              'scryfall_uuid': 'x',
+              'oracle_uuid': 'y',
+              'set_code': 'zzz',
+              'collector_number': '1',
+              'quantity': 1,
+              'finish': 'nonfoil',
+              'board': 'main',
+              'category': 'Removal',
+            },
+          ],
+        },
+      ],
+    };
+    await other.restoreBackup(v1);
+    expect((await other.select(other.deckCards).get()).single.tags, ['Removal']);
+    // Senza elenco nel backup v1, quello esistente resta.
+    expect((await other.watchDeckTags().first).map((t) => t.name), contains('Combo'));
+  });
+
+  test('migrazione v1 → v2: la categoria diventa un tag', () async {
+    final schema = File('test/fixtures/user_db_v1.sql').readAsStringSync();
+    final old = UserDatabase(NativeDatabase.memory(setup: (raw) {
+      for (final stmt in schema.split(';').map((s) => s.trim()).where((s) => s.isNotEmpty)) {
+        raw.execute(stmt);
+      }
+      raw.execute("INSERT INTO decks (name, format) VALUES ('D', 'commander')");
+      raw.execute(
+        'INSERT INTO deck_cards (scryfall_uuid, oracle_uuid, set_code, collector_number, deck_id, quantity, category) '
+        "VALUES ('u1', 'o1', 'aaa', '1', 1, 1, 'Removal'), ('u2', 'o2', 'aaa', '2', 1, 2, NULL)",
+      );
+      raw.execute('PRAGMA user_version = 1');
+    }));
+    addTearDown(old.close);
+
+    final rows = await old.select(old.deckCards).get();
+    expect({for (final r in rows) r.scryfallUuid: r.tags}, {'u1': ['Removal'], 'u2': <String>[]});
+    expect(rows.map((r) => r.quantity), [1, 2]);
+    final tags = (await old.watchDeckTags().first).map((t) => t.name).toList();
+    expect(tags, [...kDefaultDeckTags, 'Removal']);
+    final version = await old.customSelect('PRAGMA user_version').getSingle();
+    expect(version.read<int>('user_version'), 2);
+  });
+}

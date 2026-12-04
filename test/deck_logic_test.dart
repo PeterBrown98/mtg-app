@@ -57,7 +57,7 @@ DeckCard row(CatalogCard c, {int qty = 1, DeckBoard board = DeckBoard.main}) => 
       quantity: qty,
       finish: CardFinish.nonfoil,
       board: board,
-      category: null,
+      tags: const [],
     );
 
 void main() {

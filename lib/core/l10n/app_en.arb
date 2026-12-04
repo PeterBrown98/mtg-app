@@ -1,13 +1,11 @@
 {
   "@@locale": "en",
   "appTitle": "MTG Companion",
-
   "navSearch": "Search",
   "navCollection": "Collection",
   "navDecks": "Decks",
   "navLifetap": "Game",
   "navMore": "More",
-
   "onboardingTitle": "Welcome",
   "onboardingSubtitle": "To work offline, the app downloads the full card catalog with prices and translations once. After that it updates itself.",
   "onboardingChecking": "Checking for the latest version…",
@@ -17,21 +15,18 @@
   "onboardingRetry": "Retry",
   "onboardingStart": "Download catalog",
   "appUpdateRequired": "The available catalog requires a newer version of the app.",
-
   "searchHint": "Search for a card…",
   "searchResultsCount": "{count, plural, =0{No cards} =1{1 card} other{{count} cards}}",
   "searchNoResults": "No cards found.\nTry changing your search or filters.",
   "searchClearFilters": "Clear filters",
   "viewGrid": "Grid",
   "viewList": "List",
-
   "sortTitle": "Sort by",
   "sortRelevance": "Relevance",
   "sortName": "Name",
   "sortCmc": "Mana value",
   "sortPriceAsc": "Price: low to high",
   "sortPriceDesc": "Price: high to low",
-
   "filtersTitle": "Filters",
   "filtersReset": "Reset",
   "filtersApply": "{count, plural, =0{No cards} =1{Show 1 card} other{Show {count} cards}}",
@@ -70,7 +65,6 @@
   "filterPrice": "Price (cheapest printing)",
   "priceMin": "Min €",
   "priceMax": "Max €",
-
   "detailPrints": "Printings ({count})",
   "detailPrices": "Cardmarket prices",
   "priceNonFoil": "Regular",
@@ -109,7 +103,6 @@
   "create": "Create",
   "cancel": "Cancel",
   "previewOpen": "Open card",
-
   "rename": "Rename",
   "delete": "Delete",
   "save": "Save",
@@ -136,13 +129,12 @@
   "language": "Language",
   "byRarity": "By rarity",
   "bySet": "By set",
-
   "decksEmptyHint": "No decks yet.\nCreate one with the button below.",
   "deckEmptyHint": "Empty deck.\nAdd cards with the button below or import a list from the menu.",
   "deckCards": "Cards",
   "groupBy": "Group by",
   "groupType": "Type",
-  "groupCategory": "Category",
+  "groupCategory": "Tag",
   "typeOther": "Other",
   "manaValueN": "Mana value {value}",
   "colorWhite": "White",
@@ -151,7 +143,7 @@
   "colorRed": "Red",
   "colorGreen": "Green",
   "colorMulticolor": "Multicolor",
-  "noCategory": "Uncategorized",
+  "noCategory": "Untagged",
   "boardCommander": "Commander",
   "boardMain": "Main deck",
   "boardSideboard": "Sideboard",
@@ -169,7 +161,6 @@
   "issueNotLegal": "{name} is not legal in this format",
   "issueOutsideIdentity": "{name} is outside the commander's color identity",
   "moveTo": "Move to {board}",
-  "setCategory": "Set category",
   "setAsCover": "Use as cover",
   "setAsCommander": "Add as commander",
   "removeFromDeck": "Remove from deck",
@@ -189,7 +180,6 @@
   "colorBalance": "Colors",
   "colorPips": "Symbols in costs",
   "colorSources": "Sources (lands)",
-
   "counterPoison": "Poison",
   "counterCommanderTax": "Commander tax",
   "counterEnergy": "Energy",
@@ -229,7 +219,6 @@
   "startGame": "Start game",
   "newGame": "New game",
   "lifetapHelp": "In game: tap the left or right half of a player for −1/+1, hold for repeated ±5. The «…» button opens counters, commander damage, monarch and initiative. The center button opens dice, coin, day/night and undo; hold it to exit (the game stays saved).",
-
   "trendWinners": "Winners",
   "trendLosers": "Losers",
   "trend24h": "24 hours",
@@ -251,13 +240,11 @@
   "urlCopied": "Link copied",
   "openInBrowser": "Open in browser",
   "close": "Close",
-
   "scanner": "Card scanner",
   "scannerHint": "Recognize a card with the camera and add it right away",
   "scannerInstructions": "Frame the card inside the box. For recent cards the set code and number at the bottom left are enough.",
   "cameraError": "Camera unavailable: {error}",
   "scanAgain": "Scan again",
-
   "importCsv": "Import CSV (Moxfield, ManaBox…)",
   "exportCsv": "Export CSV",
   "settingsData": "Your data",
@@ -269,20 +256,16 @@
   "backupRestoreAction": "Restore",
   "backupRestored": "Backup restored: {lists} lists and {decks} decks",
   "catalogSummary": "{cards} cards · {printings} printings",
-
   "listCollection": "Collection",
   "listWishlist": "Wishlist",
   "listTrade": "Trade",
   "collectionComingSoon": "Collection and list management is coming in Phase 3.",
-
   "decksEmpty": "No decks yet. The deckbuilder is coming in Phase 3.",
   "lifetapComingSoon": "The 2-6 player life counter is coming in Phase 4.",
-
   "moreTrends": "Price trends",
   "moreWebHub": "MTG sites",
   "moreSettings": "Settings",
   "comingSoon": "Coming soon",
-
   "settingsAppearance": "Appearance",
   "settingsTheme": "Theme",
   "themeDark": "Dark",
@@ -293,7 +276,6 @@
   "settingsCardLanguage": "Card data",
   "languageItalian": "Italiano",
   "languageEnglish": "English",
-
   "settingsCatalog": "Card catalog",
   "catalogVersion": "Version",
   "catalogDataDate": "Scryfall data from",
@@ -305,8 +287,38 @@
   "catalogDownloading": "Downloading {percent}%",
   "catalogInstalling": "Installing…",
   "catalogError": "Error: {error}",
-
   "settingsAbout": "About",
   "aboutDisclaimer": "MTG Companion is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards of the Coast. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Card data and images provided by Scryfall.",
-  "aboutLicenses": "Open source licenses"
+  "aboutLicenses": "Open source licenses",
+  "deckTags": "Deck tags",
+  "deckTagsHint": "Tags offered for the cards of every deck",
+  "settingsDecks": "Decks",
+  "tagsTitle": "Tags",
+  "newTag": "New tag",
+  "deleteTagConfirm": "Remove “{name}” from the list? Cards that use it keep it.",
+  "@deleteTagConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deckTagsReorderHint": "Press and drag to reorder.",
+  "inDeck": "In deck",
+  "inCollection": "In collection",
+  "ownedSummary": "{total} · {exact} of this printing",
+  "@ownedSummary": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "exact": {
+        "type": "int"
+      }
+    }
+  },
+  "changePrinting": "Change printing",
+  "openCardDetail": "Full card details",
+  "viewAsGrid": "Show as grid",
+  "viewAsList": "Show as list"
 }

@@ -1738,17 +1738,16 @@ class $DeckCardsTable extends DeckCards
         requiredDuringInsert: false,
         defaultValue: Constant(DeckBoard.main.name),
       ).withConverter<DeckBoard>($DeckCardsTable.$converterboard);
-  static const VerificationMeta _categoryMeta = const VerificationMeta(
-    'category',
-  );
   @override
-  late final GeneratedColumn<String> category = GeneratedColumn<String>(
-    'category',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
+  late final GeneratedColumnWithTypeConverter<List<String>, String> tags =
+      GeneratedColumn<String>(
+        'tags',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('[]'),
+      ).withConverter<List<String>>($DeckCardsTable.$convertertags);
   @override
   List<GeneratedColumn> get $columns => [
     scryfallUuid,
@@ -1761,7 +1760,7 @@ class $DeckCardsTable extends DeckCards
     quantity,
     finish,
     board,
-    category,
+    tags,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1836,12 +1835,6 @@ class $DeckCardsTable extends DeckCards
         quantity.isAcceptableOrUnknown(data['quantity']!, _quantityMeta),
       );
     }
-    if (data.containsKey('category')) {
-      context.handle(
-        _categoryMeta,
-        category.isAcceptableOrUnknown(data['category']!, _categoryMeta),
-      );
-    }
     return context;
   }
 
@@ -1899,9 +1892,11 @@ class $DeckCardsTable extends DeckCards
           data['${effectivePrefix}board'],
         )!,
       ),
-      category: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}category'],
+      tags: $DeckCardsTable.$convertertags.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}tags'],
+        )!,
       ),
     );
   }
@@ -1915,6 +1910,8 @@ class $DeckCardsTable extends DeckCards
       const EnumNameConverter<CardFinish>(CardFinish.values);
   static JsonTypeConverter2<DeckBoard, String, String> $converterboard =
       const EnumNameConverter<DeckBoard>(DeckBoard.values);
+  static TypeConverter<List<String>, String> $convertertags =
+      const TagListConverter();
 }
 
 class DeckCard extends DataClass implements Insertable<DeckCard> {
@@ -1930,7 +1927,9 @@ class DeckCard extends DataClass implements Insertable<DeckCard> {
   final int quantity;
   final CardFinish finish;
   final DeckBoard board;
-  final String? category;
+
+  /// Tag della carta nel mazzo (es. Ramp, Draw), salvati come array JSON.
+  final List<String> tags;
   const DeckCard({
     required this.scryfallUuid,
     required this.oracleUuid,
@@ -1942,7 +1941,7 @@ class DeckCard extends DataClass implements Insertable<DeckCard> {
     required this.quantity,
     required this.finish,
     required this.board,
-    this.category,
+    required this.tags,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1965,8 +1964,10 @@ class DeckCard extends DataClass implements Insertable<DeckCard> {
         $DeckCardsTable.$converterboard.toSql(board),
       );
     }
-    if (!nullToAbsent || category != null) {
-      map['category'] = Variable<String>(category);
+    {
+      map['tags'] = Variable<String>(
+        $DeckCardsTable.$convertertags.toSql(tags),
+      );
     }
     return map;
   }
@@ -1983,9 +1984,7 @@ class DeckCard extends DataClass implements Insertable<DeckCard> {
       quantity: Value(quantity),
       finish: Value(finish),
       board: Value(board),
-      category: category == null && nullToAbsent
-          ? const Value.absent()
-          : Value(category),
+      tags: Value(tags),
     );
   }
 
@@ -2009,7 +2008,7 @@ class DeckCard extends DataClass implements Insertable<DeckCard> {
       board: $DeckCardsTable.$converterboard.fromJson(
         serializer.fromJson<String>(json['board']),
       ),
-      category: serializer.fromJson<String?>(json['category']),
+      tags: serializer.fromJson<List<String>>(json['tags']),
     );
   }
   @override
@@ -2030,7 +2029,7 @@ class DeckCard extends DataClass implements Insertable<DeckCard> {
       'board': serializer.toJson<String>(
         $DeckCardsTable.$converterboard.toJson(board),
       ),
-      'category': serializer.toJson<String?>(category),
+      'tags': serializer.toJson<List<String>>(tags),
     };
   }
 
@@ -2045,7 +2044,7 @@ class DeckCard extends DataClass implements Insertable<DeckCard> {
     int? quantity,
     CardFinish? finish,
     DeckBoard? board,
-    Value<String?> category = const Value.absent(),
+    List<String>? tags,
   }) => DeckCard(
     scryfallUuid: scryfallUuid ?? this.scryfallUuid,
     oracleUuid: oracleUuid ?? this.oracleUuid,
@@ -2057,7 +2056,7 @@ class DeckCard extends DataClass implements Insertable<DeckCard> {
     quantity: quantity ?? this.quantity,
     finish: finish ?? this.finish,
     board: board ?? this.board,
-    category: category.present ? category.value : this.category,
+    tags: tags ?? this.tags,
   );
   DeckCard copyWithCompanion(DeckCardsCompanion data) {
     return DeckCard(
@@ -2077,7 +2076,7 @@ class DeckCard extends DataClass implements Insertable<DeckCard> {
       quantity: data.quantity.present ? data.quantity.value : this.quantity,
       finish: data.finish.present ? data.finish.value : this.finish,
       board: data.board.present ? data.board.value : this.board,
-      category: data.category.present ? data.category.value : this.category,
+      tags: data.tags.present ? data.tags.value : this.tags,
     );
   }
 
@@ -2094,7 +2093,7 @@ class DeckCard extends DataClass implements Insertable<DeckCard> {
           ..write('quantity: $quantity, ')
           ..write('finish: $finish, ')
           ..write('board: $board, ')
-          ..write('category: $category')
+          ..write('tags: $tags')
           ..write(')'))
         .toString();
   }
@@ -2111,7 +2110,7 @@ class DeckCard extends DataClass implements Insertable<DeckCard> {
     quantity,
     finish,
     board,
-    category,
+    tags,
   );
   @override
   bool operator ==(Object other) =>
@@ -2127,7 +2126,7 @@ class DeckCard extends DataClass implements Insertable<DeckCard> {
           other.quantity == this.quantity &&
           other.finish == this.finish &&
           other.board == this.board &&
-          other.category == this.category);
+          other.tags == this.tags);
 }
 
 class DeckCardsCompanion extends UpdateCompanion<DeckCard> {
@@ -2141,7 +2140,7 @@ class DeckCardsCompanion extends UpdateCompanion<DeckCard> {
   final Value<int> quantity;
   final Value<CardFinish> finish;
   final Value<DeckBoard> board;
-  final Value<String?> category;
+  final Value<List<String>> tags;
   const DeckCardsCompanion({
     this.scryfallUuid = const Value.absent(),
     this.oracleUuid = const Value.absent(),
@@ -2153,7 +2152,7 @@ class DeckCardsCompanion extends UpdateCompanion<DeckCard> {
     this.quantity = const Value.absent(),
     this.finish = const Value.absent(),
     this.board = const Value.absent(),
-    this.category = const Value.absent(),
+    this.tags = const Value.absent(),
   });
   DeckCardsCompanion.insert({
     required String scryfallUuid,
@@ -2166,7 +2165,7 @@ class DeckCardsCompanion extends UpdateCompanion<DeckCard> {
     this.quantity = const Value.absent(),
     this.finish = const Value.absent(),
     this.board = const Value.absent(),
-    this.category = const Value.absent(),
+    this.tags = const Value.absent(),
   }) : scryfallUuid = Value(scryfallUuid),
        oracleUuid = Value(oracleUuid),
        setCode = Value(setCode),
@@ -2183,7 +2182,7 @@ class DeckCardsCompanion extends UpdateCompanion<DeckCard> {
     Expression<int>? quantity,
     Expression<String>? finish,
     Expression<String>? board,
-    Expression<String>? category,
+    Expression<String>? tags,
   }) {
     return RawValuesInsertable({
       if (scryfallUuid != null) 'scryfall_uuid': scryfallUuid,
@@ -2196,7 +2195,7 @@ class DeckCardsCompanion extends UpdateCompanion<DeckCard> {
       if (quantity != null) 'quantity': quantity,
       if (finish != null) 'finish': finish,
       if (board != null) 'board': board,
-      if (category != null) 'category': category,
+      if (tags != null) 'tags': tags,
     });
   }
 
@@ -2211,7 +2210,7 @@ class DeckCardsCompanion extends UpdateCompanion<DeckCard> {
     Value<int>? quantity,
     Value<CardFinish>? finish,
     Value<DeckBoard>? board,
-    Value<String?>? category,
+    Value<List<String>>? tags,
   }) {
     return DeckCardsCompanion(
       scryfallUuid: scryfallUuid ?? this.scryfallUuid,
@@ -2224,7 +2223,7 @@ class DeckCardsCompanion extends UpdateCompanion<DeckCard> {
       quantity: quantity ?? this.quantity,
       finish: finish ?? this.finish,
       board: board ?? this.board,
-      category: category ?? this.category,
+      tags: tags ?? this.tags,
     );
   }
 
@@ -2265,8 +2264,10 @@ class DeckCardsCompanion extends UpdateCompanion<DeckCard> {
         $DeckCardsTable.$converterboard.toSql(board.value),
       );
     }
-    if (category.present) {
-      map['category'] = Variable<String>(category.value);
+    if (tags.present) {
+      map['tags'] = Variable<String>(
+        $DeckCardsTable.$convertertags.toSql(tags.value),
+      );
     }
     return map;
   }
@@ -2284,7 +2285,253 @@ class DeckCardsCompanion extends UpdateCompanion<DeckCard> {
           ..write('quantity: $quantity, ')
           ..write('finish: $finish, ')
           ..write('board: $board, ')
-          ..write('category: $category')
+          ..write('tags: $tags')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $DeckTagsTable extends DeckTags with TableInfo<$DeckTagsTable, DeckTag> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DeckTagsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, sortOrder];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'deck_tags';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DeckTag> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DeckTag map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DeckTag(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+    );
+  }
+
+  @override
+  $DeckTagsTable createAlias(String alias) {
+    return $DeckTagsTable(attachedDatabase, alias);
+  }
+}
+
+class DeckTag extends DataClass implements Insertable<DeckTag> {
+  final int id;
+  final String name;
+  final int sortOrder;
+  const DeckTag({
+    required this.id,
+    required this.name,
+    required this.sortOrder,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    map['sort_order'] = Variable<int>(sortOrder);
+    return map;
+  }
+
+  DeckTagsCompanion toCompanion(bool nullToAbsent) {
+    return DeckTagsCompanion(
+      id: Value(id),
+      name: Value(name),
+      sortOrder: Value(sortOrder),
+    );
+  }
+
+  factory DeckTag.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DeckTag(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+    };
+  }
+
+  DeckTag copyWith({int? id, String? name, int? sortOrder}) => DeckTag(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    sortOrder: sortOrder ?? this.sortOrder,
+  );
+  DeckTag copyWithCompanion(DeckTagsCompanion data) {
+    return DeckTag(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DeckTag(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('sortOrder: $sortOrder')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, sortOrder);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DeckTag &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.sortOrder == this.sortOrder);
+}
+
+class DeckTagsCompanion extends UpdateCompanion<DeckTag> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<int> sortOrder;
+  const DeckTagsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+  });
+  DeckTagsCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    this.sortOrder = const Value.absent(),
+  }) : name = Value(name);
+  static Insertable<DeckTag> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<int>? sortOrder,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (sortOrder != null) 'sort_order': sortOrder,
+    });
+  }
+
+  DeckTagsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<int>? sortOrder,
+  }) {
+    return DeckTagsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      sortOrder: sortOrder ?? this.sortOrder,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DeckTagsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('sortOrder: $sortOrder')
           ..write(')'))
         .toString();
   }
@@ -2297,6 +2544,7 @@ abstract class _$UserDatabase extends GeneratedDatabase {
   late final $ListItemsTable listItems = $ListItemsTable(this);
   late final $DecksTable decks = $DecksTable(this);
   late final $DeckCardsTable deckCards = $DeckCardsTable(this);
+  late final $DeckTagsTable deckTags = $DeckTagsTable(this);
   late final Index idxListItemsOracle = Index(
     'idx_list_items_oracle',
     'CREATE INDEX idx_list_items_oracle ON list_items (oracle_uuid)',
@@ -2314,6 +2562,7 @@ abstract class _$UserDatabase extends GeneratedDatabase {
     listItems,
     decks,
     deckCards,
+    deckTags,
     idxListItemsOracle,
     idxDeckCardsOracle,
   ];
@@ -3457,7 +3706,7 @@ typedef $$DeckCardsTableCreateCompanionBuilder = DeckCardsCompanion Function({
   Value<int> quantity,
   Value<CardFinish> finish,
   Value<DeckBoard> board,
-  Value<String?> category,
+  Value<List<String>> tags,
 });
 typedef $$DeckCardsTableUpdateCompanionBuilder = DeckCardsCompanion Function({
   Value<String> scryfallUuid,
@@ -3470,7 +3719,7 @@ typedef $$DeckCardsTableUpdateCompanionBuilder = DeckCardsCompanion Function({
   Value<int> quantity,
   Value<CardFinish> finish,
   Value<DeckBoard> board,
-  Value<String?> category,
+  Value<List<String>> tags,
 });
 
 final class $$DeckCardsTableReferences
@@ -3551,10 +3800,11 @@ class $$DeckCardsTableFilterComposer
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
 
-  ColumnFilters<String> get category => $composableBuilder(
-    column: $table.category,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnWithTypeConverterFilters<List<String>, List<String>, String> get tags =>
+      $composableBuilder(
+        column: $table.tags,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 
   $$DecksTableFilterComposer get deckId {
     final $$DecksTableFilterComposer composer = $composerBuilder(
@@ -3634,8 +3884,8 @@ class $$DeckCardsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get category => $composableBuilder(
-    column: $table.category,
+  ColumnOrderings<String> get tags => $composableBuilder(
+    column: $table.tags,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -3705,8 +3955,8 @@ class $$DeckCardsTableAnnotationComposer
   GeneratedColumnWithTypeConverter<DeckBoard, String> get board =>
       $composableBuilder(column: $table.board, builder: (column) => column);
 
-  GeneratedColumn<String> get category =>
-      $composableBuilder(column: $table.category, builder: (column) => column);
+  GeneratedColumnWithTypeConverter<List<String>, String> get tags =>
+      $composableBuilder(column: $table.tags, builder: (column) => column);
 
   $$DecksTableAnnotationComposer get deckId {
     final $$DecksTableAnnotationComposer composer = $composerBuilder(
@@ -3770,7 +4020,7 @@ class $$DeckCardsTableTableManager
                 Value<int> quantity = const Value.absent(),
                 Value<CardFinish> finish = const Value.absent(),
                 Value<DeckBoard> board = const Value.absent(),
-                Value<String?> category = const Value.absent(),
+                Value<List<String>> tags = const Value.absent(),
               }) => DeckCardsCompanion(
                 scryfallUuid: scryfallUuid,
                 oracleUuid: oracleUuid,
@@ -3782,7 +4032,7 @@ class $$DeckCardsTableTableManager
                 quantity: quantity,
                 finish: finish,
                 board: board,
-                category: category,
+                tags: tags,
               ),
           createCompanionCallback:
               ({
@@ -3796,7 +4046,7 @@ class $$DeckCardsTableTableManager
                 Value<int> quantity = const Value.absent(),
                 Value<CardFinish> finish = const Value.absent(),
                 Value<DeckBoard> board = const Value.absent(),
-                Value<String?> category = const Value.absent(),
+                Value<List<String>> tags = const Value.absent(),
               }) => DeckCardsCompanion.insert(
                 scryfallUuid: scryfallUuid,
                 oracleUuid: oracleUuid,
@@ -3808,7 +4058,7 @@ class $$DeckCardsTableTableManager
                 quantity: quantity,
                 finish: finish,
                 board: board,
-                category: category,
+                tags: tags,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -3875,6 +4125,158 @@ typedef $$DeckCardsTableProcessedTableManager =
       DeckCard,
       PrefetchHooks Function({bool deckId})
     >;
+typedef $$DeckTagsTableCreateCompanionBuilder = DeckTagsCompanion Function({
+  Value<int> id,
+  required String name,
+  Value<int> sortOrder,
+});
+typedef $$DeckTagsTableUpdateCompanionBuilder = DeckTagsCompanion Function({
+  Value<int> id,
+  Value<String> name,
+  Value<int> sortOrder,
+});
+
+class $$DeckTagsTableFilterComposer
+    extends Composer<_$UserDatabase, $DeckTagsTable> {
+  $$DeckTagsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$DeckTagsTableOrderingComposer
+    extends Composer<_$UserDatabase, $DeckTagsTable> {
+  $$DeckTagsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DeckTagsTableAnnotationComposer
+    extends Composer<_$UserDatabase, $DeckTagsTable> {
+  $$DeckTagsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+}
+
+class $$DeckTagsTableTableManager
+    extends
+        RootTableManager<
+          _$UserDatabase,
+          $DeckTagsTable,
+          DeckTag,
+          $$DeckTagsTableFilterComposer,
+          $$DeckTagsTableOrderingComposer,
+          $$DeckTagsTableAnnotationComposer,
+          $$DeckTagsTableCreateCompanionBuilder,
+          $$DeckTagsTableUpdateCompanionBuilder,
+          (DeckTag, BaseReferences<_$UserDatabase, $DeckTagsTable, DeckTag>),
+          DeckTag,
+          PrefetchHooks Function()
+        > {
+  $$DeckTagsTableTableManager(_$UserDatabase db, $DeckTagsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DeckTagsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DeckTagsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DeckTagsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<String> name = const Value.absent(),
+            Value<int> sortOrder = const Value.absent(),
+          }) => DeckTagsCompanion(id: id, name: name, sortOrder: sortOrder),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                Value<int> sortOrder = const Value.absent(),
+              }) => DeckTagsCompanion.insert(
+                id: id,
+                name: name,
+                sortOrder: sortOrder,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DeckTagsTable, DeckTag>(table),
+                  BaseReferences<_$UserDatabase, $DeckTagsTable, DeckTag>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$DeckTagsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$UserDatabase,
+      $DeckTagsTable,
+      DeckTag,
+      $$DeckTagsTableFilterComposer,
+      $$DeckTagsTableOrderingComposer,
+      $$DeckTagsTableAnnotationComposer,
+      $$DeckTagsTableCreateCompanionBuilder,
+      $$DeckTagsTableUpdateCompanionBuilder,
+      (DeckTag, BaseReferences<_$UserDatabase, $DeckTagsTable, DeckTag>),
+      DeckTag,
+      PrefetchHooks Function()
+    >;
 
 class $UserDatabaseManager {
   final _$UserDatabase _db;
@@ -3887,4 +4289,6 @@ class $UserDatabaseManager {
       $$DecksTableTableManager(_db, _db.decks);
   $$DeckCardsTableTableManager get deckCards =>
       $$DeckCardsTableTableManager(_db, _db.deckCards);
+  $$DeckTagsTableTableManager get deckTags =>
+      $$DeckTagsTableTableManager(_db, _db.deckTags);
 }

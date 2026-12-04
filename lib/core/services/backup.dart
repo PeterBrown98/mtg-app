@@ -2,7 +2,8 @@ import 'package:drift/drift.dart';
 
 import '../database/user/user_database.dart';
 
-const int kBackupVersion = 1;
+/// v2: tag multipli per carta (prima una sola "category") ed elenco dei tag.
+const int kBackupVersion = 2;
 
 class BackupFormatException implements Exception {
   BackupFormatException(this.message);
@@ -19,6 +20,7 @@ extension UserBackup on UserDatabase {
     final allItems = await select(listItems).get();
     final allDecks = await select(decks).get();
     final allCards = await select(deckCards).get();
+    final allTags = await (select(deckTags)..orderBy([(t) => OrderingTerm.asc(t.sortOrder)])).get();
 
     Map<String, Object?> ref(dynamic r) => {
           'scryfall_uuid': r.scryfallUuid,
@@ -51,6 +53,7 @@ extension UserBackup on UserDatabase {
             ],
           },
       ],
+      'deck_tags': [for (final t in allTags) t.name],
       'decks': [
         for (final d in allDecks)
           {
@@ -62,7 +65,7 @@ extension UserBackup on UserDatabase {
             'updated_at': d.updatedAt.toUtc().toIso8601String(),
             'cards': [
               for (final c in allCards.where((c) => c.deckId == d.id))
-                {...ref(c), 'board': c.board.name, 'category': c.category},
+                {...ref(c), 'board': c.board.name, 'tags': c.tags},
             ],
           },
       ],
@@ -86,6 +89,14 @@ extension UserBackup on UserDatabase {
 
     await transaction(() async {
       await delete(deckCards).go();
+      final backupTags = json['deck_tags'];
+      if (backupTags is List) {
+        await delete(deckTags).go();
+        for (final (i, name) in backupTags.map((t) => t.toString()).indexed) {
+          await into(deckTags).insert(DeckTagsCompanion.insert(name: name, sortOrder: Value(i)),
+              mode: InsertMode.insertOrIgnore);
+        }
+      }
       await delete(decks).go();
       await delete(listItems).go();
       await delete(lists).go();
@@ -143,7 +154,11 @@ extension UserBackup on UserDatabase {
               quantity: Value(c['quantity'] as int? ?? 1),
               finish: Value(enumByName(CardFinish.values, c['finish'], CardFinish.nonfoil)),
               board: Value(enumByName(DeckBoard.values, c['board'], DeckBoard.main)),
-              category: Value(c['category'] as String?),
+              // I backup v1 avevano una sola "category".
+              tags: Value(mergeTags(const [], [
+                ...?(c['tags'] as List?)?.map((t) => t.toString()),
+                if (c['category'] is String) c['category'] as String,
+              ])),
             ),
             mode: InsertMode.insertOrIgnore,
           );

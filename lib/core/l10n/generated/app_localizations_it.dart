@@ -489,7 +489,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get groupType => 'Tipo';
 
   @override
-  String get groupCategory => 'Categoria';
+  String get groupCategory => 'Tag';
 
   @override
   String get typeOther => 'Altro';
@@ -518,7 +518,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get colorMulticolor => 'Multicolore';
 
   @override
-  String get noCategory => 'Senza categoria';
+  String get noCategory => 'Senza tag';
 
   @override
   String get boardCommander => 'Comandante';
@@ -601,9 +601,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String moveTo(String board) {
     return 'Sposta in $board';
   }
-
-  @override
-  String get setCategory => 'Imposta categoria';
 
   @override
   String get setAsCover => 'Usa come copertina';
@@ -1046,4 +1043,50 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get aboutLicenses => 'Licenze open source';
+
+  @override
+  String get deckTags => 'Tag dei mazzi';
+
+  @override
+  String get deckTagsHint => 'Tag proposti per le carte di tutti i mazzi';
+
+  @override
+  String get settingsDecks => 'Mazzi';
+
+  @override
+  String get tagsTitle => 'Tag';
+
+  @override
+  String get newTag => 'Nuovo tag';
+
+  @override
+  String deleteTagConfirm(String name) {
+    return 'Togliere «$name» dall\'elenco? Le carte che lo usano lo mantengono.';
+  }
+
+  @override
+  String get deckTagsReorderHint => 'Tieni premuto e trascina per riordinare.';
+
+  @override
+  String get inDeck => 'Nel mazzo';
+
+  @override
+  String get inCollection => 'In collezione';
+
+  @override
+  String ownedSummary(int total, int exact) {
+    return '$total · $exact di questa versione';
+  }
+
+  @override
+  String get changePrinting => 'Cambia versione';
+
+  @override
+  String get openCardDetail => 'Scheda completa';
+
+  @override
+  String get viewAsGrid => 'Visualizza come griglia';
+
+  @override
+  String get viewAsList => 'Visualizza come lista';
 }

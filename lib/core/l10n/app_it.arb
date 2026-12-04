@@ -1,48 +1,60 @@
 {
   "@@locale": "it",
   "appTitle": "MTG Companion",
-
   "navSearch": "Cerca",
   "navCollection": "Collezione",
   "navDecks": "Mazzi",
   "navLifetap": "Partita",
   "navMore": "Altro",
-
   "onboardingTitle": "Benvenuto",
   "onboardingSubtitle": "Per funzionare offline, l'app scarica una volta il catalogo completo delle carte con prezzi e traduzioni. In seguito si aggiornerà da sola.",
   "onboardingChecking": "Controllo la versione più recente…",
   "onboardingDownloading": "Download catalogo: {received} di {total}",
   "@onboardingDownloading": {
-    "placeholders": { "received": { "type": "String" }, "total": { "type": "String" } }
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
   },
   "onboardingInstalling": "Installazione e verifica…",
   "onboardingFailed": "Download non riuscito. Controlla la connessione e riprova.",
   "onboardingRetry": "Riprova",
   "onboardingStart": "Scarica catalogo",
   "appUpdateRequired": "Il catalogo disponibile richiede una versione più recente dell'app.",
-
   "searchHint": "Cerca una carta…",
   "searchResultsCount": "{count, plural, =0{Nessuna carta} =1{1 carta} other{{count} carte}}",
   "@searchResultsCount": {
-    "placeholders": { "count": { "type": "int", "format": "decimalPattern" } }
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
   },
   "searchNoResults": "Nessuna carta trovata.\nProva a cambiare la ricerca o i filtri.",
   "searchClearFilters": "Azzera filtri",
   "viewGrid": "Griglia",
   "viewList": "Lista",
-
   "sortTitle": "Ordina per",
   "sortRelevance": "Rilevanza",
   "sortName": "Nome",
   "sortCmc": "Valore di mana",
   "sortPriceAsc": "Prezzo crescente",
   "sortPriceDesc": "Prezzo decrescente",
-
   "filtersTitle": "Filtri",
   "filtersReset": "Azzera",
   "filtersApply": "{count, plural, =0{Nessuna carta} =1{Mostra 1 carta} other{Mostra {count} carte}}",
   "@filtersApply": {
-    "placeholders": { "count": { "type": "int", "format": "decimalPattern" } }
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
   },
   "filterColors": "Colori",
   "colorMatchExact": "Esatti",
@@ -79,10 +91,13 @@
   "filterPrice": "Prezzo (stampa più economica)",
   "priceMin": "Min €",
   "priceMax": "Max €",
-
   "detailPrints": "Stampe ({count})",
   "@detailPrints": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "detailPrices": "Prezzi Cardmarket",
   "priceNonFoil": "Normale",
@@ -93,15 +108,27 @@
   "legalityRestricted": "Ristretta",
   "detailOwned": "Nella tua collezione: {total}",
   "@detailOwned": {
-    "placeholders": { "total": { "type": "int" } }
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
   },
   "detailOwnedExact": "{exact} di questa stampa",
   "@detailOwnedExact": {
-    "placeholders": { "exact": { "type": "int" } }
+    "placeholders": {
+      "exact": {
+        "type": "int"
+      }
+    }
   },
   "detailInWishlist": "In wishlist: {count}",
   "@detailInWishlist": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "addCollection": "Collezione",
   "addWishlist": "Wishlist",
@@ -112,15 +139,27 @@
   "flipCard": "Gira la carta",
   "detailArtist": "Illustrata da {artist}",
   "@detailArtist": {
-    "placeholders": { "artist": { "type": "String" } }
+    "placeholders": {
+      "artist": {
+        "type": "String"
+      }
+    }
   },
   "loyalty": "Fedeltà {value}",
   "@loyalty": {
-    "placeholders": { "value": { "type": "String" } }
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
   },
   "defense": "Difesa {value}",
   "@defense": {
-    "placeholders": { "value": { "type": "String" } }
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
   },
   "reservedList": "Reserved List",
   "gameChanger": "Game Changer",
@@ -128,11 +167,19 @@
   "addToEllipsis": "Aggiungi a mazzo o lista…",
   "addToTitle": "Aggiungi «{name}» a",
   "@addToTitle": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "addedTo": "Aggiunta a {name}",
   "@addedTo": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "sectionDecks": "Mazzi",
   "sectionLists": "Liste",
@@ -145,19 +192,40 @@
   "create": "Crea",
   "cancel": "Annulla",
   "previewOpen": "Apri scheda",
-
   "rename": "Rinomina",
   "delete": "Elimina",
   "save": "Salva",
   "deleteListConfirm": "Eliminare la lista «{name}» e tutte le sue carte?",
-  "@deleteListConfirm": { "placeholders": { "name": { "type": "String" } } },
+  "@deleteListConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "collectionValue": "Valore della collezione",
   "cardsAndUnique": "{cards} carte · {unique} diverse",
   "@cardsAndUnique": {
-    "placeholders": { "cards": { "type": "int", "format": "decimalPattern" }, "unique": { "type": "int", "format": "decimalPattern" } }
+    "placeholders": {
+      "cards": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "unique": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
   },
   "cardsCount": "{count, plural, =1{1 carta} other{{count} carte}}",
-  "@cardsCount": { "placeholders": { "count": { "type": "int", "format": "decimalPattern" } } },
+  "@cardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "cardsWord": "carte",
   "statistics": "Statistiche",
   "sortRecent": "Aggiunte di recente",
@@ -177,23 +245,28 @@
   "language": "Lingua",
   "byRarity": "Per rarità",
   "bySet": "Per espansione",
-
   "decksEmptyHint": "Nessun mazzo.\nCreane uno con il pulsante qui sotto.",
   "deckEmptyHint": "Mazzo vuoto.\nAggiungi carte con il pulsante qui sotto o importa una lista dal menu.",
   "deckCards": "Carte",
   "groupBy": "Raggruppa per",
   "groupType": "Tipo",
-  "groupCategory": "Categoria",
+  "groupCategory": "Tag",
   "typeOther": "Altro",
   "manaValueN": "Valore {value}",
-  "@manaValueN": { "placeholders": { "value": { "type": "String" } } },
+  "@manaValueN": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "colorWhite": "Bianco",
   "colorBlue": "Blu",
   "colorBlack": "Nero",
   "colorRed": "Rosso",
   "colorGreen": "Verde",
   "colorMulticolor": "Multicolore",
-  "noCategory": "Senza categoria",
+  "noCategory": "Senza tag",
   "boardCommander": "Comandante",
   "boardMain": "Mazzo",
   "boardSideboard": "Sideboard",
@@ -203,52 +276,139 @@
   "ownedMissing": "Mancanti",
   "missingToComplete": "Mancano {count} carte · circa {cost} per completare",
   "@missingToComplete": {
-    "placeholders": { "count": { "type": "int" }, "cost": { "type": "String" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "cost": {
+        "type": "String"
+      }
+    }
   },
   "missingCopies": "{count, plural, =1{1 mancante} other{{count} mancanti}}",
-  "@missingCopies": { "placeholders": { "count": { "type": "int" } } },
+  "@missingCopies": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "deckIssuesCount": "{count, plural, =1{1 problema con le regole del formato} other{{count} problemi con le regole del formato}}",
-  "@deckIssuesCount": { "placeholders": { "count": { "type": "int" } } },
+  "@deckIssuesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "issueDeckSize": "Il mazzo ha {count} carte, ne servono {expected}",
-  "@issueDeckSize": { "placeholders": { "count": { "type": "int" }, "expected": { "type": "int" } } },
+  "@issueDeckSize": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "expected": {
+        "type": "int"
+      }
+    }
+  },
   "issueSideboard": "La sideboard ha {count} carte (massimo {expected})",
-  "@issueSideboard": { "placeholders": { "count": { "type": "int" }, "expected": { "type": "int" } } },
+  "@issueSideboard": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "expected": {
+        "type": "int"
+      }
+    }
+  },
   "issueNoCommander": "Nessun comandante: spostane uno nella sezione Comandante",
   "issueTooManyCopies": "{name}: {count} copie (massimo {max})",
   "@issueTooManyCopies": {
-    "placeholders": { "name": { "type": "String" }, "count": { "type": "int" }, "max": { "type": "int" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
   },
   "issueNotLegal": "{name} non è legale in questo formato",
-  "@issueNotLegal": { "placeholders": { "name": { "type": "String" } } },
+  "@issueNotLegal": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "issueOutsideIdentity": "{name} è fuori dall'identità di colore del comandante",
-  "@issueOutsideIdentity": { "placeholders": { "name": { "type": "String" } } },
+  "@issueOutsideIdentity": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "moveTo": "Sposta in {board}",
-  "@moveTo": { "placeholders": { "board": { "type": "String" } } },
-  "setCategory": "Imposta categoria",
+  "@moveTo": {
+    "placeholders": {
+      "board": {
+        "type": "String"
+      }
+    }
+  },
   "setAsCover": "Usa come copertina",
   "setAsCommander": "Aggiungi come comandante",
   "removeFromDeck": "Rimuovi dal mazzo",
   "addCards": "Aggiungi carte",
   "onlyCommanderIdentity": "Solo carte nell'identità del comandante",
   "onlyLegalIn": "Solo carte legali in {format}",
-  "@onlyLegalIn": { "placeholders": { "format": { "type": "String" } } },
+  "@onlyLegalIn": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      }
+    }
+  },
   "importText": "Importa lista testuale",
   "importTextHint": "1 Sol Ring (CMM) 410\n1 Command Tower\n…",
   "importAction": "Importa",
   "importDone": "{count, plural, =1{1 carta importata} other{{count} carte importate}}",
-  "@importDone": { "placeholders": { "count": { "type": "int" } } },
+  "@importDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "importNotFound": "Righe non riconosciute:",
   "exportText": "Copia come testo",
   "deckCopied": "Lista copiata negli appunti",
   "deleteDeckConfirm": "Eliminare il mazzo «{name}»?",
-  "@deleteDeckConfirm": { "placeholders": { "name": { "type": "String" } } },
+  "@deleteDeckConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "manaCurve": "Curva di mana",
   "averageManaValue": "Valore di mana medio: {value}",
-  "@averageManaValue": { "placeholders": { "value": { "type": "String" } } },
+  "@averageManaValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "colorBalance": "Colori",
   "colorPips": "Simboli nei costi",
   "colorSources": "Fonti (terre)",
-
   "counterPoison": "Veleno",
   "counterCommanderTax": "Tassa del comandante",
   "counterEnergy": "Energia",
@@ -259,7 +419,13 @@
   "commanderDamage": "Danni da comandante",
   "commanderDamageHint": "Traccia i danni ricevuti da ogni comandante (21 = sconfitta)",
   "commanderDamageFrom": "Da {name}",
-  "@commanderDamageFrom": { "placeholders": { "name": { "type": "String" } } },
+  "@commanderDamageFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "commanderDamageLethal": "21 o più: sconfitto",
   "gameStatus": "Stato della partita",
   "monarch": "Monarca",
@@ -279,20 +445,37 @@
   "endGame": "Termina partita",
   "endGameConfirm": "Terminare la partita in corso?",
   "playerN": "Giocatore {n}",
-  "@playerN": { "placeholders": { "n": { "type": "int" } } },
+  "@playerN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "startingLife": "Punti vita iniziali",
   "custom": "Altro",
   "gameInProgress": "Partita in corso",
   "playersCount": "{count} giocatori",
-  "@playersCount": { "placeholders": { "count": { "type": "int" } } },
+  "@playersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "startedAt": "iniziata alle {time}",
-  "@startedAt": { "placeholders": { "time": { "type": "String" } } },
+  "@startedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "resumeGame": "Riprendi partita",
   "playersLabel": "Giocatori",
   "startGame": "Inizia partita",
   "newGame": "Nuova partita",
   "lifetapHelp": "In partita: tocca la metà sinistra o destra di un giocatore per −1/+1, tieni premuto per ±5 ripetuto. Il pulsante «…» apre contatori, danni da comandante, monarca e iniziativa. Il pulsante centrale apre dadi, moneta, giorno/notte e annulla; tienilo premuto per uscire (la partita resta salvata).",
-
   "trendWinners": "Rialzi",
   "trendLosers": "Ribassi",
   "trend24h": "24 ore",
@@ -314,14 +497,18 @@
   "urlCopied": "Link copiato",
   "openInBrowser": "Apri nel browser",
   "close": "Chiudi",
-
   "scanner": "Scanner carte",
   "scannerHint": "Riconosci una carta con la fotocamera e aggiungila subito",
   "scannerInstructions": "Inquadra la carta nel riquadro. Per le carte recenti bastano il codice del set e il numero in basso a sinistra.",
   "cameraError": "Fotocamera non disponibile: {error}",
-  "@cameraError": { "placeholders": { "error": { "type": "String" } } },
+  "@cameraError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "scanAgain": "Scansiona ancora",
-
   "importCsv": "Importa CSV (Moxfield, ManaBox…)",
   "exportCsv": "Esporta CSV",
   "settingsData": "I tuoi dati",
@@ -332,25 +519,39 @@
   "backupRestoreConfirm": "Tutte le liste e i mazzi attuali verranno sostituiti dal contenuto del backup. Continuare?",
   "backupRestoreAction": "Ripristina",
   "backupRestored": "Backup ripristinato: {lists} liste e {decks} mazzi",
-  "@backupRestored": { "placeholders": { "lists": { "type": "int" }, "decks": { "type": "int" } } },
+  "@backupRestored": {
+    "placeholders": {
+      "lists": {
+        "type": "int"
+      },
+      "decks": {
+        "type": "int"
+      }
+    }
+  },
   "catalogSummary": "{cards} carte · {printings} stampe",
   "@catalogSummary": {
-    "placeholders": { "cards": { "type": "int", "format": "decimalPattern" }, "printings": { "type": "int", "format": "decimalPattern" } }
+    "placeholders": {
+      "cards": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "printings": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
   },
-
   "listCollection": "Collezione",
   "listWishlist": "Wishlist",
   "listTrade": "Scambi",
   "collectionComingSoon": "La gestione di collezione e liste arriverà nella Fase 3.",
-
   "decksEmpty": "Nessun mazzo ancora. Il deckbuilder arriverà nella Fase 3.",
   "lifetapComingSoon": "Il segnapunti per 2-6 giocatori arriverà nella Fase 4.",
-
   "moreTrends": "Trend prezzi",
   "moreWebHub": "Siti MTG",
   "moreSettings": "Impostazioni",
   "comingSoon": "In arrivo",
-
   "settingsAppearance": "Aspetto",
   "settingsTheme": "Tema",
   "themeDark": "Scuro",
@@ -361,7 +562,6 @@
   "settingsCardLanguage": "Dati carte",
   "languageItalian": "Italiano",
   "languageEnglish": "English",
-
   "settingsCatalog": "Catalogo carte",
   "catalogVersion": "Versione",
   "catalogDataDate": "Dati Scryfall del",
@@ -372,15 +572,53 @@
   "catalogChecking": "Controllo in corso…",
   "catalogDownloading": "Download {percent}%",
   "@catalogDownloading": {
-    "placeholders": { "percent": { "type": "int" } }
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
   },
   "catalogInstalling": "Installazione…",
   "catalogError": "Errore: {error}",
   "@catalogError": {
-    "placeholders": { "error": { "type": "String" } }
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
   },
-
   "settingsAbout": "Informazioni",
   "aboutDisclaimer": "MTG Companion è Fan Content non ufficiale, consentito dalla Fan Content Policy. Non approvato né sponsorizzato da Wizards of the Coast. Parti dei materiali utilizzati sono di proprietà di Wizards of the Coast. ©Wizards of the Coast LLC. Dati e immagini delle carte forniti da Scryfall.",
-  "aboutLicenses": "Licenze open source"
+  "aboutLicenses": "Licenze open source",
+  "deckTags": "Tag dei mazzi",
+  "deckTagsHint": "Tag proposti per le carte di tutti i mazzi",
+  "settingsDecks": "Mazzi",
+  "tagsTitle": "Tag",
+  "newTag": "Nuovo tag",
+  "deleteTagConfirm": "Togliere «{name}» dall'elenco? Le carte che lo usano lo mantengono.",
+  "@deleteTagConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deckTagsReorderHint": "Tieni premuto e trascina per riordinare.",
+  "inDeck": "Nel mazzo",
+  "inCollection": "In collezione",
+  "ownedSummary": "{total} · {exact} di questa versione",
+  "@ownedSummary": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "exact": {
+        "type": "int"
+      }
+    }
+  },
+  "changePrinting": "Cambia versione",
+  "openCardDetail": "Scheda completa",
+  "viewAsGrid": "Visualizza come griglia",
+  "viewAsList": "Visualizza come lista"
 }
