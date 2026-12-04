@@ -179,7 +179,7 @@ class _TrendTile extends StatelessWidget {
     final name = row.displayName(italian: italian);
 
     return InkWell(
-      onTap: () => context.push(Routes.card(row.oracleId, printingId: row.printingId, base: Routes.more)),
+      onTap: () => context.push(Routes.card(row.oracleId, printingId: row.printingId, base: Routes.home)),
       onLongPress: () => showCardZoom(context, scryfallUuid: row.scryfallUuid, name: name, hasBack: false),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),

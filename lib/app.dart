@@ -41,9 +41,7 @@ class _MtgAppState extends ConsumerState<MtgApp> {
     return MaterialApp.router(
       onGenerateTitle: (context) => context.l10n.appTitle,
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: settings.themeMode,
+      theme: AppTheme.of(settings.palette),
       locale: settings.uiLanguage.locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: [

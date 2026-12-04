@@ -26,7 +26,7 @@ Questo file contiene le specifiche architetturali, funzionali e di design per lo
 * **Networking:** `dio` (download streaming del catalogo, con progress) + `crypto` (verifica SHA-256) + `archive`/`dart:io` gzip (decompressione).
 * **Aggiornamento catalogo:** solo **controllo all'apertura dell'app**. L'aggiornamento in background (`workmanager`) è stato escluso: non serve per l'uso previsto.
 * **Immagini:** `cached_network_image` (cache su disco delle immagini Scryfall).
-* **Navigazione:** `go_router` con `StatefulShellRoute` (Bottom Navigation Bar persistente).
+* **Navigazione:** `go_router` con `StatefulShellRoute` (Bottom Navigation Bar persistente a 5 voci: **Home · Cerca · Collezione · Mazzi · Impostazioni**).
 * **Preferenze utente:** `shared_preferences` (lingua UI, lingua dati, tema, soglie trend).
 * **WebView In-App:** `webview_flutter` (pacchetto ufficiale, più leggero di `flutter_inappwebview` e sufficiente per il browser integrato).
 * **Camera & OCR (Fase Finale):** `camera` + `google_mlkit_text_recognition` (on-device, gratuito). Lo scanner scatta foto a intervalli (`takePicture`) invece di elaborare lo stream video: più lento di qualche centinaio di ms ma robusto su tutti i dispositivi (rotazione e formato gestiti da ML Kit).
@@ -47,7 +47,7 @@ Questo file contiene le specifiche architetturali, funzionali e di design per lo
 
 ### Tema Visivo (UI/UX)
 * **Stile:** Minimale, moderno, ispirato al design OLED Dark Mode (sfondo nero profondo `#0D0E12`, superfici elevate `#16181F`, bordi sottili `#262934`).
-* **Tema Chiaro:** Supportato come opzione secondaria nelle impostazioni.
+* **Temi (Impostazioni → Tema):** sei palette ispirate alle terre base, `AppPalette` in `lib/core/theme/app_theme.dart`: **Notte** (predefinito, nero OLED + viola/oro), **Isola** (blu notte + blu/acqua), **Palude** (nero-viola + lilla/verde acido), **Montagna** (brace + arancio/oro), **Foresta** (verde bosco + verde/ambra), **Pianura** (chiaro, pergamena + oro antico/blu). Ogni palette definisce sfondo, superfici, bordo, testo, accento (`primary`) e colore secondario (`secondary`). Verde/rosso di rialzi e ribassi e il giallo degli avvisi sono uguali in tutti i temi. Il vecchio "Chiaro" diventa Pianura.
 * **Tipografia:** Sans-serif pulito (es. `Inter` o `Plus Jakarta Sans`, incluso come asset — niente download runtime) con numeri tabulari (`FontFeature.tabularFigures()`) per prezzi, punti vita e statistiche dei mazzi.
 * **Logo e avvio:** il logo (carta inclinata con bordo dorato e scintilla, dentro un anello con cinque sfere nei colori del gioco) è disegnato in codice (`lib/shared/widgets/app_logo.dart`, `AppLogoPainter`): nessun file grafico da mantenere. Le icone Android (classica, adattiva, monocromatica per Android 13+) si rigenerano con `flutter test tool/render_icons_test.dart`. All'avvio: splash di sistema con il logo sul nero (Android 12+, `values-v31`), poi la schermata di caricamento Flutter con lo stesso logo animato (anello che ruota, scintilla che pulsa, carta che ondeggia) finché il catalogo non è pronto, per almeno 1,4 s.
 * **Feedback Tattile:** `HapticFeedback` leggero sulle interazioni chiave (variazione punti vita nel Lifetap, aggiunta carta al mazzo, filtri).
@@ -221,6 +221,10 @@ I riferimenti al catalogo sono "leggeri" (nessuna FK tra i due file): `scryfall_
 
 ## 6. Specifiche Dettagliate delle Funzionalità
 
+### Home
+* Prima tab e schermata d'avvio. Dall'alto: logo e nome; **scheda Partita** (se c'è una partita in corso: giocatori con punti vita, turno, "Riprendi"; altrimenti "Nuova partita", che con un tocco riparte dall'ultima configurazione salvata — `GameSetup` in `lib/features/lifetap/game_setup.dart` — e "Prepara" per la configurazione completa); **azioni rapide** (Scanner, Giocatori, Trend, Siti MTG); **I tuoi mazzi** (carosello con le illustrazioni, dal più recente); **Collezione** (valore, carte e carte diverse); **Mercato oggi** (3 rialzi e 3 ribassi delle ultime 24 ore, se c'è storico).
+* Preparazione partita, Giocatori, Trend e Siti MTG sono pagine della Home (`/home/...`); le Impostazioni sono una tab.
+
 ### Modulo 1: Ricerca Avanzata & Dettaglio Carta
 * **Barra di ricerca istantanea:** Ricerca per nome (IT/EN) con aggiornamento dei risultati ad ogni battitura (< 30ms via FTS5 `trigram`), con debounce minimo (~50ms) e query eseguite fuori dal thread UI.
 * **Filtri granulari:** Colori (esatti, inclusi, al massimo — via bitmask), Identità di colore (Commander), Tipo/Sottotipo, Costo di Mana (CMC), Rarità, Espansione (Set), Formato legale (via bitmask), Testo nel box (FTS5), Range di prezzo EUR.
@@ -277,7 +281,7 @@ I riferimenti al catalogo sono "leggeri" (nessuna FK tra i due file): `scryfall_
   * Dal browser integrato: barra superiore minimale con pulsante "Indietro", "Copia URL", "Apri nel browser di sistema" e "Chiudi". Il pulsante "Apri nel browser di sistema" è il fallback per i siti che bloccano le WebView (es. protezione Cloudflare su Cardmarket).
 
 ### Modulo 7: Giocatori & Reazioni (Lifetap personalizzato)
-* **Sezione Giocatori** (in *Altro*): elenco dei profili (foto, nome, riepilogo). La scheda di un giocatore ha un'intestazione (foto da galleria o fotocamera, nome, colore, voce: scelta tra le voci installate sul telefono — es. le voci italiane maschili di Google — più tono e velocità, con pulsante di prova) e tre schede:
+* **Sezione Giocatori** (dalla *Home*): elenco dei profili (foto, nome, riepilogo). La scheda di un giocatore ha un'intestazione (foto da galleria o fotocamera, nome, colore, voce: scelta tra le voci installate sul telefono — es. le voci italiane maschili di Google — più tono e velocità, con pulsante di prova) e tre schede:
   * **Mazzi:** nome + immagine (illustrazione di una carta cercata nel catalogo, opzionalmente con partner; immagine dalla galleria; oppure collegamento a un mazzo dell'app, che prende il comandante). Ordinati per ultimo utilizzo.
   * **Immagini:** divise in tre sezioni per **categoria** (😄 positive, 😱 negative, 😐 neutre). Non sono collegate alle frasi: in partita si pesca un'immagine a caso della categoria del momento.
   * **Frasi:** raggruppate per momento (sezioni richiudibili, momenti divisi per categoria; una frase con più momenti compare in ognuno). Una frase è un **testo letto dalla sintesi vocale** (con la voce del giocatore) oppure un **audio** registrato nell'app o caricato da file (con testo facoltativo come didascalia). Nei momenti con un altro giocatore può avere un **bersaglio** ("Contro chi" / "Da chi"): parte solo con quel giocatore, e più spesso delle frasi generiche. Ogni frase ha un pulsante **Ascolta**, sia nell'elenco sia nell'editor.
@@ -328,7 +332,7 @@ I riferimenti al catalogo sono "leggeri" (nessuna FK tra i due file): `scryfall_
 │   ├── features/
 │   │   ├── onboarding/    # Primo download del catalogo
 │   │   ├── settings/      # Impostazioni, info catalogo, disclaimer e licenze
-│   │   ├── more/          # Hub sezioni secondarie (Trend, Siti MTG, Impostazioni)
+│   │   ├── home/          # Home: partita, azioni rapide, mazzi recenti, collezione, mercato
 │   │   ├── cards_search/  # Ricerca istantanea, filtri avanzati, dettaglio carta
 │   │   ├── collection/    # Liste, collezione, wishlist, statistiche valore
 │   │   ├── deckbuilder/   # Creazione/modifica mazzi, controllo possesso, curva mana

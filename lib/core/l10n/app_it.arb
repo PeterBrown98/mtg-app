@@ -5,7 +5,6 @@
   "navCollection": "Collezione",
   "navDecks": "Mazzi",
   "navLifetap": "Partita",
-  "navMore": "Altro",
   "onboardingTitle": "Benvenuto",
   "onboardingSubtitle": "Per funzionare offline, l'app scarica una volta il catalogo completo delle carte con prezzi e traduzioni. In seguito si aggiornerà da sola.",
   "onboardingChecking": "Controllo la versione più recente…",
@@ -485,7 +484,6 @@
   "trendEmpty": "Nessuna variazione con questi filtri.",
   "moreTrendsHint": "Le carte che salgono e scendono di più su Cardmarket",
   "moreWebHubHint": "EDHREC, Moxfield, Cardmarket e altri nel browser integrato",
-  "moreSettingsHint": "Tema, lingue, catalogo e backup",
   "siteEdhrec": "Statistiche e consigli per Commander",
   "siteMoxfield": "Deckbuilder e mazzi della community",
   "siteArchidekt": "Deckbuilder visuale",
@@ -554,9 +552,6 @@
   "comingSoon": "In arrivo",
   "settingsAppearance": "Aspetto",
   "settingsTheme": "Tema",
-  "themeDark": "Scuro",
-  "themeLight": "Chiaro",
-  "themeSystem": "Sistema",
   "settingsLanguage": "Lingua",
   "settingsUiLanguage": "Interfaccia",
   "settingsCardLanguage": "Dati carte",
@@ -890,5 +885,30 @@
   "infoTargetTitle": "Contro chi / Da chi",
   "infoTargetBody": "Nei momenti con un altro giocatore (danni, eliminazioni) una frase può avere un bersaglio: parte solo con quel giocatore, e più spesso delle frasi generiche.",
   "infoGameTitle": "In partita",
-  "infoGameBody": "Le variazioni di vita si valutano 2 secondi dopo l'ultimo tocco. Ogni giocatore coinvolto può mostrare la sua faccia, ma parla uno solo. I danni normali sono attribuiti a chi è di turno: per questo conviene segnare i turni."
+  "infoGameBody": "Le variazioni di vita si valutano 2 secondi dopo l'ultimo tocco. Ogni giocatore coinvolto può mostrare la sua faccia, ma parla uno solo. I danni normali sono attribuiti a chi è di turno: per questo conviene segnare i turni.",
+  "navHome": "Home",
+  "seeAll": "Vedi tutto",
+  "yourDecks": "I tuoi mazzi",
+  "homeGameHint": "Prepara il tavolo: giocatori, mazzi e punti vita.",
+  "homeGameLast": "Come l'ultima volta: {players} giocatori, {life} punti vita",
+  "@homeGameLast": {
+    "placeholders": {
+      "players": {
+        "type": "int"
+      },
+      "life": {
+        "type": "int"
+      }
+    }
+  },
+  "homeGameSetup": "Prepara",
+  "homeScanner": "Scanner",
+  "homeTrends": "Trend",
+  "homeMarket": "Mercato oggi",
+  "paletteNotte": "Notte",
+  "paletteIsola": "Isola",
+  "palettePalude": "Palude",
+  "paletteMontagna": "Montagna",
+  "paletteForesta": "Foresta",
+  "palettePianura": "Pianura"
 }

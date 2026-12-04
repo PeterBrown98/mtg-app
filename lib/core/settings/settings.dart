@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../providers.dart';
+import '../theme/app_theme.dart';
 
 part 'settings.g.dart';
 
@@ -18,20 +19,21 @@ enum AppLanguage {
 
 class AppSettings {
   const AppSettings({
-    required this.themeMode,
+    required this.palette,
     required this.uiLanguage,
     required this.cardLanguage,
   });
 
-  final ThemeMode themeMode;
+  /// Tema dell'app (palette).
+  final AppPalette palette;
   final AppLanguage uiLanguage;
 
   /// Lingua di nomi e testi delle carte, indipendente dall'interfaccia.
   final AppLanguage cardLanguage;
 
-  AppSettings copyWith({ThemeMode? themeMode, AppLanguage? uiLanguage, AppLanguage? cardLanguage}) =>
+  AppSettings copyWith({AppPalette? palette, AppLanguage? uiLanguage, AppLanguage? cardLanguage}) =>
       AppSettings(
-        themeMode: themeMode ?? this.themeMode,
+        palette: palette ?? this.palette,
         uiLanguage: uiLanguage ?? this.uiLanguage,
         cardLanguage: cardLanguage ?? this.cardLanguage,
       );
@@ -39,7 +41,10 @@ class AppSettings {
 
 @Riverpod(keepAlive: true)
 class Settings extends _$Settings {
-  static const _kTheme = 'settings.theme_mode';
+  static const _kPalette = 'settings.palette';
+
+  /// Fino alla v1 del tema: scuro/chiaro/sistema. "Chiaro" diventa Pianura.
+  static const _kLegacyTheme = 'settings.theme_mode';
   static const _kUiLanguage = 'settings.ui_language';
   static const _kCardLanguage = 'settings.card_language';
 
@@ -47,18 +52,17 @@ class Settings extends _$Settings {
   AppSettings build() {
     final prefs = ref.watch(sharedPreferencesProvider);
     return AppSettings(
-      themeMode: ThemeMode.values.firstWhere(
-        (m) => m.name == prefs.getString(_kTheme),
-        orElse: () => ThemeMode.dark,
-      ),
+      palette: prefs.getString(_kPalette) != null
+          ? AppPalette.parse(prefs.getString(_kPalette))
+          : (prefs.getString(_kLegacyTheme) == 'light' ? AppPalette.pianura : AppPalette.notte),
       uiLanguage: AppLanguage.parse(prefs.getString(_kUiLanguage), AppLanguage.it),
       cardLanguage: AppLanguage.parse(prefs.getString(_kCardLanguage), AppLanguage.en),
     );
   }
 
-  Future<void> setThemeMode(ThemeMode mode) async {
-    state = state.copyWith(themeMode: mode);
-    await ref.read(sharedPreferencesProvider).setString(_kTheme, mode.name);
+  Future<void> setPalette(AppPalette palette) async {
+    state = state.copyWith(palette: palette);
+    await ref.read(sharedPreferencesProvider).setString(_kPalette, palette.name);
   }
 
   Future<void> setUiLanguage(AppLanguage language) async {

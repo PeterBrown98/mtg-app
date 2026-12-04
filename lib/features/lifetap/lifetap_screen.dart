@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/router/app_router.dart';
 import 'game_controller.dart';
-import 'model/game_state.dart';
+import 'game_setup.dart';
 import 'widgets/player_panel.dart';
 import '../../core/database/user/user_database.dart';
 import '../../core/providers.dart';
@@ -33,39 +33,46 @@ class _LifetapScreenState extends ConsumerState<LifetapScreen> {
 
   static const _lifeOptions = [20, 30, 40];
 
+  @override
+  void initState() {
+    super.initState();
+    _restoreLastSetup();
+  }
+
+  /// Riparte dall'ultima configurazione usata.
+  Future<void> _restoreLastSetup() async {
+    final setup = ref.read(lastGameSetupProvider);
+    if (setup == null) return;
+    final seats = await resolveSeats(ref.read(userDatabaseProvider), setup);
+    if (!mounted) return;
+    setState(() {
+      _players = setup.players;
+      _life = setup.life;
+      _commanderDamage = setup.commanderDamage;
+      _turnTracking = setup.turnTracking;
+      for (var i = 0; i < _seats.length; i++) {
+        _seats[i] = seats.elementAtOrNull(i);
+      }
+    });
+  }
+
   Future<void> _start() async {
     HapticFeedback.mediumImpact();
     final l10n = context.l10n;
-    final db = ref.read(userDatabaseProvider);
-    final seats = <SeatSetup?>[
-      for (final seat in _seats.take(_players))
-        seat == null
-            ? null
-            : (
-                name: seat.player.name,
-                colorIndex: seat.player.colorIndex,
-                look: SeatLook(
-                  profileId: seat.player.id,
-                  photoFile: seat.player.photoFile,
-                  playerDeckId: seat.deck?.id,
-                  deckName: seat.deck?.name,
-                  artUuid: seat.deck?.scryfallUuid,
-                  partnerArtUuid: seat.deck?.scryfallUuid == null ? null : seat.deck?.partnerScryfallUuid,
-                  artFile: seat.deck?.imageFile,
-                ),
-              ),
-    ];
-    for (final seat in _seats.take(_players)) {
-      if (seat?.deck != null) await db.markPlayerDeckUsed(seat!.deck!.id);
-    }
-    ref.read(gameProvider.notifier).start(GameState.newGame(
-          playerCount: _players,
-          startingLife: _life,
-          commanderDamage: _commanderDamage,
-          defaultName: (i) => l10n.playerN(i + 1),
-          seats: seats,
-          turnTracking: _turnTracking,
-        ));
+    await launchGame(
+      ref,
+      GameSetup(
+        players: _players,
+        life: _life,
+        commanderDamage: _commanderDamage,
+        turnTracking: _turnTracking,
+        seats: [
+          for (final seat in _seats.take(_players))
+            seat == null ? null : (playerId: seat.player.id, deckId: seat.deck?.id),
+        ],
+      ),
+      defaultName: (i) => l10n.playerN(i + 1),
+    );
     if (mounted) context.push(Routes.game);
   }
 

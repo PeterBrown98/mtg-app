@@ -463,6 +463,9 @@ class UserDatabase extends _$UserDatabase {
         ]))
       .watch();
 
+  Future<List<PlayerDeck>> playerDecksByIds(Iterable<int> ids) =>
+      (select(playerDecks)..where((d) => d.id.isIn(ids))).get();
+
   Future<int> addPlayerDeck(PlayerDecksCompanion deck) => into(playerDecks).insert(deck);
 
   Future<void> updatePlayerDeck(int id, PlayerDecksCompanion changes) =>

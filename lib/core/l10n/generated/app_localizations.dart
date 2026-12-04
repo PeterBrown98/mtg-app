@@ -128,12 +128,6 @@ abstract class AppLocalizations {
   /// **'Partita'**
   String get navLifetap;
 
-  /// No description provided for @navMore.
-  ///
-  /// In it, this message translates to:
-  /// **'Altro'**
-  String get navMore;
-
   /// No description provided for @onboardingTitle.
   ///
   /// In it, this message translates to:
@@ -1466,12 +1460,6 @@ abstract class AppLocalizations {
   /// **'EDHREC, Moxfield, Cardmarket e altri nel browser integrato'**
   String get moreWebHubHint;
 
-  /// No description provided for @moreSettingsHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Tema, lingue, catalogo e backup'**
-  String get moreSettingsHint;
-
   /// No description provided for @siteEdhrec.
   ///
   /// In it, this message translates to:
@@ -1705,24 +1693,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Tema'**
   String get settingsTheme;
-
-  /// No description provided for @themeDark.
-  ///
-  /// In it, this message translates to:
-  /// **'Scuro'**
-  String get themeDark;
-
-  /// No description provided for @themeLight.
-  ///
-  /// In it, this message translates to:
-  /// **'Chiaro'**
-  String get themeLight;
-
-  /// No description provided for @themeSystem.
-  ///
-  /// In it, this message translates to:
-  /// **'Sistema'**
-  String get themeSystem;
 
   /// No description provided for @settingsLanguage.
   ///
@@ -2737,6 +2707,96 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Le variazioni di vita si valutano 2 secondi dopo l\'ultimo tocco. Ogni giocatore coinvolto può mostrare la sua faccia, ma parla uno solo. I danni normali sono attribuiti a chi è di turno: per questo conviene segnare i turni.'**
   String get infoGameBody;
+
+  /// No description provided for @navHome.
+  ///
+  /// In it, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Vedi tutto'**
+  String get seeAll;
+
+  /// No description provided for @yourDecks.
+  ///
+  /// In it, this message translates to:
+  /// **'I tuoi mazzi'**
+  String get yourDecks;
+
+  /// No description provided for @homeGameHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Prepara il tavolo: giocatori, mazzi e punti vita.'**
+  String get homeGameHint;
+
+  /// No description provided for @homeGameLast.
+  ///
+  /// In it, this message translates to:
+  /// **'Come l\'ultima volta: {players} giocatori, {life} punti vita'**
+  String homeGameLast(int players, int life);
+
+  /// No description provided for @homeGameSetup.
+  ///
+  /// In it, this message translates to:
+  /// **'Prepara'**
+  String get homeGameSetup;
+
+  /// No description provided for @homeScanner.
+  ///
+  /// In it, this message translates to:
+  /// **'Scanner'**
+  String get homeScanner;
+
+  /// No description provided for @homeTrends.
+  ///
+  /// In it, this message translates to:
+  /// **'Trend'**
+  String get homeTrends;
+
+  /// No description provided for @homeMarket.
+  ///
+  /// In it, this message translates to:
+  /// **'Mercato oggi'**
+  String get homeMarket;
+
+  /// No description provided for @paletteNotte.
+  ///
+  /// In it, this message translates to:
+  /// **'Notte'**
+  String get paletteNotte;
+
+  /// No description provided for @paletteIsola.
+  ///
+  /// In it, this message translates to:
+  /// **'Isola'**
+  String get paletteIsola;
+
+  /// No description provided for @palettePalude.
+  ///
+  /// In it, this message translates to:
+  /// **'Palude'**
+  String get palettePalude;
+
+  /// No description provided for @paletteMontagna.
+  ///
+  /// In it, this message translates to:
+  /// **'Montagna'**
+  String get paletteMontagna;
+
+  /// No description provided for @paletteForesta.
+  ///
+  /// In it, this message translates to:
+  /// **'Foresta'**
+  String get paletteForesta;
+
+  /// No description provided for @palettePianura.
+  ///
+  /// In it, this message translates to:
+  /// **'Pianura'**
+  String get palettePianura;
 }
 
 class _AppLocalizationsDelegate

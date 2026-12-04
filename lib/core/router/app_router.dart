@@ -16,7 +16,7 @@ import '../../features/market_trends/trends_screen.dart';
 import '../../features/scanner/scanner_screen.dart';
 import '../../features/web_hub/browser_screen.dart';
 import '../../features/web_hub/web_hub_screen.dart';
-import '../../features/more/more_screen.dart';
+import '../../features/home/home_screen.dart';
 import '../../features/players/player_detail_screen.dart';
 import '../../features/players/players_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
@@ -31,16 +31,16 @@ part 'app_router.g.dart';
 abstract final class Routes {
   static const loading = '/loading';
   static const onboarding = '/onboarding';
+  static const home = '/home';
   static const search = '/search';
   static const collection = '/collection';
   static const decks = '/decks';
-  static const lifetap = '/lifetap';
-  static const more = '/more';
-  static const settings = '/more/settings';
-  static const deckTags = '/more/settings/tags';
-  static const players = '/more/players';
-  static const trends = '/more/trends';
-  static const webHub = '/more/web';
+  static const settings = '/settings';
+  static const lifetap = '/home/lifetap';
+  static const deckTags = '/settings/tags';
+  static const players = '/home/players';
+  static const trends = '/home/trends';
+  static const webHub = '/home/web';
   static const browser = '/browser';
   static const game = '/game';
   static const scanner = '/scanner';
@@ -100,7 +100,7 @@ GoRouter router(Ref ref) {
         _CatalogGate.loading => null,
         _CatalogGate.missing => location == Routes.onboarding ? null : Routes.onboarding,
         _CatalogGate.ready =>
-          location == Routes.onboarding || location == Routes.loading ? Routes.search : null,
+          location == Routes.onboarding || location == Routes.loading ? Routes.home : null,
       };
     },
     routes: [
@@ -116,6 +116,28 @@ GoRouter router(Ref ref) {
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell),
         branches: [
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: Routes.home,
+              builder: (_, _) => const HomeScreen(),
+              routes: [
+                _cardRoute(),
+                GoRoute(path: 'lifetap', builder: (_, _) => const LifetapScreen()),
+                GoRoute(
+                  path: 'players',
+                  builder: (_, _) => const PlayersScreen(),
+                  routes: [
+                    GoRoute(
+                      path: ':id',
+                      builder: (_, state) => PlayerDetailScreen(playerId: int.parse(state.pathParameters['id']!)),
+                    ),
+                  ],
+                ),
+                GoRoute(path: 'trends', builder: (_, _) => const TrendsScreen()),
+                GoRoute(path: 'web', builder: (_, _) => const WebHubScreen()),
+              ],
+            ),
+          ]),
           StatefulShellBranch(routes: [
             GoRoute(
               path: Routes.search,
@@ -150,32 +172,10 @@ GoRouter router(Ref ref) {
             ),
           ]),
           StatefulShellBranch(routes: [
-            GoRoute(path: Routes.lifetap, builder: (_, _) => const LifetapScreen()),
-          ]),
-          StatefulShellBranch(routes: [
             GoRoute(
-              path: Routes.more,
-              builder: (_, _) => const MoreScreen(),
-              routes: [
-                _cardRoute(),
-                GoRoute(
-                  path: 'settings',
-                  builder: (_, _) => const SettingsScreen(),
-                  routes: [GoRoute(path: 'tags', builder: (_, _) => const DeckTagsScreen())],
-                ),
-                GoRoute(
-                  path: 'players',
-                  builder: (_, _) => const PlayersScreen(),
-                  routes: [
-                    GoRoute(
-                      path: ':id',
-                      builder: (_, state) => PlayerDetailScreen(playerId: int.parse(state.pathParameters['id']!)),
-                    ),
-                  ],
-                ),
-                GoRoute(path: 'trends', builder: (_, _) => const TrendsScreen()),
-                GoRoute(path: 'web', builder: (_, _) => const WebHubScreen()),
-              ],
+              path: Routes.settings,
+              builder: (_, _) => const SettingsScreen(),
+              routes: [GoRoute(path: 'tags', builder: (_, _) => const DeckTagsScreen())],
             ),
           ]),
         ],

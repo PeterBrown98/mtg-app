@@ -25,9 +25,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get navLifetap => 'Partita';
 
   @override
-  String get navMore => 'Altro';
-
-  @override
   String get onboardingTitle => 'Benvenuto';
 
   @override
@@ -833,9 +830,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'EDHREC, Moxfield, Cardmarket e altri nel browser integrato';
 
   @override
-  String get moreSettingsHint => 'Tema, lingue, catalogo e backup';
-
-  @override
   String get siteEdhrec => 'Statistiche e consigli per Commander';
 
   @override
@@ -972,15 +966,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsTheme => 'Tema';
-
-  @override
-  String get themeDark => 'Scuro';
-
-  @override
-  String get themeLight => 'Chiaro';
-
-  @override
-  String get themeSystem => 'Sistema';
 
   @override
   String get settingsLanguage => 'Lingua';
@@ -1572,4 +1557,52 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get infoGameBody =>
       'Le variazioni di vita si valutano 2 secondi dopo l\'ultimo tocco. Ogni giocatore coinvolto può mostrare la sua faccia, ma parla uno solo. I danni normali sono attribuiti a chi è di turno: per questo conviene segnare i turni.';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get seeAll => 'Vedi tutto';
+
+  @override
+  String get yourDecks => 'I tuoi mazzi';
+
+  @override
+  String get homeGameHint =>
+      'Prepara il tavolo: giocatori, mazzi e punti vita.';
+
+  @override
+  String homeGameLast(int players, int life) {
+    return 'Come l\'ultima volta: $players giocatori, $life punti vita';
+  }
+
+  @override
+  String get homeGameSetup => 'Prepara';
+
+  @override
+  String get homeScanner => 'Scanner';
+
+  @override
+  String get homeTrends => 'Trend';
+
+  @override
+  String get homeMarket => 'Mercato oggi';
+
+  @override
+  String get paletteNotte => 'Notte';
+
+  @override
+  String get paletteIsola => 'Isola';
+
+  @override
+  String get palettePalude => 'Palude';
+
+  @override
+  String get paletteMontagna => 'Montagna';
+
+  @override
+  String get paletteForesta => 'Foresta';
+
+  @override
+  String get palettePianura => 'Pianura';
 }

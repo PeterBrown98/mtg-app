@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -35,16 +36,7 @@ class SettingsScreen extends ConsumerWidget {
           _SectionHeader(l10n.settingsAppearance),
           _LabeledControl(
             label: l10n.settingsTheme,
-            child: SegmentedButton<ThemeMode>(
-              showSelectedIcon: false,
-              segments: [
-                ButtonSegment(value: ThemeMode.dark, label: Text(l10n.themeDark)),
-                ButtonSegment(value: ThemeMode.light, label: Text(l10n.themeLight)),
-                ButtonSegment(value: ThemeMode.system, label: Text(l10n.themeSystem)),
-              ],
-              selected: {settings.themeMode},
-              onSelectionChanged: (s) => notifier.setThemeMode(s.first),
-            ),
+            child: _PalettePicker(selected: settings.palette, onSelected: notifier.setPalette),
           ),
           _SectionHeader(l10n.settingsLanguage),
           _LabeledControl(
@@ -370,6 +362,89 @@ class _DefaultVoiceSheet extends ConsumerWidget {
                 ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+
+String paletteName(AppLocalizations l10n, AppPalette p) => switch (p) {
+      AppPalette.notte => l10n.paletteNotte,
+      AppPalette.isola => l10n.paletteIsola,
+      AppPalette.palude => l10n.palettePalude,
+      AppPalette.montagna => l10n.paletteMontagna,
+      AppPalette.foresta => l10n.paletteForesta,
+      AppPalette.pianura => l10n.palettePianura,
+    };
+
+/// Scelta del tema: una miniatura per palette (sfondo, scheda, pulsante e colore secondario).
+class _PalettePicker extends StatelessWidget {
+  const _PalettePicker({required this.selected, required this.onSelected});
+  final AppPalette selected;
+  final ValueChanged<AppPalette> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    return SizedBox(
+      height: 118,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: AppPalette.values.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 10),
+        itemBuilder: (context, i) {
+          final p = AppPalette.values[i];
+          final isSelected = p == selected;
+          return GestureDetector(
+            onTap: () {
+              HapticFeedback.selectionClick();
+              onSelected(p);
+            },
+            child: Column(children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                width: 72,
+                height: 88,
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: p.background,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: isSelected ? scheme.primary : p.border, width: isSelected ? 3 : 1),
+                ),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Container(
+                    height: 30,
+                    decoration: BoxDecoration(
+                      color: p.surface,
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(color: p.border),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Container(height: 5, width: 36, color: p.text.withValues(alpha: 0.85)),
+                  const SizedBox(height: 4),
+                  Container(height: 4, width: 26, color: p.textMuted),
+                  const Spacer(),
+                  Row(children: [
+                    Container(
+                      height: 12,
+                      width: 28,
+                      decoration: BoxDecoration(color: p.accent, borderRadius: BorderRadius.circular(6)),
+                    ),
+                    const SizedBox(width: 4),
+                    Container(width: 10, height: 10, decoration: BoxDecoration(color: p.secondary, shape: BoxShape.circle)),
+                  ]),
+                ]),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                paletteName(l10n, p),
+                style: TextStyle(fontSize: 12, fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500),
+              ),
+            ]),
+          );
+        },
       ),
     );
   }

@@ -28,6 +28,11 @@ class AppShell extends StatelessWidget {
           },
           destinations: [
             NavigationDestination(
+              icon: const Icon(Icons.home_outlined),
+              selectedIcon: const Icon(Icons.home_rounded),
+              label: l10n.navHome,
+            ),
+            NavigationDestination(
               icon: const Icon(Icons.search_rounded),
               label: l10n.navSearch,
             ),
@@ -42,13 +47,9 @@ class AppShell extends StatelessWidget {
               label: l10n.navDecks,
             ),
             NavigationDestination(
-              icon: const Icon(Icons.favorite_outline_rounded),
-              selectedIcon: const Icon(Icons.favorite_rounded),
-              label: l10n.navLifetap,
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.more_horiz_rounded),
-              label: l10n.navMore,
+              icon: const Icon(Icons.settings_outlined),
+              selectedIcon: const Icon(Icons.settings_rounded),
+              label: l10n.moreSettings,
             ),
           ],
         ),
