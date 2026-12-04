@@ -123,7 +123,7 @@ class PlayerDeckArt extends StatelessWidget {
   }
 }
 
-/// Selettore multiplo dei momenti.
+/// Selettore multiplo dei momenti, divisi per categoria.
 class MomentSelector extends StatelessWidget {
   const MomentSelector({super.key, required this.selected, required this.onChanged});
   final Set<Moment> selected;
@@ -132,18 +132,29 @@ class MomentSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Wrap(
-      spacing: 6,
-      runSpacing: 6,
+    Widget chip(Moment m) => FilterChip(
+          avatar: Icon(m.icon, size: 16),
+          showCheckmark: false,
+          label: Text(m.label(l10n)),
+          selected: selected.contains(m),
+          onSelected: (on) => onChanged(on ? {...selected, m} : ({...selected}..remove(m))),
+        );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final m in Moment.values)
-          FilterChip(
-            avatar: Icon(m.icon, size: 16),
-            showCheckmark: false,
-            label: Text(m.label(l10n)),
-            selected: selected.contains(m),
-            onSelected: (on) => onChanged(on ? {...selected, m} : ({...selected}..remove(m))),
+        for (final mood in Mood.values) ...[
+          Padding(
+            padding: const EdgeInsets.only(top: 6, bottom: 6),
+            child: Text(
+              '${mood.emoji()}  ${mood.label(l10n)}',
+              style: TextStyle(color: mood.color, fontWeight: FontWeight.w700, fontSize: 13),
+            ),
           ),
+          Wrap(spacing: 6, runSpacing: 6, children: [
+            for (final m in Moment.ofMood(mood)) chip(m),
+            if (mood == Mood.neutral) chip(Moment.any),
+          ]),
+        ],
       ],
     );
   }
@@ -152,48 +163,23 @@ class MomentSelector extends StatelessWidget {
 /// Momenti salvati (chiavi) → enum, ignorando chiavi sconosciute.
 Set<Moment> momentsOf(List<String> keys) => {for (final k in keys) ?Moment.parse(k)};
 
-/// Riga di filtri per momento ("Tutti" + i momenti presenti, con conteggio).
-class MomentFilterBar extends StatelessWidget {
-  const MomentFilterBar({super.key, required this.items, required this.selected, required this.onSelected});
-
-  /// Momenti di ogni elemento.
-  final List<Set<Moment>> items;
-  final Moment? selected;
-  final ValueChanged<Moment?> onSelected;
+/// Scelta della categoria di un'immagine.
+class MoodSelector extends StatelessWidget {
+  const MoodSelector({super.key, required this.selected, required this.onChanged});
+  final Mood selected;
+  final ValueChanged<Mood> onChanged;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final counts = <Moment, int>{};
-    for (final set in items) {
-      for (final m in set) {
-        counts[m] = (counts[m] ?? 0) + 1;
-      }
-    }
-    return SizedBox(
-      height: 48,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        children: [
-          ChoiceChip(
-            label: Text('${l10n.filterAll} · ${items.length}'),
-            selected: selected == null,
-            onSelected: (_) => onSelected(null),
-          ),
-          for (final m in Moment.values)
-            if ((counts[m] ?? 0) > 0)
-              Padding(
-                padding: const EdgeInsets.only(left: 6),
-                child: ChoiceChip(
-                  avatar: Icon(m.icon, size: 16),
-                  label: Text('${m.label(l10n)} · ${counts[m]}'),
-                  selected: selected == m,
-                  onSelected: (_) => onSelected(selected == m ? null : m),
-                ),
-              ),
-        ],
-      ),
+    return SegmentedButton<Mood>(
+      showSelectedIcon: false,
+      segments: [
+        for (final mood in Mood.values)
+          ButtonSegment(value: mood, label: Text('${mood.emoji()} ${mood.label(l10n)}')),
+      ],
+      selected: {selected},
+      onSelectionChanged: (s) => onChanged(s.first),
     );
   }
 }

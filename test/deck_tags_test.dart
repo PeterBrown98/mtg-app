@@ -84,7 +84,7 @@ void main() {
     await db.setDeckCardTags((await cards()).single.id, ['Ramp', 'Combo']);
     await db.addDeckTag('Combo');
     final json = await db.exportBackup();
-    expect(json['backup_version'], 3);
+    expect(json['backup_version'], 4);
 
     final other = UserDatabase(NativeDatabase.memory());
     addTearDown(other.close);
@@ -142,7 +142,7 @@ void main() {
     final tags = (await old.watchDeckTags().first).map((t) => t.name).toList();
     expect(tags, [...kDefaultDeckTags, 'Removal']);
     final version = await old.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 4);
+    expect(version.read<int>('user_version'), 5);
   });
 
   test('CSV mazzo: board e tag, andata e ritorno; aggiunta con tag', () async {

@@ -1207,7 +1207,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get playerImagesEmpty =>
-      'Add images (faces, reactions…) and assign them to game moments.';
+      'Add images (faces, reactions…) split into positive, negative and neutral.';
 
   @override
   String get playerPhrasesEmpty =>
@@ -1240,33 +1240,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String imageMomentsTitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Moments for the $count images',
-      one: 'Moments for the image',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get moments => 'Moments';
 
   @override
   String get filterAll => 'All';
-
-  @override
-  String linkedPhrases(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count linked phrases',
-      one: '1 linked phrase',
-      zero: 'No linked phrases',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get deleteImageConfirm =>
@@ -1310,12 +1287,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get micPermissionDenied =>
       'Microphone permission is needed to record.';
-
-  @override
-  String get linkedImage => 'Linked image';
-
-  @override
-  String get linkedImageHint => 'Add images in the Images tab to link them.';
 
   @override
   String get none => 'None';
@@ -1375,9 +1346,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get momentCommanderTaken => 'Takes commander damage';
 
   @override
-  String get momentBigHit => 'Takes a big hit';
-
-  @override
   String get momentNearDeath => 'Near death';
 
   @override
@@ -1421,7 +1389,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get endTurn => 'End';
+  String get endTurn => 'Pass';
 
   @override
   String get startTurn => 'I start';
@@ -1524,4 +1492,80 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get defaultVoiceHint => 'Used by players who have not chosen a voice';
+
+  @override
+  String get momentDamageDealt => 'Deals damage';
+
+  @override
+  String get momentDamageTaken => 'Takes damage';
+
+  @override
+  String get momentLifeGained => 'Gains life';
+
+  @override
+  String get moodPositive => 'Positive';
+
+  @override
+  String get moodNegative => 'Negative';
+
+  @override
+  String get moodNeutral => 'Neutral';
+
+  @override
+  String get moodCategory => 'Category';
+
+  @override
+  String imageMoodTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Category of the $count images',
+      one: 'Image category',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get phraseTargetAgainst => 'Against';
+
+  @override
+  String get phraseTargetFrom => 'From';
+
+  @override
+  String get phraseTargetAnyone => 'Anyone';
+
+  @override
+  String get phraseTargetHint =>
+      'With a player chosen, the phrase plays only when it happens with them, and more often than the others.';
+
+  @override
+  String get reactionsInfo => 'How it works';
+
+  @override
+  String get infoImagesTitle => 'Images: three categories';
+
+  @override
+  String get infoImagesBody =>
+      'Each image is positive, negative or neutral. When something happens in the game, a random image of the moment\'s category appears; if there is none, the profile photo.';
+
+  @override
+  String get infoPhrasesTitle => 'Phrases: tied to moments';
+
+  @override
+  String get infoPhrasesBody =>
+      'Each phrase has one or more moments. \"Any\" is the wildcard, used when a moment has nothing specific.';
+
+  @override
+  String get infoTargetTitle => 'Against / From';
+
+  @override
+  String get infoTargetBody =>
+      'In moments involving another player (damage, eliminations) a phrase can have a target: it plays only with that player, and more often than generic phrases.';
+
+  @override
+  String get infoGameTitle => 'In game';
+
+  @override
+  String get infoGameBody =>
+      'Life changes are evaluated 2 seconds after the last tap. Every player involved may show their face, but only one speaks. Regular damage is attributed to the active player, so tracking turns helps.';
 }

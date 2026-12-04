@@ -52,7 +52,8 @@ class PlayerPanel extends StatefulWidget {
     this.onStartTurn,
     this.drag,
     this.dropHighlight = false,
-    this.reaction,
+    this.reactionFace,
+    this.reactionText,
     this.onDismissReaction,
   });
 
@@ -79,8 +80,9 @@ class PlayerPanel extends StatefulWidget {
   /// Un ritratto viene trascinato sopra questo pannello.
   final bool dropHighlight;
 
-  /// Reazione di questo giocatore da mostrare (nuvoletta con faccia e frase).
-  final Reaction? reaction;
+  /// Faccia di questo giocatore in una reazione e, se è lui a parlare, la frase.
+  final Face? reactionFace;
+  final String? reactionText;
   final VoidCallback? onDismissReaction;
 
   @override
@@ -332,13 +334,13 @@ class _PlayerPanelState extends State<PlayerPanel> {
                   child: child,
                 ),
               ),
-              child: widget.reaction == null
+              child: widget.reactionFace == null
                   ? const SizedBox.shrink()
                   : Center(
-                      key: ValueKey(widget.reaction),
+                      key: ValueKey(widget.reactionFace),
                       child: GestureDetector(
                         onTap: widget.onDismissReaction,
-                        child: _ReactionBubble(reaction: widget.reaction!, color: base),
+                        child: _ReactionBubble(face: widget.reactionFace!, text: widget.reactionText, color: base),
                       ),
                     ),
             ),
@@ -416,11 +418,11 @@ class _TurnPill extends StatelessWidget {
           customBorder: const StadiumBorder(),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 6, 8, 6),
+            padding: const EdgeInsets.fromLTRB(16, 9, 12, 9),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text(label, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
-              const SizedBox(width: 4),
-              Icon(icon, color: Colors.white, size: 18),
+              Text(label, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700)),
+              const SizedBox(width: 6),
+              Icon(icon, color: Colors.white, size: 22),
             ]),
           ),
         ),
@@ -460,16 +462,17 @@ class _CounterChip extends StatelessWidget {
       );
 }
 
-/// Reazione minimal: faccia rotonda con anello colorato e nuvoletta con la frase.
+/// Reazione minimal: faccia rotonda con anello colorato e, per chi parla, la frase.
 class _ReactionBubble extends StatelessWidget {
-  const _ReactionBubble({required this.reaction, required this.color});
-  final Reaction reaction;
+  const _ReactionBubble({required this.face, required this.text, required this.color});
+  final Face face;
+  final String? text;
   final Color color;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final text = reaction.phrase?.body?.trim() ?? '';
+    final text = this.text?.trim() ?? '';
     const face = 60.0;
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -483,9 +486,9 @@ class _ReactionBubble extends StatelessWidget {
             boxShadow: [BoxShadow(color: color.withValues(alpha: 0.9), blurRadius: 14)],
           ),
           child: ClipOval(
-            child: reaction.imageFile != null
-                ? MediaImage(reaction.imageFile, cacheWidth: 200)
-                : FittedBox(child: PlayerAvatar.of(reaction.profile, size: face)),
+            child: this.face.imageFile != null
+                ? MediaImage(this.face.imageFile, cacheWidth: 200)
+                : FittedBox(child: PlayerAvatar.of(this.face.profile, size: face)),
           ),
         ),
         if (text.isNotEmpty) ...[
@@ -507,11 +510,11 @@ class _ReactionBubble extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(reaction.moment.icon, size: 11, color: Colors.white60),
+                    Icon(this.face.moment.icon, size: 11, color: Colors.white60),
                     const SizedBox(width: 4),
                     Flexible(
                       child: Text(
-                        reaction.moment.label(l10n),
+                        this.face.moment.label(l10n),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(color: Colors.white60, fontSize: 11, fontWeight: FontWeight.w600),

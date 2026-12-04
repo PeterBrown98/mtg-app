@@ -18,7 +18,7 @@ class UserDatabase extends _$UserDatabase {
       UserDatabase(NativeDatabase.createInBackground(file));
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -56,6 +56,20 @@ class UserDatabase extends _$UserDatabase {
           if (from >= 3 && from < 4) {
             // v4: voce scelta per ogni giocatore (da v1/v2 la tabella è già creata completa).
             await m.addColumn(players, players.ttsVoice);
+          }
+          if (from >= 3 && from < 5) {
+            // v5: immagini per categoria, frasi con bersaglio, niente più frase → immagine.
+            await m.addColumn(playerMediaItems, playerMediaItems.mood);
+            await m.addColumn(playerMediaItems, playerMediaItems.targetPlayerId);
+            await customStatement('UPDATE player_media SET image_id = NULL');
+            await customStatement(
+              "UPDATE player_media SET moments = replace(moments, '\"bigHit\"', '\"damageTaken\"')",
+            );
+            final images = await (select(playerMediaItems)..where((i) => i.kind.equalsValue(PlayerMediaKind.image))).get();
+            for (final image in images) {
+              await (update(playerMediaItems)..where((i) => i.id.equals(image.id)))
+                  .write(PlayerMediaItemsCompanion(mood: Value(moodFromLegacyMoments(image.moments))));
+            }
           }
         },
         beforeOpen: (details) async {
@@ -540,6 +554,15 @@ class OwnedCount {
   final int exact;
 
   static const zero = OwnedCount(total: 0, exact: 0);
+}
+
+/// Categoria di un'immagine dei vecchi schemi (≤ v4), dedotta dai suoi momenti.
+Mood moodFromLegacyMoments(List<String> moments) {
+  const positive = {'commanderDealt', 'eliminates', 'monarch', 'victory', 'damageDealt', 'lifeGained'};
+  const negative = {'commanderTaken', 'bigHit', 'nearDeath', 'eliminated', 'damageTaken'};
+  final pos = moments.where(positive.contains).length;
+  final neg = moments.where(negative.contains).length;
+  return pos > neg ? Mood.positive : (neg > pos ? Mood.negative : Mood.neutral);
 }
 
 /// Unisce liste di tag eliminando vuoti e duplicati (senza distinguere maiuscole), mantenendo l'ordine.

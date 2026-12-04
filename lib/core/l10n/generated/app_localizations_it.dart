@@ -1210,7 +1210,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get playerImagesEmpty =>
-      'Aggiungi immagini (facce, reazioni…) e assegnale ai momenti della partita.';
+      'Aggiungi immagini (facce, reazioni…) divise in positive, negative e neutre.';
 
   @override
   String get playerPhrasesEmpty =>
@@ -1243,33 +1243,10 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String imageMomentsTitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Momenti per le $count immagini',
-      one: 'Momenti per l\'immagine',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get moments => 'Momenti';
 
   @override
   String get filterAll => 'Tutti';
-
-  @override
-  String linkedPhrases(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count frasi abbinate',
-      one: '1 frase abbinata',
-      zero: 'Nessuna frase abbinata',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get deleteImageConfirm =>
@@ -1313,13 +1290,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get micPermissionDenied =>
       'Serve il permesso del microfono per registrare.';
-
-  @override
-  String get linkedImage => 'Immagine abbinata';
-
-  @override
-  String get linkedImageHint =>
-      'Aggiungi immagini nella scheda Immagini per poterle abbinare.';
 
   @override
   String get none => 'Nessuna';
@@ -1379,9 +1349,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get momentCommanderTaken => 'Subisce danni da comandante';
 
   @override
-  String get momentBigHit => 'Colpo grosso subito';
-
-  @override
   String get momentNearDeath => 'Vicino alla morte';
 
   @override
@@ -1425,7 +1392,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get endTurn => 'Fine';
+  String get endTurn => 'Passa';
 
   @override
   String get startTurn => 'Inizio io';
@@ -1529,4 +1496,80 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get defaultVoiceHint =>
       'Usata dai giocatori che non hanno scelto una voce';
+
+  @override
+  String get momentDamageDealt => 'Fa danni';
+
+  @override
+  String get momentDamageTaken => 'Subisce danni';
+
+  @override
+  String get momentLifeGained => 'Recupera vita';
+
+  @override
+  String get moodPositive => 'Positive';
+
+  @override
+  String get moodNegative => 'Negative';
+
+  @override
+  String get moodNeutral => 'Neutre';
+
+  @override
+  String get moodCategory => 'Categoria';
+
+  @override
+  String imageMoodTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Categoria delle $count immagini',
+      one: 'Categoria dell\'immagine',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get phraseTargetAgainst => 'Contro chi';
+
+  @override
+  String get phraseTargetFrom => 'Da chi';
+
+  @override
+  String get phraseTargetAnyone => 'Chiunque';
+
+  @override
+  String get phraseTargetHint =>
+      'Scegliendo un giocatore, la frase parte solo quando succede con lui, e più spesso delle altre.';
+
+  @override
+  String get reactionsInfo => 'Come funziona';
+
+  @override
+  String get infoImagesTitle => 'Immagini: tre categorie';
+
+  @override
+  String get infoImagesBody =>
+      'Ogni immagine è positiva, negativa o neutra. Quando succede qualcosa in partita, compare un\'immagine a caso della categoria del momento; se non ce ne sono, la foto profilo.';
+
+  @override
+  String get infoPhrasesTitle => 'Frasi: legate ai momenti';
+
+  @override
+  String get infoPhrasesBody =>
+      'Ogni frase ha uno o più momenti. «Qualsiasi» è il jolly, usato quando per un momento non c\'è niente di specifico.';
+
+  @override
+  String get infoTargetTitle => 'Contro chi / Da chi';
+
+  @override
+  String get infoTargetBody =>
+      'Nei momenti con un altro giocatore (danni, eliminazioni) una frase può avere un bersaglio: parte solo con quel giocatore, e più spesso delle frasi generiche.';
+
+  @override
+  String get infoGameTitle => 'In partita';
+
+  @override
+  String get infoGameBody =>
+      'Le variazioni di vita si valutano 2 secondi dopo l\'ultimo tocco. Ogni giocatore coinvolto può mostrare la sua faccia, ma parla uno solo. I danni normali sono attribuiti a chi è di turno: per questo conviene segnare i turni.';
 }

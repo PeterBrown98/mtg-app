@@ -146,7 +146,12 @@ class PlayerDecks extends Table {
 
 enum PlayerMediaKind { image, phrase }
 
-/// Immagine o frase di un giocatore, associata a uno o più momenti della partita.
+/// Categoria di un'immagine (e dei momenti): positiva, negativa o neutra.
+/// Il nome è la chiave salvata nel database: non rinominare.
+enum Mood { positive, negative, neutral }
+
+/// Immagine o frase di un giocatore. Le immagini hanno una categoria ([Mood]), le frasi
+/// uno o più momenti della partita ed eventualmente un giocatore bersaglio.
 @DataClassName('PlayerMedia')
 class PlayerMediaItems extends Table {
   @override
@@ -162,11 +167,17 @@ class PlayerMediaItems extends Table {
   /// File nella cartella media: l'immagine, o l'audio di una frase.
   TextColumn get file => text().nullable()();
 
-  /// Solo per le frasi: immagine abbinata (una frase → al massimo un'immagine).
+  /// Non più usato (da v5 le immagini si scelgono per categoria): resta per compatibilità.
   IntColumn get imageId =>
       integer().nullable().references(PlayerMediaItems, #id, onDelete: KeyAction.setNull)();
 
-  /// Momenti (chiavi di `Moment`), array JSON.
+  /// Solo per le frasi: momenti (chiavi di `Moment`), array JSON.
   TextColumn get moments => text().map(const TagListConverter()).withDefault(const Constant('[]'))();
+
+  /// Solo per le immagini: categoria (v5).
+  TextColumn get mood => textEnum<Mood>().nullable()();
+
+  /// Solo per le frasi: la frase parte solo contro (o a causa di) questo giocatore (v5).
+  IntColumn get targetPlayerId => integer().nullable().references(Players, #id, onDelete: KeyAction.setNull)();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }

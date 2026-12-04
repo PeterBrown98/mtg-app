@@ -3751,6 +3751,29 @@ class $PlayerMediaItemsTable extends PlayerMediaItems
         requiredDuringInsert: false,
         defaultValue: const Constant('[]'),
       ).withConverter<List<String>>($PlayerMediaItemsTable.$convertermoments);
+  @override
+  late final GeneratedColumnWithTypeConverter<Mood?, String> mood =
+      GeneratedColumn<String>(
+        'mood',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<Mood?>($PlayerMediaItemsTable.$convertermoodn);
+  static const VerificationMeta _targetPlayerIdMeta = const VerificationMeta(
+    'targetPlayerId',
+  );
+  @override
+  late final GeneratedColumn<int> targetPlayerId = GeneratedColumn<int>(
+    'target_player_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES players (id) ON DELETE SET NULL',
+    ),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -3772,6 +3795,8 @@ class $PlayerMediaItemsTable extends PlayerMediaItems
     file,
     imageId,
     moments,
+    mood,
+    targetPlayerId,
     createdAt,
   ];
   @override
@@ -3813,6 +3838,15 @@ class $PlayerMediaItemsTable extends PlayerMediaItems
       context.handle(
         _imageIdMeta,
         imageId.isAcceptableOrUnknown(data['image_id']!, _imageIdMeta),
+      );
+    }
+    if (data.containsKey('target_player_id')) {
+      context.handle(
+        _targetPlayerIdMeta,
+        targetPlayerId.isAcceptableOrUnknown(
+          data['target_player_id']!,
+          _targetPlayerIdMeta,
+        ),
       );
     }
     if (data.containsKey('created_at')) {
@@ -3862,6 +3896,16 @@ class $PlayerMediaItemsTable extends PlayerMediaItems
           data['${effectivePrefix}moments'],
         )!,
       ),
+      mood: $PlayerMediaItemsTable.$convertermoodn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}mood'],
+        ),
+      ),
+      targetPlayerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}target_player_id'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -3878,6 +3922,10 @@ class $PlayerMediaItemsTable extends PlayerMediaItems
       const EnumNameConverter<PlayerMediaKind>(PlayerMediaKind.values);
   static TypeConverter<List<String>, String> $convertermoments =
       const TagListConverter();
+  static JsonTypeConverter2<Mood, String, String> $convertermood =
+      const EnumNameConverter<Mood>(Mood.values);
+  static JsonTypeConverter2<Mood?, String?, String?> $convertermoodn =
+      JsonTypeConverter2.asNullable($convertermood);
 }
 
 class PlayerMedia extends DataClass implements Insertable<PlayerMedia> {
@@ -3891,11 +3939,17 @@ class PlayerMedia extends DataClass implements Insertable<PlayerMedia> {
   /// File nella cartella media: l'immagine, o l'audio di una frase.
   final String? file;
 
-  /// Solo per le frasi: immagine abbinata (una frase → al massimo un'immagine).
+  /// Non più usato (da v5 le immagini si scelgono per categoria): resta per compatibilità.
   final int? imageId;
 
-  /// Momenti (chiavi di `Moment`), array JSON.
+  /// Solo per le frasi: momenti (chiavi di `Moment`), array JSON.
   final List<String> moments;
+
+  /// Solo per le immagini: categoria (v5).
+  final Mood? mood;
+
+  /// Solo per le frasi: la frase parte solo contro (o a causa di) questo giocatore (v5).
+  final int? targetPlayerId;
   final DateTime createdAt;
   const PlayerMedia({
     required this.id,
@@ -3905,6 +3959,8 @@ class PlayerMedia extends DataClass implements Insertable<PlayerMedia> {
     this.file,
     this.imageId,
     required this.moments,
+    this.mood,
+    this.targetPlayerId,
     required this.createdAt,
   });
   @override
@@ -3931,6 +3987,14 @@ class PlayerMedia extends DataClass implements Insertable<PlayerMedia> {
         $PlayerMediaItemsTable.$convertermoments.toSql(moments),
       );
     }
+    if (!nullToAbsent || mood != null) {
+      map['mood'] = Variable<String>(
+        $PlayerMediaItemsTable.$convertermoodn.toSql(mood),
+      );
+    }
+    if (!nullToAbsent || targetPlayerId != null) {
+      map['target_player_id'] = Variable<int>(targetPlayerId);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -3946,6 +4010,10 @@ class PlayerMedia extends DataClass implements Insertable<PlayerMedia> {
           ? const Value.absent()
           : Value(imageId),
       moments: Value(moments),
+      mood: mood == null && nullToAbsent ? const Value.absent() : Value(mood),
+      targetPlayerId: targetPlayerId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetPlayerId),
       createdAt: Value(createdAt),
     );
   }
@@ -3965,6 +4033,10 @@ class PlayerMedia extends DataClass implements Insertable<PlayerMedia> {
       file: serializer.fromJson<String?>(json['file']),
       imageId: serializer.fromJson<int?>(json['imageId']),
       moments: serializer.fromJson<List<String>>(json['moments']),
+      mood: $PlayerMediaItemsTable.$convertermoodn.fromJson(
+        serializer.fromJson<String?>(json['mood']),
+      ),
+      targetPlayerId: serializer.fromJson<int?>(json['targetPlayerId']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -3981,6 +4053,10 @@ class PlayerMedia extends DataClass implements Insertable<PlayerMedia> {
       'file': serializer.toJson<String?>(file),
       'imageId': serializer.toJson<int?>(imageId),
       'moments': serializer.toJson<List<String>>(moments),
+      'mood': serializer.toJson<String?>(
+        $PlayerMediaItemsTable.$convertermoodn.toJson(mood),
+      ),
+      'targetPlayerId': serializer.toJson<int?>(targetPlayerId),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -3993,6 +4069,8 @@ class PlayerMedia extends DataClass implements Insertable<PlayerMedia> {
     Value<String?> file = const Value.absent(),
     Value<int?> imageId = const Value.absent(),
     List<String>? moments,
+    Value<Mood?> mood = const Value.absent(),
+    Value<int?> targetPlayerId = const Value.absent(),
     DateTime? createdAt,
   }) => PlayerMedia(
     id: id ?? this.id,
@@ -4002,6 +4080,10 @@ class PlayerMedia extends DataClass implements Insertable<PlayerMedia> {
     file: file.present ? file.value : this.file,
     imageId: imageId.present ? imageId.value : this.imageId,
     moments: moments ?? this.moments,
+    mood: mood.present ? mood.value : this.mood,
+    targetPlayerId: targetPlayerId.present
+        ? targetPlayerId.value
+        : this.targetPlayerId,
     createdAt: createdAt ?? this.createdAt,
   );
   PlayerMedia copyWithCompanion(PlayerMediaItemsCompanion data) {
@@ -4013,6 +4095,10 @@ class PlayerMedia extends DataClass implements Insertable<PlayerMedia> {
       file: data.file.present ? data.file.value : this.file,
       imageId: data.imageId.present ? data.imageId.value : this.imageId,
       moments: data.moments.present ? data.moments.value : this.moments,
+      mood: data.mood.present ? data.mood.value : this.mood,
+      targetPlayerId: data.targetPlayerId.present
+          ? data.targetPlayerId.value
+          : this.targetPlayerId,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -4027,14 +4113,26 @@ class PlayerMedia extends DataClass implements Insertable<PlayerMedia> {
           ..write('file: $file, ')
           ..write('imageId: $imageId, ')
           ..write('moments: $moments, ')
+          ..write('mood: $mood, ')
+          ..write('targetPlayerId: $targetPlayerId, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, playerId, kind, body, file, imageId, moments, createdAt);
+  int get hashCode => Object.hash(
+    id,
+    playerId,
+    kind,
+    body,
+    file,
+    imageId,
+    moments,
+    mood,
+    targetPlayerId,
+    createdAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -4046,6 +4144,8 @@ class PlayerMedia extends DataClass implements Insertable<PlayerMedia> {
           other.file == this.file &&
           other.imageId == this.imageId &&
           other.moments == this.moments &&
+          other.mood == this.mood &&
+          other.targetPlayerId == this.targetPlayerId &&
           other.createdAt == this.createdAt);
 }
 
@@ -4057,6 +4157,8 @@ class PlayerMediaItemsCompanion extends UpdateCompanion<PlayerMedia> {
   final Value<String?> file;
   final Value<int?> imageId;
   final Value<List<String>> moments;
+  final Value<Mood?> mood;
+  final Value<int?> targetPlayerId;
   final Value<DateTime> createdAt;
   const PlayerMediaItemsCompanion({
     this.id = const Value.absent(),
@@ -4066,6 +4168,8 @@ class PlayerMediaItemsCompanion extends UpdateCompanion<PlayerMedia> {
     this.file = const Value.absent(),
     this.imageId = const Value.absent(),
     this.moments = const Value.absent(),
+    this.mood = const Value.absent(),
+    this.targetPlayerId = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
   PlayerMediaItemsCompanion.insert({
@@ -4076,6 +4180,8 @@ class PlayerMediaItemsCompanion extends UpdateCompanion<PlayerMedia> {
     this.file = const Value.absent(),
     this.imageId = const Value.absent(),
     this.moments = const Value.absent(),
+    this.mood = const Value.absent(),
+    this.targetPlayerId = const Value.absent(),
     this.createdAt = const Value.absent(),
   }) : playerId = Value(playerId),
        kind = Value(kind);
@@ -4087,6 +4193,8 @@ class PlayerMediaItemsCompanion extends UpdateCompanion<PlayerMedia> {
     Expression<String>? file,
     Expression<int>? imageId,
     Expression<String>? moments,
+    Expression<String>? mood,
+    Expression<int>? targetPlayerId,
     Expression<DateTime>? createdAt,
   }) {
     return RawValuesInsertable({
@@ -4097,6 +4205,8 @@ class PlayerMediaItemsCompanion extends UpdateCompanion<PlayerMedia> {
       if (file != null) 'file': file,
       if (imageId != null) 'image_id': imageId,
       if (moments != null) 'moments': moments,
+      if (mood != null) 'mood': mood,
+      if (targetPlayerId != null) 'target_player_id': targetPlayerId,
       if (createdAt != null) 'created_at': createdAt,
     });
   }
@@ -4109,6 +4219,8 @@ class PlayerMediaItemsCompanion extends UpdateCompanion<PlayerMedia> {
     Value<String?>? file,
     Value<int?>? imageId,
     Value<List<String>>? moments,
+    Value<Mood?>? mood,
+    Value<int?>? targetPlayerId,
     Value<DateTime>? createdAt,
   }) {
     return PlayerMediaItemsCompanion(
@@ -4119,6 +4231,8 @@ class PlayerMediaItemsCompanion extends UpdateCompanion<PlayerMedia> {
       file: file ?? this.file,
       imageId: imageId ?? this.imageId,
       moments: moments ?? this.moments,
+      mood: mood ?? this.mood,
+      targetPlayerId: targetPlayerId ?? this.targetPlayerId,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -4151,6 +4265,14 @@ class PlayerMediaItemsCompanion extends UpdateCompanion<PlayerMedia> {
         $PlayerMediaItemsTable.$convertermoments.toSql(moments.value),
       );
     }
+    if (mood.present) {
+      map['mood'] = Variable<String>(
+        $PlayerMediaItemsTable.$convertermoodn.toSql(mood.value),
+      );
+    }
+    if (targetPlayerId.present) {
+      map['target_player_id'] = Variable<int>(targetPlayerId.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -4167,6 +4289,8 @@ class PlayerMediaItemsCompanion extends UpdateCompanion<PlayerMedia> {
           ..write('file: $file, ')
           ..write('imageId: $imageId, ')
           ..write('moments: $moments, ')
+          ..write('mood: $mood, ')
+          ..write('targetPlayerId: $targetPlayerId, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -4250,6 +4374,13 @@ abstract class _$UserDatabase extends GeneratedDatabase {
     WritePropagation(
       on: TableUpdateQuery.onTableName(
         'player_media',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('player_media', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'players',
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('player_media', kind: UpdateKind.update)],
@@ -6087,27 +6218,6 @@ final class $$PlayersTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
-
-  static MultiTypedResultKey<$PlayerMediaItemsTable, List<PlayerMedia>>
-  _playerMediaItemsRefsTable(_$UserDatabase db) =>
-      MultiTypedResultKey.fromTable(
-        db.playerMediaItems,
-        aliasName: 'players__id__player_media__player_id',
-      );
-
-  $$PlayerMediaItemsTableProcessedTableManager get playerMediaItemsRefs {
-    final manager = $$PlayerMediaItemsTableTableManager(
-      $_db,
-      $_db.playerMediaItems,
-    ).filter((f) => f.playerId.id.sqlEquals($_itemColumn<int>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(
-      _playerMediaItemsRefsTable($_db),
-    );
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
 }
 
 class $$PlayersTableFilterComposer
@@ -6175,31 +6285,6 @@ class $$PlayersTableFilterComposer
           }) => $$PlayerDecksTableFilterComposer(
             $db: $db,
             $table: $db.playerDecks,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
-  Expression<bool> playerMediaItemsRefs(
-    Expression<bool> Function($$PlayerMediaItemsTableFilterComposer f) f,
-  ) {
-    final $$PlayerMediaItemsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.playerMediaItems,
-      getReferencedColumn: (t) => t.playerId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$PlayerMediaItemsTableFilterComposer(
-            $db: $db,
-            $table: $db.playerMediaItems,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -6319,31 +6404,6 @@ class $$PlayersTableAnnotationComposer
     );
     return f(composer);
   }
-
-  Expression<T> playerMediaItemsRefs<T extends Object>(
-    Expression<T> Function($$PlayerMediaItemsTableAnnotationComposer a) f,
-  ) {
-    final $$PlayerMediaItemsTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.playerMediaItems,
-      getReferencedColumn: (t) => t.playerId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$PlayerMediaItemsTableAnnotationComposer(
-            $db: $db,
-            $table: $db.playerMediaItems,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
 }
 
 class $$PlayersTableTableManager
@@ -6359,10 +6419,7 @@ class $$PlayersTableTableManager
           $$PlayersTableUpdateCompanionBuilder,
           (Player, $$PlayersTableReferences),
           Player,
-          PrefetchHooks Function({
-            bool playerDecksRefs,
-            bool playerMediaItemsRefs,
-          })
+          PrefetchHooks Function({bool playerDecksRefs})
         > {
   $$PlayersTableTableManager(_$UserDatabase db, $PlayersTable table)
     : super(
@@ -6423,61 +6480,36 @@ class $$PlayersTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback:
-              ({playerDecksRefs = false, playerMediaItemsRefs = false}) {
-                return PrefetchHooks(
-                  db: db,
-                  explicitlyWatchedTables: [
-                    if (playerDecksRefs) db.playerDecks,
-                    if (playerMediaItemsRefs) db.playerMediaItems,
-                  ],
-                  addJoins: null,
-                  getPrefetchedDataCallback: (items) async {
-                    return [
-                      if (playerDecksRefs)
-                        await $_getPrefetchedDataByColumns<
-                          Player,
-                          $PlayersTable,
-                          PlayerDeck,
-                          $PlayerDecksTable
-                        >(
-                          currentTable: table,
-                          referencedTable: $$PlayersTableReferences
-                              ._playerDecksRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$PlayersTableReferences(
-                                db,
-                                table,
-                                p0,
-                              ).playerDecksRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'player_id',
-                          typedResults: items,
-                        ),
-                      if (playerMediaItemsRefs)
-                        await $_getPrefetchedDataByColumns<
-                          Player,
-                          $PlayersTable,
-                          PlayerMedia,
-                          $PlayerMediaItemsTable
-                        >(
-                          currentTable: table,
-                          referencedTable: $$PlayersTableReferences
-                              ._playerMediaItemsRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$PlayersTableReferences(
-                                db,
-                                table,
-                                p0,
-                              ).playerMediaItemsRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'player_id',
-                          typedResults: items,
-                        ),
-                    ];
-                  },
-                );
+          prefetchHooksCallback: ({playerDecksRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (playerDecksRefs) db.playerDecks],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (playerDecksRefs)
+                    await $_getPrefetchedDataByColumns<
+                      Player,
+                      $PlayersTable,
+                      PlayerDeck,
+                      $PlayerDecksTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$PlayersTableReferences
+                          ._playerDecksRefsTable(db),
+                      managerFromTypedResult: (p0) => $$PlayersTableReferences(
+                        db,
+                        table,
+                        p0,
+                      ).playerDecksRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'player_id',
+                      typedResults: items,
+                    ),
+                ];
               },
+            );
+          },
         ),
       );
 }
@@ -6494,7 +6526,7 @@ typedef $$PlayersTableProcessedTableManager =
       $$PlayersTableUpdateCompanionBuilder,
       (Player, $$PlayersTableReferences),
       Player,
-      PrefetchHooks Function({bool playerDecksRefs, bool playerMediaItemsRefs})
+      PrefetchHooks Function({bool playerDecksRefs})
     >;
 typedef $$PlayerDecksTableCreateCompanionBuilder =
     PlayerDecksCompanion Function({
@@ -6999,6 +7031,8 @@ typedef $$PlayerMediaItemsTableCreateCompanionBuilder =
       Value<String?> file,
       Value<int?> imageId,
       Value<List<String>> moments,
+      Value<Mood?> mood,
+      Value<int?> targetPlayerId,
       Value<DateTime> createdAt,
     });
 typedef $$PlayerMediaItemsTableUpdateCompanionBuilder =
@@ -7010,6 +7044,8 @@ typedef $$PlayerMediaItemsTableUpdateCompanionBuilder =
       Value<String?> file,
       Value<int?> imageId,
       Value<List<String>> moments,
+      Value<Mood?> mood,
+      Value<int?> targetPlayerId,
       Value<DateTime> createdAt,
     });
 
@@ -7056,6 +7092,23 @@ final class $$PlayerMediaItemsTableReferences
       manager.$state.copyWith(prefetchedData: [item]),
     );
   }
+
+  static $PlayersTable _targetPlayerIdTable(_$UserDatabase db) =>
+      db.players.createAlias('player_media__target_player_id__players__id');
+
+  $$PlayersTableProcessedTableManager? get targetPlayerId {
+    final $_column = $_itemColumn<int>('target_player_id');
+    if ($_column == null) return null;
+    final manager = $$PlayersTableTableManager(
+      $_db,
+      $_db.players,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_targetPlayerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
 }
 
 class $$PlayerMediaItemsTableFilterComposer
@@ -7093,6 +7146,12 @@ class $$PlayerMediaItemsTableFilterComposer
     column: $table.moments,
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
+
+  ColumnWithTypeConverterFilters<Mood?, Mood, String> get mood =>
+      $composableBuilder(
+        column: $table.mood,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
@@ -7144,6 +7203,29 @@ class $$PlayerMediaItemsTableFilterComposer
     );
     return composer;
   }
+
+  $$PlayersTableFilterComposer get targetPlayerId {
+    final $$PlayersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.targetPlayerId,
+      referencedTable: $db.players,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PlayersTableFilterComposer(
+            $db: $db,
+            $table: $db.players,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$PlayerMediaItemsTableOrderingComposer
@@ -7177,6 +7259,11 @@ class $$PlayerMediaItemsTableOrderingComposer
 
   ColumnOrderings<String> get moments => $composableBuilder(
     column: $table.moments,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mood => $composableBuilder(
+    column: $table.mood,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -7230,6 +7317,29 @@ class $$PlayerMediaItemsTableOrderingComposer
     );
     return composer;
   }
+
+  $$PlayersTableOrderingComposer get targetPlayerId {
+    final $$PlayersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.targetPlayerId,
+      referencedTable: $db.players,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PlayersTableOrderingComposer(
+            $db: $db,
+            $table: $db.players,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$PlayerMediaItemsTableAnnotationComposer
@@ -7255,6 +7365,9 @@ class $$PlayerMediaItemsTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<List<String>, String> get moments =>
       $composableBuilder(column: $table.moments, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Mood?, String> get mood =>
+      $composableBuilder(column: $table.mood, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -7304,6 +7417,29 @@ class $$PlayerMediaItemsTableAnnotationComposer
     );
     return composer;
   }
+
+  $$PlayersTableAnnotationComposer get targetPlayerId {
+    final $$PlayersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.targetPlayerId,
+      referencedTable: $db.players,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PlayersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.players,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$PlayerMediaItemsTableTableManager
@@ -7319,7 +7455,11 @@ class $$PlayerMediaItemsTableTableManager
           $$PlayerMediaItemsTableUpdateCompanionBuilder,
           (PlayerMedia, $$PlayerMediaItemsTableReferences),
           PlayerMedia,
-          PrefetchHooks Function({bool playerId, bool imageId})
+          PrefetchHooks Function({
+            bool playerId,
+            bool imageId,
+            bool targetPlayerId,
+          })
         > {
   $$PlayerMediaItemsTableTableManager(
     _$UserDatabase db,
@@ -7343,6 +7483,8 @@ class $$PlayerMediaItemsTableTableManager
                 Value<String?> file = const Value.absent(),
                 Value<int?> imageId = const Value.absent(),
                 Value<List<String>> moments = const Value.absent(),
+                Value<Mood?> mood = const Value.absent(),
+                Value<int?> targetPlayerId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => PlayerMediaItemsCompanion(
                 id: id,
@@ -7352,6 +7494,8 @@ class $$PlayerMediaItemsTableTableManager
                 file: file,
                 imageId: imageId,
                 moments: moments,
+                mood: mood,
+                targetPlayerId: targetPlayerId,
                 createdAt: createdAt,
               ),
           createCompanionCallback:
@@ -7363,6 +7507,8 @@ class $$PlayerMediaItemsTableTableManager
                 Value<String?> file = const Value.absent(),
                 Value<int?> imageId = const Value.absent(),
                 Value<List<String>> moments = const Value.absent(),
+                Value<Mood?> mood = const Value.absent(),
+                Value<int?> targetPlayerId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => PlayerMediaItemsCompanion.insert(
                 id: id,
@@ -7372,6 +7518,8 @@ class $$PlayerMediaItemsTableTableManager
                 file: file,
                 imageId: imageId,
                 moments: moments,
+                mood: mood,
+                targetPlayerId: targetPlayerId,
                 createdAt: createdAt,
               ),
           withReferenceMapper: (p0) => p0
@@ -7382,56 +7530,68 @@ class $$PlayerMediaItemsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({playerId = false, imageId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (playerId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.playerId,
-                        referencedTable: $$PlayerMediaItemsTableReferences
-                            ._playerIdTable(db),
-                        referencedColumn: $$PlayerMediaItemsTableReferences
-                            ._playerIdTable(db)
-                            .id,
-                      ) as T;
-                    }
-                    if (imageId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.imageId,
-                        referencedTable: $$PlayerMediaItemsTableReferences
-                            ._imageIdTable(db),
-                        referencedColumn: $$PlayerMediaItemsTableReferences
-                            ._imageIdTable(db)
-                            .id,
-                      ) as T;
-                    }
+          prefetchHooksCallback:
+              ({playerId = false, imageId = false, targetPlayerId = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (playerId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.playerId,
+                            referencedTable: $$PlayerMediaItemsTableReferences
+                                ._playerIdTable(db),
+                            referencedColumn: $$PlayerMediaItemsTableReferences
+                                ._playerIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (imageId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.imageId,
+                            referencedTable: $$PlayerMediaItemsTableReferences
+                                ._imageIdTable(db),
+                            referencedColumn: $$PlayerMediaItemsTableReferences
+                                ._imageIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (targetPlayerId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.targetPlayerId,
+                            referencedTable: $$PlayerMediaItemsTableReferences
+                                ._targetPlayerIdTable(db),
+                            referencedColumn: $$PlayerMediaItemsTableReferences
+                                ._targetPlayerIdTable(db)
+                                .id,
+                          ) as T;
+                        }
 
-                    return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
                   },
-              getPrefetchedDataCallback: (items) async {
-                return [];
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -7448,7 +7608,7 @@ typedef $$PlayerMediaItemsTableProcessedTableManager =
       $$PlayerMediaItemsTableUpdateCompanionBuilder,
       (PlayerMedia, $$PlayerMediaItemsTableReferences),
       PlayerMedia,
-      PrefetchHooks Function({bool playerId, bool imageId})
+      PrefetchHooks Function({bool playerId, bool imageId, bool targetPlayerId})
     >;
 
 class $UserDatabaseManager {

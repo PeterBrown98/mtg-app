@@ -4,7 +4,8 @@ import '../database/user/user_database.dart';
 
 /// v2: tag multipli per carta (prima una sola "category") ed elenco dei tag.
 /// v3: profili dei giocatori (mazzi, immagini, frasi); i file stanno nello zip.
-const int kBackupVersion = 3;
+/// v4: categoria delle immagini e giocatore bersaglio delle frasi.
+const int kBackupVersion = 4;
 
 class BackupFormatException implements Exception {
   BackupFormatException(this.message);
@@ -78,6 +79,7 @@ extension UserBackup on UserDatabase {
       'players': [
         for (final p in allPlayers)
           {
+            'id': p.id,
             'name': p.name,
             'photo_file': p.photoFile,
             'color_index': p.colorIndex,
@@ -104,8 +106,9 @@ extension UserBackup on UserDatabase {
                   'kind': m.kind.name,
                   'text': m.body,
                   'file': m.file,
-                  'image_id': m.imageId,
                   'moments': m.moments,
+                  'mood': m.mood?.name,
+                  'target_player_id': m.targetPlayerId,
                   'created_at': iso(m.createdAt),
                 },
             ],
@@ -213,6 +216,8 @@ extension UserBackup on UserDatabase {
         }
       }
 
+      final playerIds = <int, int>{};
+      final targets = <int, int>{}; // frase (nuovo id) → giocatore bersaglio (vecchio id)
       for (final p in backupPlayers) {
         final playerId = await into(players).insert(PlayersCompanion.insert(
           name: p['name'] as String,
@@ -223,6 +228,7 @@ extension UserBackup on UserDatabase {
           ttsVoice: Value(p['tts_voice'] as String?),
           createdAt: Value(date(p['created_at'])),
         ));
+        if (p['id'] is int) playerIds[p['id'] as int] = playerId;
         for (final d in (p['decks'] as List? ?? const []).cast<Map<String, Object?>>()) {
           await into(playerDecks).insert(PlayerDecksCompanion.insert(
             playerId: playerId,
@@ -235,27 +241,30 @@ extension UserBackup on UserDatabase {
             useCount: Value(d['use_count'] as int? ?? 0),
           ));
         }
-        // Prima le righe, poi gli abbinamenti frase → immagine con i nuovi id.
-        final mediaIds = <int, int>{};
-        final links = <int, int>{};
         for (final m in (p['media'] as List? ?? const []).cast<Map<String, Object?>>()) {
+          final kind = enumByName(PlayerMediaKind.values, m['kind'], PlayerMediaKind.phrase);
+          final moments = [...?(m['moments'] as List?)?.map((t) => t.toString())];
           final id = await into(playerMediaItems).insert(PlayerMediaItemsCompanion.insert(
             playerId: playerId,
-            kind: enumByName(PlayerMediaKind.values, m['kind'], PlayerMediaKind.phrase),
+            kind: kind,
             body: Value(m['text'] as String?),
             file: Value(m['file'] as String?),
-            moments: Value([...?(m['moments'] as List?)?.map((t) => t.toString())]),
+            moments: Value(kind == PlayerMediaKind.phrase ? moments : const []),
+            // I backup v3 non hanno la categoria: si deduce dai momenti dell'immagine.
+            mood: Value(kind == PlayerMediaKind.image
+                ? (Mood.values.where((x) => x.name == m['mood']).firstOrNull ?? moodFromLegacyMoments(moments))
+                : null),
             createdAt: Value(date(m['created_at'])),
           ));
-          if (m['id'] is int) mediaIds[m['id'] as int] = id;
-          if (m['image_id'] is int) links[id] = m['image_id'] as int;
+          if (m['target_player_id'] is int) targets[id] = m['target_player_id'] as int;
         }
-        for (final MapEntry(key: id, value: oldImage) in links.entries) {
-          final image = mediaIds[oldImage];
-          if (image == null) continue;
-          await (update(playerMediaItems)..where((x) => x.id.equals(id)))
-              .write(PlayerMediaItemsCompanion(imageId: Value(image)));
-        }
+      }
+      // I bersagli si collegano quando tutti i giocatori hanno il nuovo id.
+      for (final MapEntry(key: id, value: oldPlayer) in targets.entries) {
+        final target = playerIds[oldPlayer];
+        if (target == null) continue;
+        await (update(playerMediaItems)..where((x) => x.id.equals(id)))
+            .write(PlayerMediaItemsCompanion(targetPlayerId: Value(target)));
       }
     });
     return (lists: backupLists.length, decks: backupDecks.length);

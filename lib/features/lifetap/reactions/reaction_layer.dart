@@ -13,7 +13,7 @@ import '../model/game_state.dart';
 import 'reaction_engine.dart';
 import 'reaction_settings.dart';
 
-/// Reazione mostrata in questo momento (nel box di chi parla); null = nessuna.
+/// Reazione mostrata in questo momento (facce nei box dei coinvolti); null = nessuna.
 final currentReactionProvider = NotifierProvider<CurrentReaction, Reaction?>(CurrentReaction.new);
 
 class CurrentReaction extends Notifier<Reaction?> {
@@ -31,7 +31,7 @@ class CurrentReaction extends Notifier<Reaction?> {
 }
 
 /// Osserva la partita e decide le reazioni (una alla volta, con probabilità e pausa
-/// minima). Non disegna nulla: la nuvoletta compare dentro il box di chi parla.
+/// minima). Non disegna nulla: le facce compaiono dentro i box dei giocatori.
 class ReactionLayer extends ConsumerStatefulWidget {
   const ReactionLayer({super.key});
 
@@ -47,6 +47,9 @@ class _ReactionLayerState extends ConsumerState<ReactionLayer> {
   final _picker = ReactionPicker(Random());
   Map<int, SeatContent> _seats = const {};
   ProviderSubscription<GameState?>? _sub;
+
+  /// Attesa dopo l'ultima variazione prima di valutare il colpo (es. 4 tocchi di fila).
+  static const _settleDelay = Duration(milliseconds: 2000);
 
   GameState? _settleStart;
   Timer? _settleTimer;
@@ -85,7 +88,7 @@ class _ReactionLayerState extends ConsumerState<ReactionLayer> {
     // Presentazione a inizio partita.
     final started = game.startedAt;
     if (started != null && game.turn <= 1 && DateTime.now().difference(started).inSeconds < 20 && _greeted.add(started)) {
-      _fire([Occurrence([for (final p in game.players) (p.id, Moment.gameStart)])]);
+      _fire([for (final p in game.players) Actor(p.id, Moment.gameStart)]);
     }
   }
 
@@ -105,7 +108,7 @@ class _ReactionLayerState extends ConsumerState<ReactionLayer> {
     _fire(_detector.immediate(prev, next));
     _settleStart ??= prev;
     _settleTimer?.cancel();
-    _settleTimer = Timer(const Duration(milliseconds: 1600), () {
+    _settleTimer = Timer(_settleDelay, () {
       final start = _settleStart;
       final now = ref.read(gameProvider);
       _settleStart = null;
@@ -115,10 +118,10 @@ class _ReactionLayerState extends ConsumerState<ReactionLayer> {
     });
   }
 
-  void _fire(List<Occurrence> occurrences) {
-    if (occurrences.isEmpty || _seats.isEmpty || ref.read(reactionsMutedProvider)) return;
+  void _fire(List<Actor> actors) {
+    if (actors.isEmpty || _seats.isEmpty || ref.read(reactionsMutedProvider)) return;
     final reaction = _picker.pick(
-      occurrences,
+      actors,
       _seats,
       ref.read(reactionSettingsProvider),
       now: DateTime.now(),
@@ -133,9 +136,10 @@ class _ReactionLayerState extends ConsumerState<ReactionLayer> {
     current.show(r);
     final started = DateTime.now();
     final phrase = r.phrase;
-    if (phrase != null) {
+    final speaker = r.speakerFace;
+    if (phrase != null && speaker != null) {
       try {
-        await playPhrase(ref, r.profile, text: phrase.body, audioFile: phrase.file);
+        await playPhrase(ref, speaker.profile, text: phrase.body, audioFile: phrase.file);
       } catch (_) {
         // Voce non disponibile: resta la nuvoletta con la frase scritta.
       }

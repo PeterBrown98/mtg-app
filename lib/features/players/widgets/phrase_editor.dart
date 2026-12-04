@@ -17,7 +17,7 @@ import '../player_providers.dart';
 import 'player_visuals.dart';
 
 /// Editor di una frase: testo letto dalla voce del giocatore oppure audio (registrato
-/// o caricato), momenti e immagine abbinata. Pulsante "Ascolta" per provarla subito.
+/// o caricato), momenti ed eventuale giocatore bersaglio. Pulsante "Ascolta" per provarla subito.
 Future<void> showPhraseEditor(BuildContext context, {required Player player, PlayerMedia? phrase}) =>
     showModalBottomSheet<void>(
       context: context,
@@ -40,8 +40,11 @@ class _PhraseEditorState extends ConsumerState<_PhraseEditor> {
   late final _text = TextEditingController(text: widget.phrase?.body ?? '');
   late bool _audioMode = widget.phrase?.file != null;
   late String? _audioFile = widget.phrase?.file;
-  late Set<Moment> _moments = widget.phrase == null ? {Moment.any} : momentsOf(widget.phrase!.moments);
-  late int? _imageId = widget.phrase?.imageId;
+  late Set<Moment> _moments = widget.phrase == null ? {} : momentsOf(widget.phrase!.moments);
+  late int? _targetId = widget.phrase?.targetPlayerId;
+
+  /// Il bersaglio ha senso solo con momenti che coinvolgono un altro giocatore.
+  bool get _hasCounterpart => _moments.any((m) => m.counterpart || m == Moment.any);
 
   /// File audio creati in questa sessione: quelli non salvati vengono eliminati alla chiusura.
   final _created = <String>{};
@@ -124,14 +127,15 @@ class _PhraseEditorState extends ConsumerState<_PhraseEditor> {
     final text = _text.text.trim();
     final file = _audioMode ? _audioFile : null;
     final moments = Value([for (final m in _moments) m.name]);
+    final target = Value(_hasCounterpart ? _targetId : null);
     if (widget.phrase == null) {
       await db.addPlayerMedia(PlayerMediaItemsCompanion.insert(
         playerId: widget.player.id,
         kind: PlayerMediaKind.phrase,
         body: Value(text.isEmpty ? null : text),
         file: Value(file),
-        imageId: Value(_imageId),
         moments: moments,
+        targetPlayerId: target,
       ));
     } else {
       await db.updatePlayerMedia(
@@ -139,8 +143,8 @@ class _PhraseEditorState extends ConsumerState<_PhraseEditor> {
         PlayerMediaItemsCompanion(
           body: Value(text.isEmpty ? null : text),
           file: Value(file),
-          imageId: Value(_imageId),
           moments: moments,
+          targetPlayerId: target,
         ),
       );
       // Il vecchio audio sostituito o tolto non serve più.
@@ -165,10 +169,11 @@ class _PhraseEditorState extends ConsumerState<_PhraseEditor> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
-    final images = (ref.watch(playerMediaProvider(widget.player.id)).value ?? const <PlayerMedia>[])
-        .where((m) => m.kind == PlayerMediaKind.image)
-        .toList();
-    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final others = (ref.watch(playersProvider).value ?? const <Player>[]).where((p) => p.id != widget.player.id).toList();
+    final counterpartMoods = {for (final m in _moments) if (m.counterpart) m.mood};
+    final targetLabel = counterpartMoods.length == 1
+        ? (counterpartMoods.single == Mood.positive ? l10n.phraseTargetAgainst : l10n.phraseTargetFrom)
+        : '${l10n.phraseTargetAgainst} / ${l10n.phraseTargetFrom}';
 
     Widget label(String text) => Padding(
           padding: const EdgeInsets.only(top: 18, bottom: 8),
@@ -241,34 +246,27 @@ class _PhraseEditorState extends ConsumerState<_PhraseEditor> {
           ),
           label(l10n.moments),
           MomentSelector(selected: _moments, onChanged: (s) => setState(() => _moments = s)),
-          label(l10n.linkedImage),
-          SizedBox(
-            height: 72,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              children: [
-                _ImageChoice(
-                  selected: _imageId == null,
-                  onTap: () => setState(() => _imageId = null),
-                  child: ColoredBox(
-                    color: scheme.surfaceContainerHigh,
-                    child: Center(child: Text(l10n.none, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12))),
-                  ),
+          if (_hasCounterpart && others.isNotEmpty) ...[
+            label(targetLabel),
+            Wrap(spacing: 6, runSpacing: 6, children: [
+              ChoiceChip(
+                label: Text(l10n.phraseTargetAnyone),
+                selected: _targetId == null,
+                onSelected: (_) => setState(() => _targetId = null),
+              ),
+              for (final p in others)
+                ChoiceChip(
+                  avatar: PlayerAvatar.of(p, size: 22),
+                  label: Text(p.name),
+                  selected: _targetId == p.id,
+                  onSelected: (_) => setState(() => _targetId = _targetId == p.id ? null : p.id),
                 ),
-                for (final img in images)
-                  _ImageChoice(
-                    selected: _imageId == img.id,
-                    onTap: () => setState(() => _imageId = img.id),
-                    child: MediaImage(img.file, cacheWidth: (72 * dpr).round()),
-                  ),
-              ],
-            ),
-          ),
-          if (images.isEmpty)
+            ]),
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(l10n.linkedImageHint, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12)),
+              child: Text(l10n.phraseTargetHint, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12)),
             ),
+          ],
           const SizedBox(height: 20),
           Row(children: [
             if (widget.phrase != null)
@@ -287,29 +285,4 @@ class _PhraseEditorState extends ConsumerState<_PhraseEditor> {
       ),
     );
   }
-}
-
-class _ImageChoice extends StatelessWidget {
-  const _ImageChoice({required this.selected, required this.onTap, required this.child});
-  final bool selected;
-  final VoidCallback onTap;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-        onTap: onTap,
-        child: Container(
-          width: 72,
-          height: 72,
-          margin: const EdgeInsets.only(right: 8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: selected ? Theme.of(context).colorScheme.primary : Colors.transparent,
-              width: 3,
-            ),
-          ),
-          child: ClipRRect(borderRadius: BorderRadius.circular(7), child: child),
-        ),
-      );
 }

@@ -2099,7 +2099,7 @@ abstract class AppLocalizations {
   /// No description provided for @playerImagesEmpty.
   ///
   /// In it, this message translates to:
-  /// **'Aggiungi immagini (facce, reazioni…) e assegnale ai momenti della partita.'**
+  /// **'Aggiungi immagini (facce, reazioni…) divise in positive, negative e neutre.'**
   String get playerImagesEmpty;
 
   /// No description provided for @playerPhrasesEmpty.
@@ -2144,12 +2144,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Usato 1 volta} other{Usato {count} volte}}'**
   String deckUsedTimes(int count);
 
-  /// No description provided for @imageMomentsTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'{count, plural, =1{Momenti per l\'immagine} other{Momenti per le {count} immagini}}'**
-  String imageMomentsTitle(int count);
-
   /// No description provided for @moments.
   ///
   /// In it, this message translates to:
@@ -2161,12 +2155,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Tutti'**
   String get filterAll;
-
-  /// No description provided for @linkedPhrases.
-  ///
-  /// In it, this message translates to:
-  /// **'{count, plural, =0{Nessuna frase abbinata} =1{1 frase abbinata} other{{count} frasi abbinate}}'**
-  String linkedPhrases(int count);
 
   /// No description provided for @deleteImageConfirm.
   ///
@@ -2245,18 +2233,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Serve il permesso del microfono per registrare.'**
   String get micPermissionDenied;
-
-  /// No description provided for @linkedImage.
-  ///
-  /// In it, this message translates to:
-  /// **'Immagine abbinata'**
-  String get linkedImage;
-
-  /// No description provided for @linkedImageHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Aggiungi immagini nella scheda Immagini per poterle abbinare.'**
-  String get linkedImageHint;
 
   /// No description provided for @none.
   ///
@@ -2366,12 +2342,6 @@ abstract class AppLocalizations {
   /// **'Subisce danni da comandante'**
   String get momentCommanderTaken;
 
-  /// No description provided for @momentBigHit.
-  ///
-  /// In it, this message translates to:
-  /// **'Colpo grosso subito'**
-  String get momentBigHit;
-
   /// No description provided for @momentNearDeath.
   ///
   /// In it, this message translates to:
@@ -2453,7 +2423,7 @@ abstract class AppLocalizations {
   /// No description provided for @endTurn.
   ///
   /// In it, this message translates to:
-  /// **'Fine'**
+  /// **'Passa'**
   String get endTurn;
 
   /// No description provided for @startTurn.
@@ -2641,6 +2611,132 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Usata dai giocatori che non hanno scelto una voce'**
   String get defaultVoiceHint;
+
+  /// No description provided for @momentDamageDealt.
+  ///
+  /// In it, this message translates to:
+  /// **'Fa danni'**
+  String get momentDamageDealt;
+
+  /// No description provided for @momentDamageTaken.
+  ///
+  /// In it, this message translates to:
+  /// **'Subisce danni'**
+  String get momentDamageTaken;
+
+  /// No description provided for @momentLifeGained.
+  ///
+  /// In it, this message translates to:
+  /// **'Recupera vita'**
+  String get momentLifeGained;
+
+  /// No description provided for @moodPositive.
+  ///
+  /// In it, this message translates to:
+  /// **'Positive'**
+  String get moodPositive;
+
+  /// No description provided for @moodNegative.
+  ///
+  /// In it, this message translates to:
+  /// **'Negative'**
+  String get moodNegative;
+
+  /// No description provided for @moodNeutral.
+  ///
+  /// In it, this message translates to:
+  /// **'Neutre'**
+  String get moodNeutral;
+
+  /// No description provided for @moodCategory.
+  ///
+  /// In it, this message translates to:
+  /// **'Categoria'**
+  String get moodCategory;
+
+  /// No description provided for @imageMoodTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Categoria dell\'immagine} other{Categoria delle {count} immagini}}'**
+  String imageMoodTitle(int count);
+
+  /// No description provided for @phraseTargetAgainst.
+  ///
+  /// In it, this message translates to:
+  /// **'Contro chi'**
+  String get phraseTargetAgainst;
+
+  /// No description provided for @phraseTargetFrom.
+  ///
+  /// In it, this message translates to:
+  /// **'Da chi'**
+  String get phraseTargetFrom;
+
+  /// No description provided for @phraseTargetAnyone.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiunque'**
+  String get phraseTargetAnyone;
+
+  /// No description provided for @phraseTargetHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegliendo un giocatore, la frase parte solo quando succede con lui, e più spesso delle altre.'**
+  String get phraseTargetHint;
+
+  /// No description provided for @reactionsInfo.
+  ///
+  /// In it, this message translates to:
+  /// **'Come funziona'**
+  String get reactionsInfo;
+
+  /// No description provided for @infoImagesTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Immagini: tre categorie'**
+  String get infoImagesTitle;
+
+  /// No description provided for @infoImagesBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Ogni immagine è positiva, negativa o neutra. Quando succede qualcosa in partita, compare un\'immagine a caso della categoria del momento; se non ce ne sono, la foto profilo.'**
+  String get infoImagesBody;
+
+  /// No description provided for @infoPhrasesTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Frasi: legate ai momenti'**
+  String get infoPhrasesTitle;
+
+  /// No description provided for @infoPhrasesBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Ogni frase ha uno o più momenti. «Qualsiasi» è il jolly, usato quando per un momento non c\'è niente di specifico.'**
+  String get infoPhrasesBody;
+
+  /// No description provided for @infoTargetTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Contro chi / Da chi'**
+  String get infoTargetTitle;
+
+  /// No description provided for @infoTargetBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Nei momenti con un altro giocatore (danni, eliminazioni) una frase può avere un bersaglio: parte solo con quel giocatore, e più spesso delle frasi generiche.'**
+  String get infoTargetBody;
+
+  /// No description provided for @infoGameTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'In partita'**
+  String get infoGameTitle;
+
+  /// No description provided for @infoGameBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Le variazioni di vita si valutano 2 secondi dopo l\'ultimo tocco. Ogni giocatore coinvolto può mostrare la sua faccia, ma parla uno solo. I danni normali sono attribuiti a chi è di turno: per questo conviene segnare i turni.'**
+  String get infoGameBody;
 }
 
 class _AppLocalizationsDelegate

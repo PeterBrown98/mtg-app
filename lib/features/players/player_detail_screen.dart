@@ -114,8 +114,8 @@ class _PlayerDetailScreenState extends ConsumerState<PlayerDetailScreen> with Si
         ? await picker.pickMultiImage(maxWidth: 1080, maxHeight: 1080, imageQuality: 85)
         : [?await picker.pickImage(source: source, maxWidth: 1080, maxHeight: 1080, imageQuality: 85)];
     if (picked.isEmpty || !mounted) return;
-    final moments = await showMomentsPicker(context, title: l10n.imageMomentsTitle(picked.length));
-    if (moments == null) return;
+    final mood = await showMoodPicker(context, title: l10n.imageMoodTitle(picked.length));
+    if (mood == null) return;
     final store = ref.read(mediaStoreProvider);
     for (final x in picked) {
       final name = await store.import(x.path, prefix: 'img');
@@ -123,7 +123,7 @@ class _PlayerDetailScreenState extends ConsumerState<PlayerDetailScreen> with Si
         playerId: player.id,
         kind: PlayerMediaKind.image,
         file: Value(name),
-        moments: Value([for (final m in moments) m.name]),
+        mood: Value(mood),
       ));
     }
   }
@@ -157,6 +157,11 @@ class _PlayerDetailScreenState extends ConsumerState<PlayerDetailScreen> with Si
       appBar: AppBar(
         title: Text(player.name),
         actions: [
+          IconButton(
+            tooltip: l10n.reactionsInfo,
+            icon: const Icon(Icons.info_outline_rounded),
+            onPressed: () => showReactionsInfo(context),
+          ),
           PopupMenuButton<String>(
             onSelected: (v) => v == 'rename' ? _rename(player) : _delete(player),
             itemBuilder: (_) => [
@@ -307,94 +312,103 @@ class _DecksTab extends ConsumerWidget {
 
 // ------------------------------------------------------------------ Immagini
 
-class _ImagesTab extends ConsumerStatefulWidget {
+/// Intestazione di una sezione (categoria o momento) con conteggio.
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.title, required this.count, this.leading, this.color, this.onTap, this.collapsed});
+  final String title;
+  final int count;
+  final Widget? leading;
+  final Color? color;
+  final VoidCallback? onTap;
+  final bool? collapsed;
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 12, 6),
+        child: Row(children: [
+          if (leading != null) ...[leading!, const SizedBox(width: 8)],
+          Expanded(child: Text(title, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: color))),
+          Text('$count', style: TextStyle(color: muted, fontWeight: FontWeight.w600)),
+          if (collapsed != null)
+            Icon(collapsed! ? Icons.expand_more_rounded : Icons.expand_less_rounded, color: muted, size: 20),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Immagini divise in tre sezioni: positive, negative, neutre.
+class _ImagesTab extends ConsumerWidget {
   const _ImagesTab({required this.playerId});
   final int playerId;
 
   @override
-  ConsumerState<_ImagesTab> createState() => _ImagesTabState();
-}
-
-class _ImagesTabState extends ConsumerState<_ImagesTab> {
-  Moment? _filter;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final media = ref.watch(playerMediaProvider(widget.playerId)).value;
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    final media = ref.watch(playerMediaProvider(playerId)).value;
     if (media == null) return const SizedBox.shrink();
     final images = media.where((m) => m.kind == PlayerMediaKind.image).toList();
     if (images.isEmpty) return PlaceholderView(icon: Icons.photo_library_outlined, message: l10n.playerImagesEmpty);
-    final shown = _filter == null ? images : images.where((m) => momentsOf(m.moments).contains(_filter)).toList();
     final dpr = MediaQuery.devicePixelRatioOf(context);
 
-    return Column(
-      children: [
-        MomentFilterBar(
-          items: [for (final m in images) momentsOf(m.moments)],
-          selected: _filter,
-          onSelected: (m) => setState(() => _filter = m),
-        ),
-        Expanded(
-          child: GridView.builder(
-            padding: const EdgeInsets.fromLTRB(12, 4, 12, 96),
-            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: 130,
-              mainAxisSpacing: 6,
-              crossAxisSpacing: 6,
+    return CustomScrollView(
+      slivers: [
+        for (final mood in Mood.values) ...[
+          SliverToBoxAdapter(
+            child: _SectionHeader(
+              title: mood.label(l10n),
+              count: images.where((i) => (i.mood ?? Mood.neutral) == mood).length,
+              leading: Text(mood.emoji(), style: const TextStyle(fontSize: 18)),
+              color: mood.color,
             ),
-            itemCount: shown.length,
-            itemBuilder: (context, i) {
-              final m = shown[i];
-              final linked = media.where((p) => p.imageId == m.id).length;
-              return GestureDetector(
-                onTap: () => _showImage(m),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
-                  child: Stack(fit: StackFit.expand, children: [
-                    MediaImage(m.file, cacheWidth: (130 * dpr).round()),
-                    Positioned(
-                      left: 4,
-                      right: 4,
-                      bottom: 4,
-                      child: Row(children: [
-                        for (final moment in momentsOf(m.moments).take(4))
-                          Container(
-                            margin: const EdgeInsets.only(right: 3),
-                            padding: const EdgeInsets.all(3),
-                            decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(6)),
-                            child: Icon(moment.icon, size: 12, color: Colors.white),
-                          ),
-                        const Spacer(),
-                        if (linked > 0)
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                            decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(6)),
-                            child: Row(mainAxisSize: MainAxisSize.min, children: [
-                              const Icon(Icons.chat_bubble_rounded, size: 10, color: Colors.white),
-                              const SizedBox(width: 2),
-                              Text('$linked', style: const TextStyle(color: Colors.white, fontSize: 11)),
-                            ]),
-                          ),
-                      ]),
-                    ),
-                  ]),
+          ),
+          if (!images.any((i) => (i.mood ?? Mood.neutral) == mood))
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                child: Text(
+                  Moment.ofMood(mood).map((m) => m.label(l10n)).join(' · '),
+                  style: TextStyle(color: muted, fontSize: 12),
+                ),
+              ),
+            ),
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            sliver: Builder(builder: (context) {
+              final list = images.where((i) => (i.mood ?? Mood.neutral) == mood).toList();
+              return SliverGrid.builder(
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 110,
+                  mainAxisSpacing: 6,
+                  crossAxisSpacing: 6,
+                ),
+                itemCount: list.length,
+                itemBuilder: (context, i) => GestureDetector(
+                  onTap: () => showModalBottomSheet<void>(
+                    context: context,
+                    isScrollControlled: true,
+                    useSafeArea: true,
+                    showDragHandle: true,
+                    builder: (_) => _ImageSheet(playerId: playerId, imageId: list[i].id),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: MediaImage(list[i].file, cacheWidth: (110 * dpr).round()),
+                  ),
                 ),
               );
-            },
+            }),
           ),
-        ),
+        ],
+        const SliverToBoxAdapter(child: SizedBox(height: 96)),
       ],
     );
   }
-
-  Future<void> _showImage(PlayerMedia image) => showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        useSafeArea: true,
-        showDragHandle: true,
-        builder: (_) => _ImageSheet(playerId: widget.playerId, imageId: image.id),
-      );
 }
 
 class _ImageSheet extends ConsumerWidget {
@@ -405,11 +419,9 @@ class _ImageSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     final media = ref.watch(playerMediaProvider(playerId)).value ?? const <PlayerMedia>[];
     final image = media.where((m) => m.id == imageId).firstOrNull;
     if (image == null) return const SizedBox(height: 120);
-    final linked = media.where((m) => m.imageId == imageId).length;
     final db = ref.read(userDatabaseProvider);
 
     return SingleChildScrollView(
@@ -425,18 +437,13 @@ class _ImageSheet extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 16),
-          Text(l10n.moments, style: const TextStyle(fontWeight: FontWeight.w600)),
+          Text(l10n.moodCategory, style: const TextStyle(fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
-          MomentSelector(
-            selected: momentsOf(image.moments),
-            onChanged: (s) => db.updatePlayerMedia(
-              image.id,
-              PlayerMediaItemsCompanion(moments: Value([for (final m in s) m.name])),
-            ),
+          MoodSelector(
+            selected: image.mood ?? Mood.neutral,
+            onChanged: (mood) => db.updatePlayerMedia(image.id, PlayerMediaItemsCompanion(mood: Value(mood))),
           ),
-          const SizedBox(height: 12),
-          Text(l10n.linkedPhrases(linked), style: TextStyle(color: muted, fontSize: 13)),
-          const SizedBox(height: 16),
+          const SizedBox(height: 20),
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
             icon: const Icon(Icons.delete_outline_rounded),
@@ -456,6 +463,8 @@ class _ImageSheet extends ConsumerWidget {
 
 // ------------------------------------------------------------------ Frasi
 
+/// Frasi raggruppate per momento (una frase con più momenti compare in ognuno), con i
+/// momenti divisi per categoria. Le sezioni si chiudono con un tocco.
 class _PhrasesTab extends ConsumerStatefulWidget {
   const _PhrasesTab({required this.player});
   final Player player;
@@ -465,7 +474,9 @@ class _PhrasesTab extends ConsumerStatefulWidget {
 }
 
 class _PhrasesTabState extends ConsumerState<_PhrasesTab> {
-  Moment? _filter;
+  final _collapsed = <Moment>{};
+
+  void _toggle(Moment m) => setState(() => _collapsed.contains(m) ? _collapsed.remove(m) : _collapsed.add(m));
 
   @override
   Widget build(BuildContext context) {
@@ -475,73 +486,129 @@ class _PhrasesTabState extends ConsumerState<_PhrasesTab> {
     if (media == null) return const SizedBox.shrink();
     final phrases = media.where((m) => m.kind == PlayerMediaKind.phrase).toList();
     if (phrases.isEmpty) return PlaceholderView(icon: Icons.chat_bubble_outline_rounded, message: l10n.playerPhrasesEmpty);
-    final shown = _filter == null ? phrases : phrases.where((m) => momentsOf(m.moments).contains(_filter)).toList();
-    final images = {for (final m in media.where((m) => m.kind == PlayerMediaKind.image)) m.id: m};
-    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final names = {for (final p in ref.watch(playersProvider).value ?? const <Player>[]) p.id: p.name};
 
-    return Column(
-      children: [
-        MomentFilterBar(
-          items: [for (final m in phrases) momentsOf(m.moments)],
-          selected: _filter,
-          onSelected: (m) => setState(() => _filter = m),
+    final byMoment = <Moment, List<PlayerMedia>>{};
+    for (final p in phrases) {
+      final moments = momentsOf(p.moments);
+      for (final m in moments.isEmpty ? {Moment.any} : moments) {
+        (byMoment[m] ??= []).add(p);
+      }
+    }
+
+    Widget tile(PlayerMedia m) {
+      final text = m.body?.trim() ?? '';
+      final target = names[m.targetPlayerId];
+      return ListTile(
+        contentPadding: const EdgeInsets.only(left: 28, right: 8),
+        leading: Icon(m.file != null ? Icons.mic_rounded : Icons.record_voice_over_outlined, color: scheme.onSurfaceVariant),
+        title: Text(text.isEmpty ? l10n.audioPhrase : '“$text”', maxLines: 2, overflow: TextOverflow.ellipsis),
+        subtitle: target == null
+            ? null
+            : Text('→ $target', style: TextStyle(color: scheme.primary, fontSize: 12, fontWeight: FontWeight.w600)),
+        trailing: IconButton(
+          tooltip: l10n.listen,
+          icon: const Icon(Icons.play_arrow_rounded),
+          onPressed: () {
+            HapticFeedback.selectionClick();
+            playPhrase(ref, widget.player, text: m.body, audioFile: m.file);
+          },
         ),
-        Expanded(
-          child: ListView.builder(
-            padding: const EdgeInsets.only(bottom: 96),
-            itemCount: shown.length,
-            itemBuilder: (context, i) {
-              final m = shown[i];
-              final image = images[m.imageId];
-              final text = m.body?.trim() ?? '';
-              return ListTile(
-                leading: ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: SizedBox(
-                    width: 46,
-                    height: 46,
-                    child: image != null
-                        ? MediaImage(image.file, cacheWidth: (46 * dpr).round())
-                        : ColoredBox(
-                            color: scheme.surfaceContainerHigh,
-                            child: Icon(
-                              m.file != null ? Icons.mic_rounded : Icons.record_voice_over_outlined,
-                              color: scheme.onSurfaceVariant,
-                            ),
-                          ),
+        onTap: () => showPhraseEditor(context, player: widget.player, phrase: m),
+      );
+    }
+
+    List<Moment> momentsIn(Mood mood) => [...Moment.ofMood(mood), if (mood == Mood.neutral) Moment.any];
+
+    return CustomScrollView(
+      slivers: [
+        for (final mood in Mood.values)
+          if (momentsIn(mood).any(byMoment.containsKey)) ...[
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                child: Text(
+                  '${mood.emoji()}  ${mood.label(l10n).toUpperCase()}',
+                  style: TextStyle(color: mood.color, fontWeight: FontWeight.w800, fontSize: 12, letterSpacing: 1),
+                ),
+              ),
+            ),
+            for (final moment in momentsIn(mood))
+              if (byMoment[moment] case final list?) ...[
+                SliverToBoxAdapter(
+                  child: _SectionHeader(
+                    title: moment.label(l10n),
+                    count: list.length,
+                    leading: Icon(moment.icon, size: 20, color: mood.color),
+                    collapsed: _collapsed.contains(moment),
+                    onTap: () => _toggle(moment),
                   ),
                 ),
-                title: Text(
-                  text.isEmpty ? l10n.audioPhrase : '“$text”',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                subtitle: Text(
-                  [
-                    if (m.file != null) l10n.audioPhrase,
-                    for (final moment in momentsOf(m.moments)) moment.label(l10n),
-                  ].join(' · '),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12),
-                ),
-                trailing: IconButton(
-                  tooltip: l10n.listen,
-                  icon: const Icon(Icons.play_arrow_rounded),
-                  onPressed: () {
-                    HapticFeedback.selectionClick();
-                    playPhrase(ref, widget.player, text: m.body, audioFile: m.file);
-                  },
-                ),
-                onTap: () => showPhraseEditor(context, player: widget.player, phrase: m),
-              );
-            },
-          ),
-        ),
+                if (!_collapsed.contains(moment))
+                  SliverList.builder(itemCount: list.length, itemBuilder: (_, i) => tile(list[i])),
+              ],
+          ],
+        const SliverToBoxAdapter(child: SizedBox(height: 96)),
       ],
     );
   }
 }
+
+// ------------------------------------------------------------------ Come funziona
+
+/// Legenda della struttura: categorie delle immagini, momenti, bersaglio, partita.
+Future<void> showReactionsInfo(BuildContext context) => showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (context) {
+        final l10n = context.l10n;
+        final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+        Widget section(String title, String body, [Widget? extra]) => Padding(
+              padding: const EdgeInsets.only(bottom: 18),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                const SizedBox(height: 4),
+                Text(body, style: TextStyle(color: muted, height: 1.35)),
+                ?extra,
+              ]),
+            );
+        return SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l10n.reactionsInfo, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 16),
+              section(
+                l10n.infoImagesTitle,
+                l10n.infoImagesBody,
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    for (final mood in Mood.values)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Text.rich(TextSpan(children: [
+                          TextSpan(
+                            text: '${mood.emoji()} ${mood.label(l10n)}: ',
+                            style: TextStyle(color: mood.color, fontWeight: FontWeight.w700),
+                          ),
+                          TextSpan(text: Moment.ofMood(mood).map((m) => m.label(l10n)).join(' · ')),
+                        ])),
+                      ),
+                  ]),
+                ),
+              ),
+              section(l10n.infoPhrasesTitle, l10n.infoPhrasesBody),
+              section(l10n.infoTargetTitle, l10n.infoTargetBody),
+              section(l10n.infoGameTitle, l10n.infoGameBody),
+            ],
+          ),
+        );
+      },
+    );
 
 // ------------------------------------------------------------------ Voce
 
@@ -650,31 +717,31 @@ class _VoiceSheetState extends ConsumerState<_VoiceSheet> {
   }
 }
 
-/// Scelta dei momenti (es. per le immagini appena aggiunte). Null se annullato.
-Future<Set<Moment>?> showMomentsPicker(BuildContext context, {required String title}) =>
-    showModalBottomSheet<Set<Moment>>(
+/// Scelta della categoria delle immagini appena aggiunte. Null se annullato.
+Future<Mood?> showMoodPicker(BuildContext context, {required String title}) => showModalBottomSheet<Mood>(
       context: context,
       isScrollControlled: true,
-      useSafeArea: true,
       showDragHandle: true,
       builder: (context) {
-        var selected = <Moment>{Moment.any};
-        return StatefulBuilder(
-          builder: (context, setState) => SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-                const SizedBox(height: 12),
-                MomentSelector(selected: selected, onChanged: (s) => setState(() => selected = s)),
-                const SizedBox(height: 16),
-                FilledButton(
-                  onPressed: () => Navigator.pop(context, selected.isEmpty ? {Moment.any} : selected),
-                  child: Text(context.l10n.save),
+        final l10n = context.l10n;
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                child: Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+              ),
+              for (final mood in Mood.values)
+                ListTile(
+                  leading: Text(mood.emoji(), style: const TextStyle(fontSize: 24)),
+                  title: Text(mood.label(l10n), style: TextStyle(color: mood.color, fontWeight: FontWeight.w700)),
+                  subtitle: Text(Moment.ofMood(mood).map((m) => m.label(l10n)).join(' · ')),
+                  onTap: () => Navigator.pop(context, mood),
                 ),
-              ],
-            ),
+              const SizedBox(height: 8),
+            ],
           ),
         );
       },

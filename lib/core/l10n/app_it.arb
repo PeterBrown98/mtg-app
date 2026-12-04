@@ -725,7 +725,7 @@
   "playerImages": "Immagini",
   "playerPhrases": "Frasi",
   "playerDecksEmpty": "Aggiungi i mazzi che gioca: in partita il box mostrerà la loro illustrazione.",
-  "playerImagesEmpty": "Aggiungi immagini (facce, reazioni…) e assegnale ai momenti della partita.",
+  "playerImagesEmpty": "Aggiungi immagini (facce, reazioni…) divise in positive, negative e neutre.",
   "playerPhrasesEmpty": "Aggiungi frasi da far dire alla voce del telefono o registrate con il microfono.",
   "newPlayerDeck": "Nuovo mazzo",
   "addImages": "Aggiungi immagini",
@@ -740,24 +740,8 @@
       }
     }
   },
-  "imageMomentsTitle": "{count, plural, =1{Momenti per l'immagine} other{Momenti per le {count} immagini}}",
-  "@imageMomentsTitle": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "moments": "Momenti",
   "filterAll": "Tutti",
-  "linkedPhrases": "{count, plural, =0{Nessuna frase abbinata} =1{1 frase abbinata} other{{count} frasi abbinate}}",
-  "@linkedPhrases": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "deleteImageConfirm": "Eliminare l'immagine? Le frasi abbinate restano, senza immagine.",
   "deletePhraseConfirm": "Eliminare la frase?",
   "deletePlayerDeckConfirm": "Eliminare il mazzo «{name}» dal giocatore?",
@@ -778,8 +762,6 @@
   "importAudio": "Carica file",
   "listen": "Ascolta",
   "micPermissionDenied": "Serve il permesso del microfono per registrare.",
-  "linkedImage": "Immagine abbinata",
-  "linkedImageHint": "Aggiungi immagini nella scheda Immagini per poterle abbinare.",
   "none": "Nessuna",
   "playerVoice": "Voce",
   "playerVoiceHint": "Voce, tono e velocità con cui il telefono legge le sue frasi.",
@@ -805,7 +787,6 @@
   "momentTurnStart": "Inizio turno",
   "momentCommanderDealt": "Fa danni da comandante",
   "momentCommanderTaken": "Subisce danni da comandante",
-  "momentBigHit": "Colpo grosso subito",
   "momentNearDeath": "Vicino alla morte",
   "momentEliminated": "Eliminato",
   "momentEliminates": "Elimina un avversario",
@@ -826,7 +807,7 @@
       }
     }
   },
-  "endTurn": "Fine",
+  "endTurn": "Passa",
   "startTurn": "Inizio io",
   "dealDamage": "Infliggi",
   "commanderDamageTotal": "Totale da questo comandante: {total} / {lethal}",
@@ -881,5 +862,33 @@
   "voiceUseDefault": "Voce predefinita dell'app",
   "voicePhoneDefault": "Voce del telefono",
   "defaultVoice": "Voce predefinita",
-  "defaultVoiceHint": "Usata dai giocatori che non hanno scelto una voce"
+  "defaultVoiceHint": "Usata dai giocatori che non hanno scelto una voce",
+  "momentDamageDealt": "Fa danni",
+  "momentDamageTaken": "Subisce danni",
+  "momentLifeGained": "Recupera vita",
+  "moodPositive": "Positive",
+  "moodNegative": "Negative",
+  "moodNeutral": "Neutre",
+  "moodCategory": "Categoria",
+  "imageMoodTitle": "{count, plural, =1{Categoria dell'immagine} other{Categoria delle {count} immagini}}",
+  "@imageMoodTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "phraseTargetAgainst": "Contro chi",
+  "phraseTargetFrom": "Da chi",
+  "phraseTargetAnyone": "Chiunque",
+  "phraseTargetHint": "Scegliendo un giocatore, la frase parte solo quando succede con lui, e più spesso delle altre.",
+  "reactionsInfo": "Come funziona",
+  "infoImagesTitle": "Immagini: tre categorie",
+  "infoImagesBody": "Ogni immagine è positiva, negativa o neutra. Quando succede qualcosa in partita, compare un'immagine a caso della categoria del momento; se non ce ne sono, la foto profilo.",
+  "infoPhrasesTitle": "Frasi: legate ai momenti",
+  "infoPhrasesBody": "Ogni frase ha uno o più momenti. «Qualsiasi» è il jolly, usato quando per un momento non c'è niente di specifico.",
+  "infoTargetTitle": "Contro chi / Da chi",
+  "infoTargetBody": "Nei momenti con un altro giocatore (danni, eliminazioni) una frase può avere un bersaglio: parte solo con quel giocatore, e più spesso delle frasi generiche.",
+  "infoGameTitle": "In partita",
+  "infoGameBody": "Le variazioni di vita si valutano 2 secondi dopo l'ultimo tocco. Ogni giocatore coinvolto può mostrare la sua faccia, ma parla uno solo. I danni normali sono attribuiti a chi è di turno: per questo conviene segnare i turni."
 }

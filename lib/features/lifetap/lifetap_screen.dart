@@ -26,7 +26,7 @@ class _LifetapScreenState extends ConsumerState<LifetapScreen> {
   int _players = 4;
   int _life = 40;
   bool _commanderDamage = true;
-  bool _turnTracking = false;
+  bool _turnTracking = true;
 
   /// Chi siede a ogni posto (null = ospite) e con quale mazzo.
   final List<({Player player, PlayerDeck? deck})?> _seats = List.filled(6, null);

@@ -150,7 +150,8 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                   onStartTurn: () => controller.update((g) => g.setActivePlayer(player.id)),
                   drag: game.commanderDamageEnabled ? _dragFor(player.id) : null,
                   dropHighlight: candidates.isNotEmpty,
-                  reaction: reaction?.seat == player.id ? reaction : null,
+                  reactionFace: reaction?.faces[player.id],
+                  reactionText: reaction?.speaker == player.id ? reaction?.phrase?.body : null,
                   onDismissReaction: () => ref.read(currentReactionProvider.notifier).dismiss(),
                 ),
               );

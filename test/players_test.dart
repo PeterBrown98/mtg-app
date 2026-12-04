@@ -17,21 +17,21 @@ void main() {
   setUp(() => db = UserDatabase(NativeDatabase.memory()));
   tearDown(() => db.close());
 
-  Future<int> phrase(int playerId, String text, {int? imageId, List<String> moments = const ['any']}) =>
+  Future<int> phrase(int playerId, String text, {int? target, List<String> moments = const ['any']}) =>
       db.addPlayerMedia(PlayerMediaItemsCompanion.insert(
         playerId: playerId,
         kind: PlayerMediaKind.phrase,
         body: Value(text),
-        imageId: Value(imageId),
+        targetPlayerId: Value(target),
         moments: Value(moments),
       ));
 
-  Future<int> image(int playerId, String file, {List<String> moments = const ['any']}) =>
+  Future<int> image(int playerId, String file, {Mood mood = Mood.neutral}) =>
       db.addPlayerMedia(PlayerMediaItemsCompanion.insert(
         playerId: playerId,
         kind: PlayerMediaKind.image,
         file: Value(file),
-        moments: Value(moments),
+        mood: Value(mood),
       ));
 
   test('giocatori: colore a rotazione, conteggi, ordine per nome', () async {
@@ -66,16 +66,14 @@ void main() {
     expect(decks.map((d) => d.name), ['B', 'A']);
   });
 
-  test('immagine abbinata a piÃ¹ frasi; eliminandola le frasi restano', () async {
-    final id = await db.createPlayer('Sara');
-    final img = await image(id, 'face.jpg');
-    await phrase(id, 'uno', imageId: img);
-    await phrase(id, 'due', imageId: img);
-    expect((await db.watchPlayerMedia(id).first).where((m) => m.imageId == img).length, 2);
-
-    expect(await db.deletePlayerMedia(img), 'face.jpg');
-    final left = await db.watchPlayerMedia(id).first;
-    expect(left.map((m) => (m.body, m.imageId)), unorderedEquals([('uno', null), ('due', null)]));
+  test('frase con bersaglio: eliminando il bersaglio la frase resta, generica', () async {
+    final sara = await db.createPlayer('Sara');
+    final luca = await db.createPlayer('Luca');
+    await phrase(sara, 'Prendi questa, Luca!', target: luca, moments: ['damageDealt']);
+    expect((await db.watchPlayerMedia(sara).first).single.targetPlayerId, luca);
+    await db.deletePlayer(luca);
+    final left = (await db.watchPlayerMedia(sara).first).single;
+    expect((left.body, left.targetPlayerId), ('Prendi questa, Luca!', null));
   });
 
   test('eliminando un giocatore si eliminano mazzi e contenuti, con l\'elenco dei file', () async {
@@ -89,7 +87,7 @@ void main() {
     expect(await db.select(db.playerDecks).get(), isEmpty);
   });
 
-  test('backup .zip: giocatori, abbinamenti, mazzo collegato e file media', () async {
+  test('backup .zip: giocatori, categorie, bersagli, mazzo collegato e file media', () async {
     final dir = await tempDir();
     addTearDown(() => dir.delete(recursive: true));
     final media = MediaStore(Directory(p.join(dir.path, 'media')));
@@ -101,8 +99,9 @@ void main() {
     final id = await db.createPlayer('Marco');
     await db.updatePlayer(id, const PlayersCompanion(photoFile: Value('photo.jpg'), ttsPitch: Value(1.4)));
     await db.addPlayerDeck(PlayerDecksCompanion.insert(playerId: id, name: 'Atraxa', deckId: Value(deckId)));
-    final img = await image(id, 'face.jpg', moments: ['bigHit']);
-    await phrase(id, 'Oddio che botta!', imageId: img, moments: ['commanderTaken']);
+    final luca = await db.createPlayer('Luca');
+    await image(id, 'face.jpg', mood: Mood.negative);
+    await phrase(id, 'Oddio che botta!', target: luca, moments: ['commanderTaken']);
 
     final zip = await buildBackupArchive(db, media.dir);
 
@@ -114,7 +113,9 @@ void main() {
     await File(p.join(otherMedia.path, 'stale.jpg')).writeAsBytes([9]);
     await restoreBackupBytes(other, otherMedia, zip);
 
-    final player = (await other.watchPlayers().first).single;
+    final restored = await other.watchPlayers().first;
+    final player = restored.firstWhere((p) => p.name == 'Marco');
+    final newLuca = restored.firstWhere((p) => p.name == 'Luca');
     expect((player.name, player.photoFile, player.ttsPitch), ('Marco', 'photo.jpg', 1.4));
     final deck = (await other.watchPlayerDecks(player.id).first).single;
     final newDeckId = (await other.watchDecks().first).single.id;
@@ -122,8 +123,9 @@ void main() {
     final items = await other.watchPlayerMedia(player.id).first;
     final newImg = items.firstWhere((m) => m.kind == PlayerMediaKind.image);
     final newPhrase = items.firstWhere((m) => m.kind == PlayerMediaKind.phrase);
-    expect(newPhrase.imageId, newImg.id);
+    expect(newImg.mood, Mood.negative);
     expect(newPhrase.moments, ['commanderTaken']);
+    expect(newPhrase.targetPlayerId, newLuca.id);
     expect(otherMedia.listSync().map((f) => p.basename(f.path)), unorderedEquals(['photo.jpg', 'face.jpg']));
     expect(await File(p.join(otherMedia.path, 'photo.jpg')).readAsBytes(), [1, 2, 3]);
   });
@@ -137,7 +139,7 @@ void main() {
     expect(await db.watchPlayers().first, isEmpty);
   });
 
-  test('migrazione v3 → v4: aggiunta la voce del giocatore, dati conservati', () async {
+  test('migrazione v3 → v5: voce del giocatore, categoria delle immagini, dati conservati', () async {
     final v1 = File('test/fixtures/user_db_v1.sql').readAsStringSync();
     final old = UserDatabase(NativeDatabase.memory(setup: (raw) {
       for (final stmt in v1.split(';').map((s) => s.trim()).where((s) => s.isNotEmpty)) {
@@ -156,6 +158,12 @@ void main() {
       raw.execute('CREATE TABLE player_media (id INTEGER PRIMARY KEY AUTOINCREMENT, player_id INTEGER NOT NULL, kind TEXT NOT NULL, '
           "text TEXT NULL, file TEXT NULL, image_id INTEGER NULL, moments TEXT NOT NULL DEFAULT '[]', created_at INTEGER NOT NULL DEFAULT 0)");
       raw.execute("INSERT INTO players (name, tts_pitch, created_at) VALUES ('Marco', 0.8, '2026-01-01T00:00:00.000')");
+      raw.execute("INSERT INTO player_media (player_id, kind, file, moments, created_at) "
+          "VALUES (1, 'image', 'a.jpg', '[\"bigHit\",\"nearDeath\"]', '2026-01-01T00:00:00.000')");
+      raw.execute("INSERT INTO player_media (player_id, kind, file, moments, created_at) "
+          "VALUES (1, 'image', 'b.jpg', '[\"any\"]', '2026-01-01T00:00:00.000')");
+      raw.execute("INSERT INTO player_media (player_id, kind, text, image_id, moments, created_at) "
+          "VALUES (1, 'phrase', 'Ahia', 1, '[\"bigHit\"]', '2026-01-01T00:00:00.000')");
       raw.execute('PRAGMA user_version = 3');
     }));
     addTearDown(old.close);
@@ -163,5 +171,12 @@ void main() {
     expect((player.name, player.ttsPitch, player.ttsVoice), ('Marco', 0.8, null));
     await old.updatePlayer(player.id, const PlayersCompanion(ttsVoice: Value('it-it-x-itd-local')));
     expect((await old.watchPlayers().first).single.ttsVoice, 'it-it-x-itd-local');
+
+    final media = await old.watchPlayerMedia(player.id).first;
+    final moods = {for (final m in media.where((m) => m.kind == PlayerMediaKind.image)) m.file: m.mood};
+    expect(moods, {'a.jpg': Mood.negative, 'b.jpg': Mood.neutral});
+    final ahia = media.firstWhere((m) => m.kind == PlayerMediaKind.phrase);
+    expect(ahia.moments, ['damageTaken']);
+    expect((ahia.imageId, ahia.targetPlayerId), (null, null));
   });
 }
