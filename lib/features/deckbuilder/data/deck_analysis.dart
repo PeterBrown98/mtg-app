@@ -57,8 +57,11 @@ enum DeckIssueKind {
 }
 
 class DeckIssue {
-  const DeckIssue(this.kind, {this.cardName, this.count, this.expected});
+  const DeckIssue(this.kind, {this.cardName, this.oracleUuid, this.count, this.expected});
   final DeckIssueKind kind;
+
+  /// Carta interessata (per evidenziarne le righe), se il problema riguarda una carta.
+  final String? oracleUuid;
   final String? cardName;
   final int? count;
   final int? expected;
@@ -98,6 +101,9 @@ class DeckAnalysis {
   final Map<MtgColor, int> landSources;
   final double averageCmc;
   final List<DeckIssue> issues;
+
+  /// Problemi che riguardano una specifica carta.
+  List<DeckIssue> issuesFor(String oracleUuid) => [for (final i in issues) if (i.oracleUuid == oracleUuid) i];
 
   int get playableCount => (boardCounts[DeckBoard.main] ?? 0) + (boardCounts[DeckBoard.commander] ?? 0);
 }
@@ -234,7 +240,7 @@ List<DeckIssue> validateDeck(String format, List<DeckEntry> entries, Map<DeckBoa
     for (final e in entries.where((e) => e.row.board == DeckBoard.main)) {
       final card = e.card;
       if (commanders.isNotEmpty && card != null && card.colorIdentity & ~identity != 0) {
-        issues.add(DeckIssue(DeckIssueKind.outsideIdentity, cardName: card.name));
+        issues.add(DeckIssue(DeckIssueKind.outsideIdentity, cardName: card.name, oracleUuid: card.oracleUuid));
       }
     }
   } else {
@@ -248,10 +254,11 @@ List<DeckIssue> validateDeck(String format, List<DeckEntry> entries, Map<DeckBoa
     final card = entry.card;
     if (card == null) continue;
     if (!card.unlimitedCopies && count > maxCopies) {
-      issues.add(DeckIssue(DeckIssueKind.tooManyCopies, cardName: card.name, count: count, expected: maxCopies));
+      issues.add(DeckIssue(DeckIssueKind.tooManyCopies,
+          cardName: card.name, oracleUuid: card.oracleUuid, count: count, expected: maxCopies));
     }
     if (bit != 0 && card.legalMask & bit == 0) {
-      issues.add(DeckIssue(DeckIssueKind.notLegal, cardName: card.name));
+      issues.add(DeckIssue(DeckIssueKind.notLegal, cardName: card.name, oracleUuid: card.oracleUuid));
     }
   }
   return issues;

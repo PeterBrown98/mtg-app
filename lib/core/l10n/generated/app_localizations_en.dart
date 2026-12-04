@@ -1087,4 +1087,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get viewAsList => 'Show as list';
+
+  @override
+  String get issueCardOutsideIdentity =>
+      'Outside the commander\'s color identity';
+
+  @override
+  String get issueCardNotLegal => 'Not legal in this format';
+
+  @override
+  String issueCardTooManyCopies(int count, int max) {
+    return '$count copies in the deck, maximum $max';
+  }
 }

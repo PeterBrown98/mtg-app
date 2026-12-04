@@ -320,5 +320,18 @@
   "changePrinting": "Change printing",
   "openCardDetail": "Full card details",
   "viewAsGrid": "Show as grid",
-  "viewAsList": "Show as list"
+  "viewAsList": "Show as list",
+  "issueCardOutsideIdentity": "Outside the commander's color identity",
+  "issueCardNotLegal": "Not legal in this format",
+  "issueCardTooManyCopies": "{count} copies in the deck, maximum {max}",
+  "@issueCardTooManyCopies": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  }
 }

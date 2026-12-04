@@ -1921,6 +1921,24 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Visualizza come lista'**
   String get viewAsList;
+
+  /// No description provided for @issueCardOutsideIdentity.
+  ///
+  /// In it, this message translates to:
+  /// **'Fuori dall\'identità di colore del comandante'**
+  String get issueCardOutsideIdentity;
+
+  /// No description provided for @issueCardNotLegal.
+  ///
+  /// In it, this message translates to:
+  /// **'Non legale in questo formato'**
+  String get issueCardNotLegal;
+
+  /// No description provided for @issueCardTooManyCopies.
+  ///
+  /// In it, this message translates to:
+  /// **'{count} copie nel mazzo, massimo {max}'**
+  String issueCardTooManyCopies(int count, int max);
 }
 
 class _AppLocalizationsDelegate

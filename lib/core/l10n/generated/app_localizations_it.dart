@@ -1089,4 +1089,16 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get viewAsList => 'Visualizza come lista';
+
+  @override
+  String get issueCardOutsideIdentity =>
+      'Fuori dall\'identità di colore del comandante';
+
+  @override
+  String get issueCardNotLegal => 'Non legale in questo formato';
+
+  @override
+  String issueCardTooManyCopies(int count, int max) {
+    return '$count copie nel mazzo, massimo $max';
+  }
 }

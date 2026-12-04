@@ -620,5 +620,18 @@
   "changePrinting": "Cambia versione",
   "openCardDetail": "Scheda completa",
   "viewAsGrid": "Visualizza come griglia",
-  "viewAsList": "Visualizza come lista"
+  "viewAsList": "Visualizza come lista",
+  "issueCardOutsideIdentity": "Fuori dall'identità di colore del comandante",
+  "issueCardNotLegal": "Non legale in questo formato",
+  "issueCardTooManyCopies": "{count} copie nel mazzo, massimo {max}",
+  "@issueCardTooManyCopies": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -249,6 +249,7 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
           if (seen.add(e.row.id)) e,
     ];
     final ids = [for (final e in ordered) e.row.id];
+    final issueOracles = {for (final i in analysis.issues) ?i.oracleUuid};
     void open(DeckEntry e) =>
         showDeckCardSheet(context, deckId: widget.deckId, rowIds: ids, initialIndex: ids.indexOf(e.row.id));
     void zoom(DeckEntry e) {
@@ -296,13 +297,26 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
               ),
               itemCount: rows.length,
               itemBuilder: (context, i) =>
-                  _DeckCardTile(entry: rows[i], italian: italian, onTap: open, onLongPress: zoom),
+                  _DeckCardTile(
+                    entry: rows[i],
+                    italian: italian,
+                    hasIssues: issueOracles.contains(rows[i].row.oracleUuid),
+                    onTap: open,
+                    onLongPress: zoom,
+                  ),
             ),
           )
         else
           SliverList.list(
             children: [
-              for (final e in rows) _DeckCardRow(entry: e, italian: italian, onTap: open, onLongPress: zoom),
+              for (final e in rows)
+                _DeckCardRow(
+                  entry: e,
+                  italian: italian,
+                  hasIssues: issueOracles.contains(e.row.oracleUuid),
+                  onTap: open,
+                  onLongPress: zoom,
+                ),
             ],
           ),
       ],
@@ -469,14 +483,25 @@ class _DeckHeader extends StatelessWidget {
       );
 }
 
-/// Riga della lista: illustrazione, quantità, nome e costo; sotto simbolo del set, tag,
-/// prezzo e pallino di possesso (i dettagli sono nell'anteprima).
+/// Riga della lista. A sinistra simbolo del set (colorato per rarità) e pallino di possesso;
+/// poi illustrazione, nome e costo; sotto tag e prezzo. Le righe con problemi di formato
+/// hanno una barra laterale e uno sfondo appena tinto. I dettagli sono nell'anteprima.
 class _DeckCardRow extends StatelessWidget {
-  const _DeckCardRow({required this.entry, required this.italian, required this.onTap, required this.onLongPress});
+  const _DeckCardRow({
+    required this.entry,
+    required this.italian,
+    required this.hasIssues,
+    required this.onTap,
+    required this.onLongPress,
+  });
   final DeckEntry entry;
   final bool italian;
+  final bool hasIssues;
   final ValueChanged<DeckEntry> onTap;
   final ValueChanged<DeckEntry> onLongPress;
+
+  static const _artWidth = 68.0;
+  static const _artHeight = 48.0;
 
   @override
   Widget build(BuildContext context) {
@@ -486,120 +511,207 @@ class _DeckCardRow extends StatelessWidget {
     final card = entry.card;
     final name = card?.displayName(italian: italian) ?? context.l10n.cardNotFound;
 
-    return InkWell(
-      onTap: () => onTap(entry),
-      onLongPress: card == null ? null : () => onLongPress(entry),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 5, 16, 5),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 24,
-              child: Text(
-                '${entry.quantity}',
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15).tabular,
-              ),
+    final art = card == null
+        ? Container(
+            width: _artWidth,
+            height: _artHeight,
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surfaceContainerHigh,
+              borderRadius: BorderRadius.circular(6),
             ),
-            const SizedBox(width: 6),
-            card == null
-                ? SizedBox(
-                    width: 64,
-                    height: 46,
-                    child: Icon(Icons.help_outline_rounded, color: muted),
-                  )
-                : CardArt(scryfallUuid: card.scryfallUuid),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            child: Icon(Icons.help_outline_rounded, color: muted, size: 20),
+          )
+        : CardArt(scryfallUuid: card.scryfallUuid, width: _artWidth, height: _artHeight);
+
+    return Material(
+      color: hasIssues ? AppColors.warning.withValues(alpha: 0.07) : Colors.transparent,
+      child: InkWell(
+        onTap: () => onTap(entry),
+        onLongPress: card == null ? null : () => onLongPress(entry),
+        child: Container(
+          decoration: BoxDecoration(
+            border: Border(
+              left: BorderSide(color: hasIssues ? AppColors.warning : Colors.transparent, width: 3),
+            ),
+          ),
+          padding: const EdgeInsets.fromLTRB(11, 6, 16, 6),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 22,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SetIcon(uri: card?.setIconUri, rarity: card?.rarity, size: 18),
+                    const SizedBox(height: 6),
+                    OwnershipDot(color: ownershipColor(entry.ownership), size: 8),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Stack(
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
+                  art,
+                  if (entry.quantity > 1)
+                    Positioned(
+                      left: 3,
+                      bottom: 3,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.75),
+                          borderRadius: BorderRadius.circular(5),
+                        ),
                         child: Text(
-                          name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                          '×${entry.quantity}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 11,
+                            height: 1.2,
+                            fontWeight: FontWeight.w700,
+                          ).tabular,
                         ),
                       ),
-                      const SizedBox(width: 6),
-                      ManaCost(card?.manaCost, size: 15),
-                    ],
-                  ),
-                  const SizedBox(height: 5),
-                  Row(
-                    children: [
-                      SetIcon(uri: card?.setIconUri, rarity: card?.rarity, size: 15),
-                      const SizedBox(width: 8),
-                      Expanded(child: _TagPills(entry.row.tags)),
-                      Text(
-                        formatEuro(entry.totalCents, locale),
-                        style: TextStyle(color: muted, fontSize: 12).tabular,
-                      ),
-                      const SizedBox(width: 8),
-                      OwnershipDot(color: ownershipColor(entry.ownership), size: 9),
-                    ],
-                  ),
+                    ),
                 ],
               ),
-            ),
-          ],
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, height: 1.2),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        ManaCost(card?.manaCost, size: 14),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        Expanded(child: _TagPills(entry.row.tags)),
+                        const SizedBox(width: 8),
+                        Text(
+                          formatEuro(entry.totalCents, locale),
+                          style: TextStyle(color: muted, fontSize: 12, height: 1.2).tabular,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// Tag come piccole etichette colorate su una sola riga (quelle in eccesso vengono tagliate).
+/// Tag come etichette colorate su una riga: quelle che non ci stanno diventano "+N".
 class _TagPills extends StatelessWidget {
   const _TagPills(this.tags);
   final List<String> tags;
 
+  static const _height = 18.0;
+  static const _hPadding = 6.0;
+  static const _spacing = 4.0;
+  static const _style = TextStyle(fontSize: 11, height: 1, fontWeight: FontWeight.w600);
+
   @override
   Widget build(BuildContext context) {
-    if (tags.isEmpty) return const SizedBox.shrink();
+    if (tags.isEmpty) return const SizedBox(height: _height);
     final dark = Theme.of(context).brightness == Brightness.dark;
-    return SizedBox(
-      height: 18,
-      child: ClipRect(
-        child: Wrap(
-          spacing: 4,
-          runSpacing: 4,
-          clipBehavior: Clip.hardEdge,
-          children: [
-            for (final t in tags)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                height: 18,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: tagColor(t).withValues(alpha: dark ? 0.22 : 0.16),
-                  borderRadius: BorderRadius.circular(5),
-                ),
-                child: Text(
-                  t,
-                  style: TextStyle(
-                    fontSize: 11,
-                    height: 1,
-                    fontWeight: FontWeight.w600,
-                    color: dark ? Color.lerp(tagColor(t), Colors.white, 0.45) : Color.lerp(tagColor(t), Colors.black, 0.35),
-                  ),
-                ),
+    final textScaler = MediaQuery.textScalerOf(context);
+
+    double widthOf(String text) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: _style),
+        textDirection: TextDirection.ltr,
+        textScaler: textScaler,
+        maxLines: 1,
+      )..layout();
+      final w = painter.width + _hPadding * 2;
+      painter.dispose();
+      return w;
+    }
+
+    Widget pill(String text, Color base) => Container(
+          height: _height,
+          padding: const EdgeInsets.symmetric(horizontal: _hPadding),
+          decoration: BoxDecoration(
+            color: base.withValues(alpha: dark ? 0.2 : 0.14),
+            borderRadius: BorderRadius.circular(5),
+          ),
+          child: Center(
+            widthFactor: 1,
+            child: Text(
+              text,
+              maxLines: 1,
+              style: _style.copyWith(
+                color: dark ? Color.lerp(base, Colors.white, 0.5) : Color.lerp(base, Colors.black, 0.35),
               ),
-          ],
-        ),
-      ),
+            ),
+          ),
+        );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final max = constraints.maxWidth;
+        final widths = [for (final t in tags) widthOf(t)];
+        var shown = 0;
+        var used = 0.0;
+        for (var i = 0; i < tags.length; i++) {
+          final rest = tags.length - i - 1;
+          final next = used + (i > 0 ? _spacing : 0) + widths[i];
+          final reserve = rest > 0 ? _spacing + widthOf('+$rest') : 0;
+          if (next + reserve > max) break;
+          used = next;
+          shown++;
+        }
+        final hidden = tags.length - shown;
+        final grey = Theme.of(context).colorScheme.onSurfaceVariant;
+        return SizedBox(
+          height: _height,
+          child: Row(
+            children: [
+              for (var i = 0; i < shown; i++) ...[
+                if (i > 0) const SizedBox(width: _spacing),
+                pill(tags[i], tagColor(tags[i])),
+              ],
+              if (hidden > 0) ...[
+                if (shown > 0) const SizedBox(width: _spacing),
+                // Se nemmeno un'etichetta ci sta, si mostra solo il conteggio.
+                Flexible(child: pill('+$hidden', grey)),
+              ],
+            ],
+          ),
+        );
+      },
     );
   }
 }
 
 /// Carta del mazzo nella vista a griglia: immagine con quantità e pallino di possesso.
 class _DeckCardTile extends StatelessWidget {
-  const _DeckCardTile({required this.entry, required this.italian, required this.onTap, required this.onLongPress});
+  const _DeckCardTile({
+    required this.entry,
+    required this.italian,
+    required this.hasIssues,
+    required this.onTap,
+    required this.onLongPress,
+  });
   final DeckEntry entry;
   final bool italian;
+  final bool hasIssues;
   final ValueChanged<DeckEntry> onTap;
   final ValueChanged<DeckEntry> onLongPress;
 
@@ -623,15 +735,27 @@ class _DeckCardTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Text(
-                  '${entry.quantity}',
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12).tabular,
-                ),
-                const SizedBox(width: 5),
-                OwnershipDot(color: ownershipColor(entry.ownership), size: 7),
+                if (entry.quantity > 1) ...[
+                  Text(
+                    '×${entry.quantity}',
+                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12).tabular,
+                  ),
+                  const SizedBox(width: 5),
+                ],
+                OwnershipDot(color: ownershipColor(entry.ownership), size: 8),
               ]),
             ),
           ),
+          if (hasIssues)
+            Positioned(
+              right: 6,
+              top: 6,
+              child: Container(
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.75), shape: BoxShape.circle),
+                child: const Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 15),
+              ),
+            ),
         ],
       ),
     );

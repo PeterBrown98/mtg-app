@@ -38,6 +38,14 @@ extension DeckLabels on AppLocalizations {
         MtgColor.green => colorGreen,
       };
 
+  /// Testo breve di un problema mostrato nell'anteprima della carta interessata.
+  String cardIssueText(DeckIssue issue) => switch (issue.kind) {
+        DeckIssueKind.tooManyCopies => issueCardTooManyCopies(issue.count ?? 0, issue.expected ?? 0),
+        DeckIssueKind.notLegal => issueCardNotLegal,
+        DeckIssueKind.outsideIdentity => issueCardOutsideIdentity,
+        _ => issueText(issue),
+      };
+
   String issueText(DeckIssue issue) => switch (issue.kind) {
         DeckIssueKind.deckSize => issueDeckSize(issue.count ?? 0, issue.expected ?? 0),
         DeckIssueKind.sideboardTooBig => issueSideboard(issue.count ?? 0, issue.expected ?? 0),

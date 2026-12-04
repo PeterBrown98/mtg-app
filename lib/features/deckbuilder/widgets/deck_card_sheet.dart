@@ -198,6 +198,7 @@ class _DeckCardPageState extends ConsumerState<_DeckCardPage> {
     final name = card?.displayName(italian: italian) ?? l10n.cardNotFound;
     final ownedTotal = collection.byOracle[row.oracleUuid] ?? 0;
     final ownedExact = collection.byPrinting[row.scryfallUuid] ?? 0;
+    final cardIssues = analysis?.issuesFor(row.oracleUuid) ?? const <DeckIssue>[];
 
     // Tag proposti: elenco comune + quelli già usati nel mazzo (anche se tolti dall'elenco).
     final available = mergeTags(
@@ -314,6 +315,36 @@ class _DeckCardPageState extends ConsumerState<_DeckCardPage> {
             ],
           ),
         ),
+        if (cardIssues.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: AppColors.warning.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 20),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (final i in cardIssues)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 1),
+                            child: Text(l10n.cardIssueText(i)),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
           child: _BoardSwitch(selected: row.board, onChanged: (b) => _move(row, b)),
