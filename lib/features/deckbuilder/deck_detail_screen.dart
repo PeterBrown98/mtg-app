@@ -203,38 +203,52 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
 
   List<Widget> _cardSections(BuildContext context, DeckAnalysis analysis, bool italian, bool grid) {
     final l10n = context.l10n;
-    final sections = <(String, List<DeckEntry>)>[];
+    final sections = <_Section>[];
     List<DeckEntry> board(DeckBoard b) => analysis.entries.where((e) => e.row.board == b).toList();
+    Widget boardLeading(DeckBoard b) => Icon(boardIcon(b), size: 16);
 
     final commander = board(DeckBoard.commander);
-    if (commander.isNotEmpty) sections.add((l10n.boardName(DeckBoard.commander), commander));
+    if (commander.isNotEmpty) {
+      sections.add(_Section(l10n.boardName(DeckBoard.commander), commander, boardLeading(DeckBoard.commander)));
+    }
     final groups = <String, List<DeckEntry>>{};
     final order = <String, int>{};
+    final leading = <String, DeckGroup>{};
     for (final e in board(DeckBoard.main)) {
-      for (final (key, rank) in groupsOf(l10n, _grouping, e)) {
-        (groups[key] ??= []).add(e);
-        order[key] = rank;
+      for (final g in groupsOf(l10n, _grouping, e)) {
+        (groups[g.label] ??= []).add(e);
+        order[g.label] = g.rank;
+        leading[g.label] = g;
       }
     }
     final keys = groups.keys.toList()
       ..sort((a, b) => order[a] != order[b] ? order[a]!.compareTo(order[b]!) : a.toLowerCase().compareTo(b.toLowerCase()));
     for (final k in keys) {
-      sections.add((k, groups[k]!));
+      final g = leading[k]!;
+      sections.add(_Section(
+        k,
+        groups[k]!,
+        g.symbol != null
+            ? ManaSymbol(g.symbol!, size: 16)
+            : g.tag != null
+                ? OwnershipDot(color: tagColor(g.tag!), size: 9)
+                : null,
+      ));
     }
     for (final b in [DeckBoard.sideboard, DeckBoard.maybeboard]) {
       final rows = board(b);
-      if (rows.isNotEmpty) sections.add((l10n.boardName(b), rows));
+      if (rows.isNotEmpty) sections.add(_Section(l10n.boardName(b), rows, boardLeading(b)));
     }
 
-    for (final (_, rows) in sections) {
-      _sort(rows);
+    for (final section in sections) {
+      _sort(section.rows);
     }
 
     // Ordine di scorrimento nell'anteprima: come a schermo, senza ripetere le carte con più tag.
     final seen = <int>{};
     final ordered = [
-      for (final (_, rows) in sections)
-        for (final e in rows)
+      for (final section in sections)
+        for (final e in section.rows)
           if (seen.add(e.row.id)) e,
     ];
     final ids = [for (final e in ordered) e.row.id];
@@ -259,56 +273,54 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
       );
     }
 
+    final locale = Localizations.localeOf(context);
     return [
-      for (final (title, rows) in sections) ...[
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 6),
-            child: Text(
-              '${title.toUpperCase()}  ${rows.fold(0, (s, e) => s + e.quantity)}',
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    letterSpacing: 1.1,
-                    fontWeight: FontWeight.w600,
-                  ),
-            ),
-          ),
-        ),
-        if (grid)
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            sliver: SliverGrid.builder(
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: 130,
-                mainAxisSpacing: 8,
-                crossAxisSpacing: 8,
-                childAspectRatio: kCardAspectRatio,
+      for (final section in sections)
+        SliverMainAxisGroup(
+          slivers: [
+            SliverPersistentHeader(
+              pinned: true,
+              delegate: _SectionBanner(
+                title: section.title,
+                count: section.rows.fold<int>(0, (s, e) => s + e.quantity),
+                price: formatEuro(section.rows.fold<int>(0, (s, e) => s + e.totalCents), locale),
+                leading: section.leading,
               ),
-              itemCount: rows.length,
-              itemBuilder: (context, i) =>
-                  _DeckCardTile(
-                    entry: rows[i],
+            ),
+            if (grid)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+                sliver: SliverGrid.builder(
+                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: 130,
+                    mainAxisSpacing: 8,
+                    crossAxisSpacing: 8,
+                    childAspectRatio: kCardAspectRatio,
+                  ),
+                  itemCount: section.rows.length,
+                  itemBuilder: (context, i) => _DeckCardTile(
+                    entry: section.rows[i],
                     italian: italian,
-                    hasIssues: issueOracles.contains(rows[i].row.oracleUuid),
+                    hasIssues: issueOracles.contains(section.rows[i].row.oracleUuid),
                     onTap: open,
                     onLongPress: zoom,
                   ),
-            ),
-          )
-        else
-          SliverList.list(
-            children: [
-              for (final e in rows)
-                _DeckCardRow(
-                  entry: e,
+                ),
+              )
+            else
+              SliverList.builder(
+                itemCount: section.rows.length,
+                itemBuilder: (context, i) => _DeckCardRow(
+                  entry: section.rows[i],
                   italian: italian,
-                  hasIssues: issueOracles.contains(e.row.oracleUuid),
+                  hasIssues: issueOracles.contains(section.rows[i].row.oracleUuid),
+                  showDivider: i < section.rows.length - 1,
                   onTap: open,
                   onLongPress: zoom,
                 ),
-            ],
-          ),
-      ],
+              ),
+          ],
+        ),
     ];
   }
 
@@ -324,28 +336,102 @@ CardRef refOf(CatalogCard card) => CardRef(
       collectorNumber: card.collectorNumber,
     );
 
-/// Gruppi (con ordine) di una carta del main secondo il raggruppamento scelto.
+/// Gruppo di carte del main: etichetta, ordine ed eventuale simbolo da mostrare nel banner
+/// (simbolo di mana per valore di mana e colore, pallino colorato per i tag).
+typedef DeckGroup = ({String label, int rank, String? symbol, String? tag});
+
+/// Gruppi di una carta del main secondo il raggruppamento scelto.
 /// Per i tag una carta compare in ciascuno dei suoi tag.
-List<(String, int)> groupsOf(AppLocalizations l10n, DeckGrouping grouping, DeckEntry e) {
+List<DeckGroup> groupsOf(AppLocalizations l10n, DeckGrouping grouping, DeckEntry e) {
   final card = e.card;
+  DeckGroup g(String label, int rank, {String? symbol, String? tag}) =>
+      (label: label, rank: rank, symbol: symbol, tag: tag);
   switch (grouping) {
     case DeckGrouping.type:
       final type = mainType(card?.typeLine ?? '');
-      return [(type == null ? l10n.typeOther : l10n.cardType(type), type?.index ?? 99)];
+      return [g(type == null ? l10n.typeOther : l10n.cardType(type), type?.index ?? 99)];
     case DeckGrouping.cmc:
-      if (card == null || card.isLand) return [(l10n.typeLand, 99)];
+      if (card == null || card.isLand) return [g(l10n.typeLand, 99)];
       final cmc = card.cmc.floor().clamp(0, kCurveBuckets - 1);
-      return [(cmc == kCurveBuckets - 1 ? l10n.manaValueN('$cmc+') : l10n.manaValueN('$cmc'), cmc)];
+      return [
+        g(cmc == kCurveBuckets - 1 ? l10n.manaValueN('$cmc+') : l10n.manaValueN('$cmc'), cmc, symbol: '$cmc'),
+      ];
     case DeckGrouping.color:
-      if (card == null || card.isLand) return [(l10n.typeLand, 99)];
+      if (card == null || card.isLand) return [g(l10n.typeLand, 99)];
       final colors = MtgColor.values.where((c) => card.colors & c.bit != 0).toList();
-      if (colors.isEmpty) return [(l10n.filterColorless, 6)];
-      if (colors.length > 1) return [(l10n.colorMulticolor, 5)];
-      return [(l10n.colorName(colors.single), colors.single.index)];
+      if (colors.isEmpty) return [g(l10n.filterColorless, 6, symbol: 'C')];
+      if (colors.length > 1) return [g(l10n.colorMulticolor, 5)];
+      return [g(l10n.colorName(colors.single), colors.single.index, symbol: colors.single.symbol)];
     case DeckGrouping.category:
       final tags = e.row.tags;
-      return tags.isEmpty ? [(l10n.noCategory, 1)] : [for (final t in tags) (t, 0)];
+      return tags.isEmpty ? [g(l10n.noCategory, 1)] : [for (final t in tags) g(t, 0, tag: t)];
   }
+}
+
+class _Section {
+  _Section(this.title, this.rows, this.leading);
+  final String title;
+  final List<DeckEntry> rows;
+  final Widget? leading;
+}
+
+/// Banner di sezione, fisso in alto mentre si scorre la sezione: simbolo, titolo,
+/// numero di carte e valore della sezione.
+class _SectionBanner extends SliverPersistentHeaderDelegate {
+  const _SectionBanner({required this.title, required this.count, required this.price, this.leading});
+  final String title;
+  final int count;
+  final String price;
+  final Widget? leading;
+
+  static const _height = 34.0;
+
+  @override
+  double get minExtent => _height;
+  @override
+  double get maxExtent => _height;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final muted = scheme.onSurfaceVariant;
+    return Container(
+      height: _height,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHigh,
+        border: Border(
+          top: BorderSide(color: scheme.outline.withValues(alpha: 0.5), width: 0.5),
+          bottom: BorderSide(color: scheme.outline.withValues(alpha: 0.5), width: 0.5),
+        ),
+      ),
+      child: Row(
+        children: [
+          if (leading != null) ...[
+            IconTheme.merge(data: IconThemeData(color: muted), child: leading!),
+            const SizedBox(width: 8),
+          ],
+          Flexible(
+            child: Text(
+              title.toUpperCase(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.9),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text('$count', style: TextStyle(color: muted, fontSize: 12, fontWeight: FontWeight.w600).tabular),
+          const Spacer(),
+          Text(price, style: TextStyle(color: muted, fontSize: 12, fontWeight: FontWeight.w600).tabular),
+        ],
+      ),
+    );
+  }
+
+  @override
+  bool shouldRebuild(_SectionBanner old) =>
+      old.title != title || old.count != count || old.price != price || old.leading != leading;
 }
 
 /// Tipo principale per il raggruppamento (le creature artefatto sono creature, ecc.).
@@ -568,17 +654,19 @@ class _DeckCardRow extends StatelessWidget {
     required this.entry,
     required this.italian,
     required this.hasIssues,
+    required this.showDivider,
     required this.onTap,
     required this.onLongPress,
   });
   final DeckEntry entry;
   final bool italian;
   final bool hasIssues;
+  final bool showDivider;
   final ValueChanged<DeckEntry> onTap;
   final ValueChanged<DeckEntry> onLongPress;
 
-  static const _artWidth = 68.0;
-  static const _artHeight = 48.0;
+  static const _artWidth = 58.0;
+  static const _artHeight = 41.0;
 
   @override
   Widget build(BuildContext context) {
@@ -611,7 +699,14 @@ class _DeckCardRow extends StatelessWidget {
               left: BorderSide(color: hasIssues ? AppColors.warning : Colors.transparent, width: 3),
             ),
           ),
-          padding: const EdgeInsets.fromLTRB(11, 6, 16, 6),
+          padding: const EdgeInsets.fromLTRB(11, 0, 16, 0),
+          // Separatore sottile solo sotto la parte testuale: le righe restano leggere.
+          foregroundDecoration: showDivider
+              ? BoxDecoration(
+                  border: Border(bottom: BorderSide(color: theme.colorScheme.outline.withValues(alpha: 0.35), width: 0.5)),
+                )
+              : null,
+          height: 52,
           child: Row(
             children: [
               SizedBox(
@@ -619,8 +714,8 @@ class _DeckCardRow extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    SetIcon(uri: card?.setIconUri, rarity: card?.rarity, size: 18),
-                    const SizedBox(height: 6),
+                    SetIcon(uri: card?.setIconUri, rarity: card?.rarity, size: 17),
+                    const SizedBox(height: 5),
                     OwnershipDot(color: ownershipColor(entry.ownership), size: 8),
                   ],
                 ),
@@ -655,6 +750,7 @@ class _DeckCardRow extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
@@ -664,14 +760,14 @@ class _DeckCardRow extends StatelessWidget {
                             name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, height: 1.2),
+                            style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, height: 1.2),
                           ),
                         ),
                         const SizedBox(width: 8),
                         ManaCost(card?.manaCost, size: 14),
                       ],
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 4),
                     Row(
                       children: [
                         Expanded(child: _TagPills(entry.row.tags)),
@@ -698,7 +794,7 @@ class _TagPills extends StatelessWidget {
   const _TagPills(this.tags);
   final List<String> tags;
 
-  static const _height = 18.0;
+  static const _height = 17.0;
   static const _hPadding = 6.0;
   static const _spacing = 4.0;
   static const _style = TextStyle(fontSize: 11, height: 1, fontWeight: FontWeight.w600);
