@@ -14,6 +14,7 @@ import '../../../shared/widgets/card_image.dart';
 import '../../../shared/widgets/flippable_card_image.dart';
 import '../../../shared/widgets/mana_symbols.dart';
 import '../../../shared/widgets/quantity_stepper.dart';
+import '../../../shared/widgets/set_icon.dart';
 import '../../../shared/widgets/user_dialogs.dart';
 import '../../cards_search/data/card_detail.dart';
 import '../../cards_search/search_providers.dart';
@@ -21,35 +22,124 @@ import '../data/deck_analysis.dart';
 import '../deck_labels.dart';
 import '../deck_providers.dart';
 
-/// Anteprima di una carta del mazzo: quantità, board, tag, versione.
-Future<void> showDeckCardSheet(BuildContext context, {required int deckId, required int rowId}) =>
+/// Anteprima delle carte del mazzo (quantità, board, tag, versione): si scorre lateralmente
+/// tra le righe [rowIds], nell'ordine in cui sono mostrate, partendo da [initialIndex].
+Future<void> showDeckCardSheet(
+  BuildContext context, {
+  required int deckId,
+  required List<int> rowIds,
+  required int initialIndex,
+}) =>
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
       useSafeArea: true,
-      builder: (_) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.92,
-        minChildSize: 0.5,
-        maxChildSize: 1,
-        builder: (context, controller) => _DeckCardSheet(deckId: deckId, rowId: rowId, controller: controller),
+      builder: (context) => SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.9,
+        child: _DeckCardPager(deckId: deckId, rowIds: rowIds, initialIndex: initialIndex),
       ),
     );
 
-class _DeckCardSheet extends ConsumerStatefulWidget {
-  const _DeckCardSheet({required this.deckId, required this.rowId, required this.controller});
+class _DeckCardPager extends ConsumerStatefulWidget {
+  const _DeckCardPager({required this.deckId, required this.rowIds, required this.initialIndex});
   final int deckId;
-  final int rowId;
-  final ScrollController controller;
+  final List<int> rowIds;
+  final int initialIndex;
 
   @override
-  ConsumerState<_DeckCardSheet> createState() => _DeckCardSheetState();
+  ConsumerState<_DeckCardPager> createState() => _DeckCardPagerState();
 }
 
-class _DeckCardSheetState extends ConsumerState<_DeckCardSheet> {
-  /// Spostando la carta o cambiandone la versione la riga può fondersi con un'altra.
-  late int _rowId = widget.rowId;
+class _DeckCardPagerState extends ConsumerState<_DeckCardPager> {
+  late final List<int> _ids = [...widget.rowIds];
+  late final PageController _controller = PageController(initialPage: widget.initialIndex);
+  late int _index = widget.initialIndex;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  /// La riga [oldId] è diventata [newId] (spostamento o cambio versione con fusione).
+  void _replaced(int oldId, int newId) {
+    if (oldId == newId) return;
+    setState(() {
+      final i = _ids.indexOf(oldId);
+      if (i < 0) return;
+      final dup = _ids.indexOf(newId);
+      _ids[i] = newId;
+      if (dup >= 0) {
+        _ids.removeAt(dup);
+        if (dup < i) {
+          _index--;
+          _controller.jumpToPage(_index);
+        }
+      }
+    });
+  }
+
+  void _removed(int id) {
+    final i = _ids.indexOf(id);
+    if (i < 0) return;
+    if (_ids.length == 1) {
+      Navigator.of(context).pop();
+      return;
+    }
+    setState(() {
+      _ids.removeAt(i);
+      if (_index >= _ids.length) _index = _ids.length - 1;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    return Column(
+      children: [
+        if (_ids.length > 1)
+          Text('${_index + 1} / ${_ids.length}', style: TextStyle(color: muted, fontSize: 12).tabular),
+        Expanded(
+          child: PageView.builder(
+            controller: _controller,
+            itemCount: _ids.length,
+            onPageChanged: (i) {
+              HapticFeedback.selectionClick();
+              setState(() => _index = i);
+            },
+            itemBuilder: (context, i) => _DeckCardPage(
+              key: ValueKey(_ids[i]),
+              deckId: widget.deckId,
+              rowId: _ids[i],
+              onReplaced: _replaced,
+              onRemoved: _removed,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _DeckCardPage extends ConsumerStatefulWidget {
+  const _DeckCardPage({
+    super.key,
+    required this.deckId,
+    required this.rowId,
+    required this.onReplaced,
+    required this.onRemoved,
+  });
+  final int deckId;
+  final int rowId;
+  final void Function(int oldId, int newId) onReplaced;
+  final ValueChanged<int> onRemoved;
+
+  @override
+  ConsumerState<_DeckCardPage> createState() => _DeckCardPageState();
+}
+
+class _DeckCardPageState extends ConsumerState<_DeckCardPage> {
   DeckEntry? _last;
 
   UserDatabase get _db => ref.read(userDatabaseProvider);
@@ -70,7 +160,7 @@ class _DeckCardSheetState extends ConsumerState<_DeckCardSheet> {
   Future<void> _move(DeckCard row, DeckBoard board) async {
     HapticFeedback.selectionClick();
     final id = await _db.moveDeckCard(row.id, board);
-    if (mounted) setState(() => _rowId = id);
+    widget.onReplaced(row.id, id);
   }
 
   Future<void> _changePrinting(DeckEntry entry) async {
@@ -79,7 +169,13 @@ class _DeckCardSheetState extends ConsumerState<_DeckCardSheet> {
     final picked = await showPrintingPicker(context, oracleId: card.oracleId, currentUuid: entry.row.scryfallUuid);
     if (picked == null) return;
     final id = await _db.changeDeckCardPrinting(entry.row.id, picked);
-    if (mounted) setState(() => _rowId = id);
+    widget.onReplaced(entry.row.id, id);
+  }
+
+  Future<void> _remove(DeckCard row) async {
+    HapticFeedback.mediumImpact();
+    await _db.setDeckCardQuantity(row.id, 0);
+    widget.onRemoved(row.id);
   }
 
   @override
@@ -90,18 +186,10 @@ class _DeckCardSheetState extends ConsumerState<_DeckCardSheet> {
     final locale = Localizations.localeOf(context);
     final italian = ref.watch(settingsProvider).cardLanguage == AppLanguage.it;
     final analysis = ref.watch(deckAnalysisProvider(widget.deckId)).value;
-    final deck = ref.watch(deckProvider(widget.deckId)).value;
     final collection = ref.watch(collectionCountsProvider).value ?? CollectionCounts.empty;
     final globalTags = ref.watch(deckTagsProvider).value ?? const <DeckTag>[];
 
-    final found = analysis?.entries.where((e) => e.row.id == _rowId).firstOrNull;
-    if (found == null && analysis != null && _last != null) {
-      // Riga rimossa (quantità a zero o eliminata).
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) Navigator.of(context).maybePop();
-      });
-    }
-    final entry = found ?? _last;
+    final entry = analysis?.entries.where((e) => e.row.id == widget.rowId).firstOrNull ?? _last;
     if (entry == null) return const Center(child: CircularProgressIndicator());
     _last = entry;
 
@@ -116,13 +204,6 @@ class _DeckCardSheetState extends ConsumerState<_DeckCardSheet> {
       [for (final t in globalTags) t.name],
       [for (final e in analysis?.entries ?? const <DeckEntry>[]) ...e.row.tags],
     );
-    final boards = [
-      DeckBoard.main,
-      DeckBoard.sideboard,
-      DeckBoard.maybeboard,
-      if (deck != null && commanderDeckSize(deck.format) != null || row.board == DeckBoard.commander)
-        DeckBoard.commander,
-    ];
 
     Widget section(String title) => Padding(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
@@ -134,8 +215,7 @@ class _DeckCardSheetState extends ConsumerState<_DeckCardSheet> {
 
     final screenWidth = MediaQuery.sizeOf(context).width;
     return ListView(
-      controller: widget.controller,
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: const EdgeInsets.only(top: 8, bottom: 24),
       children: [
         if (card != null)
           Center(
@@ -168,16 +248,27 @@ class _DeckCardSheetState extends ConsumerState<_DeckCardSheet> {
         ),
         if (card != null)
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
-            child: Text(
-              '${card.setName ?? card.setCode.toUpperCase()} · #${card.collectorNumber} · '
-              '${formatEuro(card.priceFor(row.finish), locale)}',
-              style: TextStyle(color: muted).tabular,
+            padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
+            child: Row(
+              children: [
+                SetIcon(uri: card.setIconUri, rarity: card.rarity, size: 16),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    '${card.setName ?? card.setCode.toUpperCase()} · #${card.collectorNumber} · '
+                    '${formatEuro(card.priceFor(row.finish), locale)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: muted).tabular,
+                  ),
+                ),
+              ],
             ),
           ),
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: Column(
@@ -209,29 +300,23 @@ class _DeckCardSheetState extends ConsumerState<_DeckCardSheet> {
                         ),
                       ),
                     ]),
+                    if (entry.missing > 0)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          '${l10n.missingCopies(entry.missing)} · ${formatEuro(entry.missingCostCents, locale)}',
+                          style: const TextStyle(color: AppColors.negative, fontSize: 12).tabular,
+                        ),
+                      ),
                   ],
                 ),
               ),
             ],
           ),
         ),
-        section(l10n.deckCards),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final b in boards)
-                ChoiceChip(
-                  avatar: Icon(boardIcon(b), size: 18),
-                  label: Text(l10n.boardName(b)),
-                  selected: row.board == b,
-                  showCheckmark: false,
-                  onSelected: row.board == b ? null : (_) => _move(row, b),
-                ),
-            ],
-          ),
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
+          child: _BoardSwitch(selected: row.board, onChanged: (b) => _move(row, b)),
         ),
         section(l10n.tagsTitle),
         Padding(
@@ -282,12 +367,75 @@ class _DeckCardSheetState extends ConsumerState<_DeckCardSheet> {
         ListTile(
           leading: Icon(Icons.delete_outline_rounded, color: theme.colorScheme.error),
           title: Text(l10n.removeFromDeck, style: TextStyle(color: theme.colorScheme.error)),
-          onTap: () {
-            _db.setDeckCardQuantity(row.id, 0);
-            Navigator.pop(context);
-          },
+          onTap: () => _remove(row),
         ),
       ],
+    );
+  }
+}
+
+/// Selettore del board: quattro pulsanti affiancati a griglia 2×2, come un unico interruttore.
+class _BoardSwitch extends StatelessWidget {
+  const _BoardSwitch({required this.selected, required this.onChanged});
+  final DeckBoard selected;
+  final ValueChanged<DeckBoard> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    const radius = 12.0;
+
+    Widget cell(DeckBoard b) {
+      final active = b == selected;
+      return Expanded(
+        child: Material(
+          color: active ? scheme.primary.withValues(alpha: 0.16) : Colors.transparent,
+          child: InkWell(
+            onTap: active ? null : () => onChanged(b),
+            child: SizedBox(
+              height: 46,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(boardIcon(b), size: 18, color: active ? scheme.primary : scheme.onSurfaceVariant),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      l10n.boardName(b),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                        color: active ? scheme.primary : scheme.onSurface,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final divider = Container(width: 1, height: 46, color: scheme.outline);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(radius),
+          border: Border.all(color: scheme.outline),
+        ),
+        child: Column(
+          children: [
+            Row(children: [cell(DeckBoard.main), divider, cell(DeckBoard.sideboard)]),
+            Container(height: 1, color: scheme.outline),
+            Row(children: [cell(DeckBoard.maybeboard), divider, cell(DeckBoard.commander)]),
+          ],
+        ),
+      ),
     );
   }
 }

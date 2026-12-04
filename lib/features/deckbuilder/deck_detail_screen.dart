@@ -17,6 +17,7 @@ import '../../shared/widgets/card_image.dart';
 import '../../shared/widgets/flippable_card_image.dart';
 import '../../shared/widgets/mana_symbols.dart';
 import '../../shared/widgets/placeholder_view.dart';
+import '../../shared/widgets/set_icon.dart';
 import '../../shared/widgets/user_dialogs.dart';
 import '../cards_search/search_labels.dart';
 import '../cards_search/data/search_query.dart';
@@ -239,6 +240,35 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
     for (final (_, rows) in sections) {
       _sort(rows);
     }
+
+    // Ordine di scorrimento nell'anteprima: come a schermo, senza ripetere le carte con più tag.
+    final seen = <int>{};
+    final ordered = [
+      for (final (_, rows) in sections)
+        for (final e in rows)
+          if (seen.add(e.row.id)) e,
+    ];
+    final ids = [for (final e in ordered) e.row.id];
+    void open(DeckEntry e) =>
+        showDeckCardSheet(context, deckId: widget.deckId, rowIds: ids, initialIndex: ids.indexOf(e.row.id));
+    void zoom(DeckEntry e) {
+      final cards = ordered.where((x) => x.card != null).toList();
+      final index = cards.indexWhere((x) => x.row.id == e.row.id);
+      if (index < 0) return;
+      showCardZoomPager(
+        context,
+        initialIndex: index,
+        cards: [
+          for (final x in cards)
+            (
+              scryfallUuid: x.card!.scryfallUuid,
+              name: x.card!.displayName(italian: italian),
+              hasBack: x.card!.hasBackImage,
+            ),
+        ],
+      );
+    }
+
     return [
       for (final (title, rows) in sections) ...[
         SliverToBoxAdapter(
@@ -265,13 +295,14 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                 childAspectRatio: kCardAspectRatio,
               ),
               itemCount: rows.length,
-              itemBuilder: (context, i) => _DeckCardTile(entry: rows[i], italian: italian, deckId: widget.deckId),
+              itemBuilder: (context, i) =>
+                  _DeckCardTile(entry: rows[i], italian: italian, onTap: open, onLongPress: zoom),
             ),
           )
         else
           SliverList.list(
             children: [
-              for (final e in rows) _DeckCardRow(entry: e, italian: italian, deckId: widget.deckId),
+              for (final e in rows) _DeckCardRow(entry: e, italian: italian, onTap: open, onLongPress: zoom),
             ],
           ),
       ],
@@ -438,68 +469,80 @@ class _DeckHeader extends StatelessWidget {
       );
 }
 
+/// Riga della lista: illustrazione, quantità, nome e costo; sotto simbolo del set, tag,
+/// prezzo e pallino di possesso (i dettagli sono nell'anteprima).
 class _DeckCardRow extends StatelessWidget {
-  const _DeckCardRow({required this.entry, required this.italian, required this.deckId});
+  const _DeckCardRow({required this.entry, required this.italian, required this.onTap, required this.onLongPress});
   final DeckEntry entry;
   final bool italian;
-  final int deckId;
+  final ValueChanged<DeckEntry> onTap;
+  final ValueChanged<DeckEntry> onLongPress;
 
   @override
   Widget build(BuildContext context) {
-    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
     final locale = Localizations.localeOf(context);
     final card = entry.card;
     final name = card?.displayName(italian: italian) ?? context.l10n.cardNotFound;
-    final subtitle = [
-      ...entry.row.tags,
-      if (entry.missing > 0) context.l10n.missingCopies(entry.missing),
-    ].join(' · ');
 
     return InkWell(
-      onTap: () => showDeckCardSheet(context, deckId: deckId, rowId: entry.row.id),
-      onLongPress: card == null
-          ? null
-          : () => showCardZoom(context, scryfallUuid: card.scryfallUuid, name: name, hasBack: card.hasBackImage),
+      onTap: () => onTap(entry),
+      onLongPress: card == null ? null : () => onLongPress(entry),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 3, 16, 3),
+        padding: const EdgeInsets.fromLTRB(12, 5, 16, 5),
         child: Row(
           children: [
             SizedBox(
-              width: 30,
-              child: card == null
-                  ? const AspectRatio(aspectRatio: kCardAspectRatio, child: Icon(Icons.help_outline_rounded, size: 18))
-                  : CardImage(scryfallUuid: card.scryfallUuid, name: name, size: ScryfallImageSize.small),
+              width: 24,
+              child: Text(
+                '${entry.quantity}',
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15).tabular,
+              ),
             ),
-            const SizedBox(width: 10),
-            SizedBox(
-              width: 20,
-              child: Text('${entry.quantity}', style: const TextStyle(fontWeight: FontWeight.w700).tabular),
-            ),
+            const SizedBox(width: 6),
+            card == null
+                ? SizedBox(
+                    width: 64,
+                    height: 46,
+                    child: Icon(Icons.help_outline_rounded, color: muted),
+                  )
+                : CardArt(scryfallUuid: card.scryfallUuid),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14.5)),
-                  if (subtitle.isNotEmpty)
-                    Text(
-                      subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: muted, fontSize: 11.5),
-                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      ManaCost(card?.manaCost, size: 15),
+                    ],
+                  ),
+                  const SizedBox(height: 5),
+                  Row(
+                    children: [
+                      SetIcon(uri: card?.setIconUri, rarity: card?.rarity, size: 15),
+                      const SizedBox(width: 8),
+                      Expanded(child: _TagPills(entry.row.tags)),
+                      Text(
+                        formatEuro(entry.totalCents, locale),
+                        style: TextStyle(color: muted, fontSize: 12).tabular,
+                      ),
+                      const SizedBox(width: 8),
+                      OwnershipDot(color: ownershipColor(entry.ownership), size: 9),
+                    ],
+                  ),
                 ],
-              ),
-            ),
-            const SizedBox(width: 6),
-            ManaCost(card?.manaCost, size: 13),
-            const SizedBox(width: 8),
-            OwnershipDot(color: ownershipColor(entry.ownership), size: 8),
-            SizedBox(
-              width: 58,
-              child: Text(
-                formatEuro(entry.totalCents, locale),
-                textAlign: TextAlign.right,
-                style: TextStyle(color: muted, fontSize: 12).tabular,
               ),
             ),
           ],
@@ -509,29 +552,67 @@ class _DeckCardRow extends StatelessWidget {
   }
 }
 
+/// Tag come piccole etichette colorate su una sola riga (quelle in eccesso vengono tagliate).
+class _TagPills extends StatelessWidget {
+  const _TagPills(this.tags);
+  final List<String> tags;
+
+  @override
+  Widget build(BuildContext context) {
+    if (tags.isEmpty) return const SizedBox.shrink();
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return SizedBox(
+      height: 18,
+      child: ClipRect(
+        child: Wrap(
+          spacing: 4,
+          runSpacing: 4,
+          clipBehavior: Clip.hardEdge,
+          children: [
+            for (final t in tags)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                height: 18,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: tagColor(t).withValues(alpha: dark ? 0.22 : 0.16),
+                  borderRadius: BorderRadius.circular(5),
+                ),
+                child: Text(
+                  t,
+                  style: TextStyle(
+                    fontSize: 11,
+                    height: 1,
+                    fontWeight: FontWeight.w600,
+                    color: dark ? Color.lerp(tagColor(t), Colors.white, 0.45) : Color.lerp(tagColor(t), Colors.black, 0.35),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Carta del mazzo nella vista a griglia: immagine con quantità e pallino di possesso.
 class _DeckCardTile extends StatelessWidget {
-  const _DeckCardTile({required this.entry, required this.italian, required this.deckId});
+  const _DeckCardTile({required this.entry, required this.italian, required this.onTap, required this.onLongPress});
   final DeckEntry entry;
   final bool italian;
-  final int deckId;
+  final ValueChanged<DeckEntry> onTap;
+  final ValueChanged<DeckEntry> onLongPress;
 
   @override
   Widget build(BuildContext context) {
     final card = entry.card;
     final name = card?.displayName(italian: italian) ?? context.l10n.cardNotFound;
     return GestureDetector(
-      onTap: () => showDeckCardSheet(context, deckId: deckId, rowId: entry.row.id),
-      onLongPress: card == null
-          ? null
-          : () => showCardZoom(context, scryfallUuid: card.scryfallUuid, name: name, hasBack: card.hasBackImage),
+      onTap: () => onTap(entry),
+      onLongPress: card == null ? null : () => onLongPress(entry),
       child: Stack(
         children: [
-          Positioned.fill(
-            child: card == null
-                ? CardImage(scryfallUuid: entry.row.scryfallUuid, name: name)
-                : CardImage(scryfallUuid: card.scryfallUuid, name: name),
-          ),
+          Positioned.fill(child: CardImage(scryfallUuid: card?.scryfallUuid ?? entry.row.scryfallUuid, name: name)),
           Positioned(
             left: 6,
             bottom: 6,

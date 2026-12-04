@@ -27,6 +27,7 @@ class CatalogCard {
     required this.priceCents,
     required this.foilPriceCents,
     required this.hasBackImage,
+    this.setIconUri,
   });
 
   final String scryfallUuid;
@@ -51,6 +52,9 @@ class CatalogCard {
   final int? foilPriceCents;
   final bool hasBackImage;
 
+  /// Icona SVG del set (Scryfall).
+  final String? setIconUri;
+
   String displayName({required bool italian}) => italian ? (nameIt ?? name) : name;
 
   bool get isLand => typeLine.contains('Land');
@@ -69,7 +73,7 @@ extension CatalogLookup on CatalogDatabase {
   static const _columns = 'p.scryfall_uuid, p.id AS printing_id, o.id AS oracle_id, o.oracle_uuid, o.name, '
       't.name AS name_it, o.mana_cost, o.type_line, o.oracle_text, o.cmc, o.colors, o.color_identity, '
       'o.legal_mask, p.set_code, s.name AS set_name, p.collector_number, p.rarity, p.lang, '
-      'p.price_eur_cents, p.price_eur_foil_cents, p.has_back_image';
+      'p.price_eur_cents, p.price_eur_foil_cents, p.has_back_image, s.icon_svg_uri';
 
   static const _from = 'FROM printings p JOIN oracle_cards o ON o.id = p.oracle_id '
       "LEFT JOIN card_translations t ON t.oracle_id = o.id AND t.lang = 'it' "
@@ -97,6 +101,7 @@ extension CatalogLookup on CatalogDatabase {
         priceCents: r.readNullable<int>('price_eur_cents'),
         foilPriceCents: r.readNullable<int>('price_eur_foil_cents'),
         hasBackImage: r.read<int>('has_back_image') == 1,
+        setIconUri: r.readNullable<String>('icon_svg_uri'),
       );
 
   /// Stampe per UUID Scryfall (quelle assenti dal catalogo non compaiono nella mappa).

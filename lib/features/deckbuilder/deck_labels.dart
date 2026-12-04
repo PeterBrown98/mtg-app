@@ -63,3 +63,22 @@ Color ownershipColor(Ownership o) => switch (o) {
       Ownership.otherPrinting => AppColors.warning,
       Ownership.missing => AppColors.negative,
     };
+
+/// Colore stabile per un tag (dal nome), per distinguerli a colpo d'occhio.
+Color tagColor(String tag) {
+  const palette = [
+    Color(0xFF5B8DEF), // blu
+    Color(0xFF3FB68B), // verde
+    Color(0xFFE5A13A), // ambra
+    Color(0xFFD9667A), // rosa
+    Color(0xFF9B7BE0), // viola
+    Color(0xFF3BB3C9), // ciano
+    Color(0xFFE07B4F), // arancio
+    Color(0xFF8FAF3C), // oliva
+  ];
+  var hash = 0;
+  for (final c in tag.toLowerCase().codeUnits) {
+    hash = (hash * 31 + c) & 0x7fffffff;
+  }
+  return palette[hash % palette.length];
+}

@@ -89,3 +89,34 @@ class CardImage extends StatelessWidget {
     );
   }
 }
+
+/// Solo l'illustrazione della carta (art crop Scryfall), ritagliata nel riquadro indicato.
+class CardArt extends StatelessWidget {
+  const CardArt({super.key, required this.scryfallUuid, this.width = 64, this.height = 46, this.radius = 6});
+
+  final String scryfallUuid;
+  final double width;
+  final double height;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final placeholder = ColoredBox(color: scheme.surfaceContainerHigh);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: SizedBox(
+        width: width,
+        height: height,
+        child: CachedNetworkImage(
+          imageUrl: scryfallImageUrl(scryfallUuid, size: ScryfallImageSize.artCrop),
+          memCacheWidth: (width * MediaQuery.devicePixelRatioOf(context)).round(),
+          fit: BoxFit.cover,
+          fadeInDuration: const Duration(milliseconds: 150),
+          placeholder: (_, _) => placeholder,
+          errorWidget: (_, _, _) => placeholder,
+        ),
+      ),
+    );
+  }
+}

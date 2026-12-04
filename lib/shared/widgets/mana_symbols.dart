@@ -1,3 +1,4 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Colori dei simboli di mana (palette classica delle carte).
@@ -26,9 +27,38 @@ final _symbolPattern = RegExp(r'\{([^}]+)\}');
 List<String> parseManaSymbols(String? cost) =>
     cost == null ? const [] : [for (final m in _symbolPattern.allMatches(cost)) m.group(1)!];
 
-/// Singolo simbolo di mana o di costo ({T}, {X}, ibridi, phyrexiani…), disegnato senza asset.
+/// Simboli disponibili come SVG in `assets/mana/` (simbologia Scryfall; nome = simbolo senza `/`).
+const _svgSymbols = {'0', '1', '10', '100', '1000000', '11', '12', '13', '14', '15', '16', '17', '18', '19', '2', '20', '2B', '2G', '2R', '2U', '2W', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'BG', 'BGP', 'BP', 'BR', 'BRP', 'C', 'CB', 'CG', 'CHAOS', 'CP', 'CR', 'CU', 'CW', 'D', 'E', 'G', 'GP', 'GU', 'GUP', 'GW', 'GWP', 'H', 'HALF', 'HR', 'HW', 'L', 'P', 'PW', 'Q', 'R', 'RG', 'RGP', 'RP', 'RW', 'RWP', 'S', 'T', 'TK', 'U', 'UB', 'UBP', 'UP', 'UR', 'URP', 'W', 'WB', 'WBP', 'WP', 'WU', 'WUP', 'X', 'Y', 'Z'};
+
+/// Singolo simbolo di mana o di costo ({T}, {X}, ibridi, phyrexiani…): icona ufficiale in SVG,
+/// con un disegno di ripiego per i simboli non inclusi.
 class ManaSymbol extends StatelessWidget {
   const ManaSymbol(this.symbol, {super.key, this.size = 18});
+
+  final String symbol;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final asset = symbol == '½' ? 'HALF' : symbol.replaceAll('/', '');
+    if (_svgSymbols.contains(asset)) {
+      return Padding(
+        padding: EdgeInsets.symmetric(horizontal: size * 0.04),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.35), offset: Offset(0, size * 0.06))],
+          ),
+          child: SvgPicture.asset('assets/mana/$asset.svg', width: size, height: size),
+        ),
+      );
+    }
+    return _DrawnSymbol(symbol, size: size);
+  }
+}
+
+class _DrawnSymbol extends StatelessWidget {
+  const _DrawnSymbol(this.symbol, {required this.size});
 
   final String symbol;
   final double size;

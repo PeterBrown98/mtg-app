@@ -29,6 +29,7 @@ Questo file contiene le specifiche architetturali, funzionali e di design per lo
 * **Preferenze utente:** `shared_preferences` (lingua UI, lingua dati, tema, soglie trend).
 * **WebView In-App:** `webview_flutter` (pacchetto ufficiale, più leggero di `flutter_inappwebview` e sufficiente per il browser integrato).
 * **Camera & OCR (Fase Finale):** `camera` + `google_mlkit_text_recognition` (on-device, gratuito). Lo scanner scatta foto a intervalli (`takePicture`) invece di elaborare lo stream video: più lento di qualche centinaio di ms ma robusto su tutti i dispositivi (rotazione e formato gestiti da ML Kit).
+* **Simboli:** i simboli di mana sono SVG ufficiali della simbologia Scryfall inclusi negli asset (`assets/mana/`, resi con `flutter_svg`); i simboli dei set sono gli SVG Scryfall (`sets.icon_svg_uri`) scaricati alla prima visualizzazione e tenuti in cache su disco (`flutter_cache_manager`).
 * **Altro:** `wakelock_plus` (schermo acceso in partita), `share_plus` + `file_picker` (backup e CSV), `url_launcher`.
 * **Material:** da Flutter 3.47 Material è il pacchetto separato `material_ui` (import `package:material_ui/material_ui.dart`).
 * **Provider:** i provider che restituiscono tipi generati da Drift sono scritti a mano (`StreamProvider`/`FutureProvider`), perché `riverpod_generator` non risolve i tipi generati nello stesso passaggio di build.
@@ -209,8 +210,8 @@ I riferimenti al catalogo sono "leggeri" (nessuna FK tra i due file): `scryfall_
 ### Modulo 2: Deckbuilder & Gestione Collezione
 * **Deckbuilder:**
   * Creazione mazzi con validazione regole formato (es. 100 carte singleton + identità colore per Commander, usando `color_identity` bitmask).
-  * Raggruppamento per Tipo, Costo di Mana, Colore o Tag (una carta compare in ognuno dei suoi tag). Vista a **lista compatta** (miniatura, quantità, costo, possesso, prezzo) o a **griglia** di immagini.
-  * **Anteprima carta nel mazzo** (tap su una carta, stile ManaBox): immagine, nome, quantità modificabile, copie in collezione (totali e di questa stampa), pulsanti rapidi Mazzo / Sideboard / Forse / Comandante, tag selezionabili dall'elenco comune con creazione di nuovi tag, **cambio versione** (griglia delle stampe), scheda completa, copertina, rimozione.
+  * Raggruppamento per Tipo, Costo di Mana, Colore o Tag (una carta compare in ognuno dei suoi tag). Vista a **lista** (quantità, illustrazione ritagliata `art_crop`, nome, costo di mana; sotto simbolo del set colorato per rarità, tag come etichette colorate, prezzo e pallino di possesso) o a **griglia** di immagini. Pressione prolungata: zoom scorrevole tra le carte del mazzo.
+  * **Anteprima carta nel mazzo** (tap su una carta, stile ManaBox; si scorre lateralmente tra le carte del mazzo): immagine, nome, quantità modificabile, copie in collezione (totali e di questa stampa), selettore 2×2 Mazzo / Sideboard / Forse / Comandante, copie mancanti con costo, tag selezionabili dall'elenco comune con creazione di nuovi tag, **cambio versione** (griglia delle stampe), scheda completa, copertina, rimozione.
   * **Indicatore Possesso Intelligente:** Accanto ad ogni carta nel mazzo, un pallino/badge indica:
     * Verde: Possiedi questa esatta versione.
     * Giallo/Blu: Possiedi la carta, ma di un'altra edizione (match su `oracle_uuid`).

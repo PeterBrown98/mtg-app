@@ -137,3 +137,96 @@ Future<void> showCardZoom(
     ),
   );
 }
+
+/// Carta da mostrare nello zoom scorrevole.
+typedef ZoomCard = ({String scryfallUuid, String name, bool hasBack});
+
+/// Zoom su un elenco di carte: si scorre lateralmente, tap fuori dalla carta per chiudere.
+Future<void> showCardZoomPager(BuildContext context, {required List<ZoomCard> cards, required int initialIndex}) {
+  HapticFeedback.mediumImpact();
+  return showGeneralDialog<void>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: 'zoom',
+    barrierColor: Colors.black.withValues(alpha: 0.88),
+    transitionDuration: const Duration(milliseconds: 180),
+    transitionBuilder: (context, animation, _, child) => FadeTransition(
+      opacity: animation,
+      child: ScaleTransition(
+        scale: Tween(begin: 0.94, end: 1.0).animate(CurvedAnimation(parent: animation, curve: Curves.easeOut)),
+        child: child,
+      ),
+    ),
+    pageBuilder: (context, _, _) => _ZoomPager(cards: cards, initialIndex: initialIndex),
+  );
+}
+
+class _ZoomPager extends StatefulWidget {
+  const _ZoomPager({required this.cards, required this.initialIndex});
+  final List<ZoomCard> cards;
+  final int initialIndex;
+
+  @override
+  State<_ZoomPager> createState() => _ZoomPagerState();
+}
+
+class _ZoomPagerState extends State<_ZoomPager> {
+  late final PageController _controller = PageController(initialPage: widget.initialIndex, viewportFraction: 0.86);
+  late int _index = widget.initialIndex;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      type: MaterialType.transparency,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => Navigator.of(context).pop(),
+        child: SafeArea(
+          child: Column(
+            children: [
+              Expanded(
+                child: PageView.builder(
+                  controller: _controller,
+                  itemCount: widget.cards.length,
+                  onPageChanged: (i) {
+                    HapticFeedback.selectionClick();
+                    setState(() => _index = i);
+                  },
+                  itemBuilder: (context, i) {
+                    final c = widget.cards[i];
+                    return Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 480),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          // Il tap sulla carta non chiude (gira le bifronte).
+                          child: GestureDetector(
+                            onTap: () {},
+                            child: FlippableCardImage(scryfallUuid: c.scryfallUuid, name: c.name, hasBack: c.hasBack),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16, top: 8),
+                child: Text(
+                  '${_index + 1} / ${widget.cards.length}',
+                  style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 13),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
