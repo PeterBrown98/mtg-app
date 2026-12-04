@@ -314,7 +314,7 @@ I riferimenti al catalogo sono "leggeri" (nessuna FK tra i due file): `scryfall_
 
 Sviluppa il progetto seguendo rigorosamente queste fasi, verificando che ogni fase compili senza errori, abbia test sulle parti logiche e sia fluida prima di passare alla successiva:
 
-> **Stato (2026-12-04):** Fasi 0–6 implementate. Pipeline in produzione su GitHub Actions; app testata su Android (OnePlus, Android 15). Lo scanner e il browser integrato vanno ancora provati sul dispositivo reale. I trend di prezzo si popolano man mano che la pipeline accumula storico.
+> **Stato (2026-12-04):** Fasi 0–6 implementate. Pipeline in produzione su GitHub Actions; app testata su Android (OnePlus, Android 15). Scanner e browser integrato verificati sul dispositivo (lo scanner in release richiede le regole R8 `-keep` per ML Kit in `android/app/proguard-rules.pro`). I trend di prezzo si popolano man mano che la pipeline accumula storico.
 >
 > **Scelte di implementazione rilevanti:**
 > * La scheda carta è registrata in ogni tab (`/<tab>/card/:id`) per non cambiare tab quando la si apre; partita, scanner e browser sono rotte a tutto schermo fuori dalla barra di navigazione.
