@@ -677,6 +677,219 @@ class AppLocalizationsEn extends AppLocalizations {
   String get colorSources => 'Sources (lands)';
 
   @override
+  String get counterPoison => 'Poison';
+
+  @override
+  String get counterCommanderTax => 'Commander tax';
+
+  @override
+  String get counterEnergy => 'Energy';
+
+  @override
+  String get counterExperience => 'Experience';
+
+  @override
+  String get counterRad => 'Rad';
+
+  @override
+  String get counterStorm => 'Storm';
+
+  @override
+  String get counters => 'Counters';
+
+  @override
+  String get commanderDamage => 'Commander damage';
+
+  @override
+  String get commanderDamageHint =>
+      'Track damage taken from each commander (21 = loss)';
+
+  @override
+  String commanderDamageFrom(String name) {
+    return 'From $name';
+  }
+
+  @override
+  String get commanderDamageLethal => '21 or more: defeated';
+
+  @override
+  String get gameStatus => 'Game status';
+
+  @override
+  String get monarch => 'Monarch';
+
+  @override
+  String get initiative => 'Initiative';
+
+  @override
+  String get lethal => 'Lethal';
+
+  @override
+  String get rollDie => 'Roll a die';
+
+  @override
+  String get flipCoin => 'Flip a coin';
+
+  @override
+  String get coinHeads => 'Heads';
+
+  @override
+  String get coinTails => 'Tails';
+
+  @override
+  String get firstPlayer => 'Who goes first?';
+
+  @override
+  String get dayNightStart => 'Enable day/night';
+
+  @override
+  String get dayNightIsDay => 'It\'s day · tap for night';
+
+  @override
+  String get dayNightIsNight => 'It\'s night · tap for day';
+
+  @override
+  String get undo => 'Undo last action';
+
+  @override
+  String get restartGame => 'Restart';
+
+  @override
+  String get restartGameConfirm =>
+      'Reset everyone to starting life and clear counters?';
+
+  @override
+  String get endGame => 'End game';
+
+  @override
+  String get endGameConfirm => 'End the current game?';
+
+  @override
+  String playerN(int n) {
+    return 'Player $n';
+  }
+
+  @override
+  String get startingLife => 'Starting life';
+
+  @override
+  String get custom => 'Other';
+
+  @override
+  String get gameInProgress => 'Game in progress';
+
+  @override
+  String playersCount(int count) {
+    return '$count players';
+  }
+
+  @override
+  String startedAt(String time) {
+    return 'started at $time';
+  }
+
+  @override
+  String get resumeGame => 'Resume game';
+
+  @override
+  String get playersLabel => 'Players';
+
+  @override
+  String get startGame => 'Start game';
+
+  @override
+  String get newGame => 'New game';
+
+  @override
+  String get lifetapHelp =>
+      'In game: tap the left or right half of a player for −1/+1, hold for repeated ±5. The «…» button opens counters, commander damage, monarch and initiative. The center button opens dice, coin, day/night and undo; hold it to exit (the game stays saved).';
+
+  @override
+  String get trendWinners => 'Winners';
+
+  @override
+  String get trendLosers => 'Losers';
+
+  @override
+  String get trend24h => '24 hours';
+
+  @override
+  String get trend7d => '7 days';
+
+  @override
+  String get trend30d => '30 days';
+
+  @override
+  String get trendNoData =>
+      'Price history is still building up: the first trends will appear after a couple of daily catalog updates.';
+
+  @override
+  String get trendEmpty => 'No changes with these filters.';
+
+  @override
+  String get moreTrendsHint =>
+      'Cards rising and falling the most on Cardmarket';
+
+  @override
+  String get moreWebHubHint =>
+      'EDHREC, Moxfield, Cardmarket and more in the built-in browser';
+
+  @override
+  String get moreSettingsHint => 'Theme, languages, catalog and backup';
+
+  @override
+  String get siteEdhrec => 'Commander stats and recommendations';
+
+  @override
+  String get siteMoxfield => 'Deckbuilder and community decks';
+
+  @override
+  String get siteArchidekt => 'Visual deckbuilder';
+
+  @override
+  String get siteGoldfish => 'Metagame and prices';
+
+  @override
+  String get siteCardmarket => 'Buy and sell cards in Europe';
+
+  @override
+  String get siteCardtrader => 'Card marketplace';
+
+  @override
+  String get siteScryfall => 'Advanced card search';
+
+  @override
+  String get copyUrl => 'Copy link';
+
+  @override
+  String get urlCopied => 'Link copied';
+
+  @override
+  String get openInBrowser => 'Open in browser';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get scanner => 'Card scanner';
+
+  @override
+  String get scannerHint =>
+      'Recognize a card with the camera and add it right away';
+
+  @override
+  String get scannerInstructions =>
+      'Frame the card inside the box. For recent cards the set code and number at the bottom left are enough.';
+
+  @override
+  String cameraError(String error) {
+    return 'Camera unavailable: $error';
+  }
+
+  @override
+  String get scanAgain => 'Scan again';
+
+  @override
   String get importCsv => 'Import CSV (Moxfield, ManaBox…)';
 
   @override

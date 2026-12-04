@@ -83,7 +83,16 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final loading = shown != query;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.navSearch)),
+      appBar: AppBar(
+        title: Text(l10n.navSearch),
+        actions: [
+          IconButton(
+            tooltip: l10n.scanner,
+            onPressed: () => context.push(Routes.scanner),
+            icon: const Icon(Icons.document_scanner_outlined),
+          ),
+        ],
+      ),
       body: Column(
         children: [
           Padding(

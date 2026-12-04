@@ -27,8 +27,11 @@ Questo file contiene le specifiche architetturali, funzionali e di design per lo
 * **Immagini:** `cached_network_image` (cache su disco delle immagini Scryfall).
 * **Navigazione:** `go_router` con `StatefulShellRoute` (Bottom Navigation Bar persistente).
 * **Preferenze utente:** `shared_preferences` (lingua UI, lingua dati, tema, soglie trend).
-* **WebView In-App:** `flutter_inappwebview`.
-* **Camera & OCR (Fase Finale):** `camera` + `google_mlkit_text_recognition` (on-device, gratuito).
+* **WebView In-App:** `webview_flutter` (pacchetto ufficiale, più leggero di `flutter_inappwebview` e sufficiente per il browser integrato).
+* **Camera & OCR (Fase Finale):** `camera` + `google_mlkit_text_recognition` (on-device, gratuito). Lo scanner scatta foto a intervalli (`takePicture`) invece di elaborare lo stream video: più lento di qualche centinaio di ms ma robusto su tutti i dispositivi (rotazione e formato gestiti da ML Kit).
+* **Altro:** `wakelock_plus` (schermo acceso in partita), `share_plus` + `file_picker` (backup e CSV), `url_launcher`.
+* **Material:** da Flutter 3.47 Material è il pacchetto separato `material_ui` (import `package:material_ui/material_ui.dart`).
+* **Provider:** i provider che restituiscono tipi generati da Drift sono scritti a mano (`StreamProvider`/`FutureProvider`), perché `riverpod_generator` non risolve i tipi generati nello stesso passaggio di build.
 
 ### Data Pipeline (GitHub Actions)
 * **Linguaggio:** Python 3.12, librerie: `ijson` (parsing JSON in streaming, memoria costante), `requests`, `sqlite3` (stdlib).
@@ -302,6 +305,14 @@ I riferimenti al catalogo sono "leggeri" (nessuna FK tra i due file): `scryfall_
 ## 9. Roadmap di Sviluppo Incrementale
 
 Sviluppa il progetto seguendo rigorosamente queste fasi, verificando che ogni fase compili senza errori, abbia test sulle parti logiche e sia fluida prima di passare alla successiva:
+
+> **Stato (2026-12-04):** Fasi 0–6 implementate. Pipeline in produzione su GitHub Actions; app testata su Android (OnePlus, Android 15). Lo scanner e il browser integrato vanno ancora provati sul dispositivo reale. I trend di prezzo si popolano man mano che la pipeline accumula storico.
+>
+> **Scelte di implementazione rilevanti:**
+> * La scheda carta è registrata in ogni tab (`/<tab>/card/:id`) per non cambiare tab quando la si apre; partita, scanner e browser sono rotte a tutto schermo fuori dalla barra di navigazione.
+> * La partita in corso è salvata nelle preferenze (JSON) e sopravvive alla chiusura dell'app; annulla fino a 50 azioni.
+> * Contatori del Lifetap estensibili tramite il registry `kPlayerCounters` (`lib/features/lifetap/model/counters.dart`).
+> * CSV collezione: import di Moxfield/ManaBox (per Scryfall ID, set+numero o nome), export in formato Moxfield con colonna aggiuntiva `Scryfall ID`.
 
 * **Fase 0 — Data Pipeline (da mettere in produzione per prima):**
   * Package Python `pipeline/mtgcatalog` (streaming `ijson` in un'unica passata, schema `pipeline/schema.sql`, traduzioni IT, FTS5, `history.db`, `price_trends`).

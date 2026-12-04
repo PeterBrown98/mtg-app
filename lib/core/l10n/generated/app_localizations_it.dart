@@ -678,6 +678,219 @@ class AppLocalizationsIt extends AppLocalizations {
   String get colorSources => 'Fonti (terre)';
 
   @override
+  String get counterPoison => 'Veleno';
+
+  @override
+  String get counterCommanderTax => 'Tassa del comandante';
+
+  @override
+  String get counterEnergy => 'Energia';
+
+  @override
+  String get counterExperience => 'Esperienza';
+
+  @override
+  String get counterRad => 'Radiazioni';
+
+  @override
+  String get counterStorm => 'Tempesta';
+
+  @override
+  String get counters => 'Contatori';
+
+  @override
+  String get commanderDamage => 'Danni da comandante';
+
+  @override
+  String get commanderDamageHint =>
+      'Traccia i danni ricevuti da ogni comandante (21 = sconfitta)';
+
+  @override
+  String commanderDamageFrom(String name) {
+    return 'Da $name';
+  }
+
+  @override
+  String get commanderDamageLethal => '21 o più: sconfitto';
+
+  @override
+  String get gameStatus => 'Stato della partita';
+
+  @override
+  String get monarch => 'Monarca';
+
+  @override
+  String get initiative => 'Iniziativa';
+
+  @override
+  String get lethal => 'Letale';
+
+  @override
+  String get rollDie => 'Tira un dado';
+
+  @override
+  String get flipCoin => 'Lancia una moneta';
+
+  @override
+  String get coinHeads => 'Testa';
+
+  @override
+  String get coinTails => 'Croce';
+
+  @override
+  String get firstPlayer => 'Chi inizia?';
+
+  @override
+  String get dayNightStart => 'Attiva giorno/notte';
+
+  @override
+  String get dayNightIsDay => 'È giorno · tocca per la notte';
+
+  @override
+  String get dayNightIsNight => 'È notte · tocca per il giorno';
+
+  @override
+  String get undo => 'Annulla ultima azione';
+
+  @override
+  String get restartGame => 'Ricomincia';
+
+  @override
+  String get restartGameConfirm =>
+      'Riportare tutti ai punti vita iniziali e azzerare i contatori?';
+
+  @override
+  String get endGame => 'Termina partita';
+
+  @override
+  String get endGameConfirm => 'Terminare la partita in corso?';
+
+  @override
+  String playerN(int n) {
+    return 'Giocatore $n';
+  }
+
+  @override
+  String get startingLife => 'Punti vita iniziali';
+
+  @override
+  String get custom => 'Altro';
+
+  @override
+  String get gameInProgress => 'Partita in corso';
+
+  @override
+  String playersCount(int count) {
+    return '$count giocatori';
+  }
+
+  @override
+  String startedAt(String time) {
+    return 'iniziata alle $time';
+  }
+
+  @override
+  String get resumeGame => 'Riprendi partita';
+
+  @override
+  String get playersLabel => 'Giocatori';
+
+  @override
+  String get startGame => 'Inizia partita';
+
+  @override
+  String get newGame => 'Nuova partita';
+
+  @override
+  String get lifetapHelp =>
+      'In partita: tocca la metà sinistra o destra di un giocatore per −1/+1, tieni premuto per ±5 ripetuto. Il pulsante «…» apre contatori, danni da comandante, monarca e iniziativa. Il pulsante centrale apre dadi, moneta, giorno/notte e annulla; tienilo premuto per uscire (la partita resta salvata).';
+
+  @override
+  String get trendWinners => 'Rialzi';
+
+  @override
+  String get trendLosers => 'Ribassi';
+
+  @override
+  String get trend24h => '24 ore';
+
+  @override
+  String get trend7d => '7 giorni';
+
+  @override
+  String get trend30d => '30 giorni';
+
+  @override
+  String get trendNoData =>
+      'Lo storico dei prezzi si sta accumulando: i primi trend compariranno dopo un paio di aggiornamenti giornalieri del catalogo.';
+
+  @override
+  String get trendEmpty => 'Nessuna variazione con questi filtri.';
+
+  @override
+  String get moreTrendsHint =>
+      'Le carte che salgono e scendono di più su Cardmarket';
+
+  @override
+  String get moreWebHubHint =>
+      'EDHREC, Moxfield, Cardmarket e altri nel browser integrato';
+
+  @override
+  String get moreSettingsHint => 'Tema, lingue, catalogo e backup';
+
+  @override
+  String get siteEdhrec => 'Statistiche e consigli per Commander';
+
+  @override
+  String get siteMoxfield => 'Deckbuilder e mazzi della community';
+
+  @override
+  String get siteArchidekt => 'Deckbuilder visuale';
+
+  @override
+  String get siteGoldfish => 'Metagame e prezzi';
+
+  @override
+  String get siteCardmarket => 'Compravendita carte in Europa';
+
+  @override
+  String get siteCardtrader => 'Marketplace di carte';
+
+  @override
+  String get siteScryfall => 'Ricerca carte avanzata';
+
+  @override
+  String get copyUrl => 'Copia link';
+
+  @override
+  String get urlCopied => 'Link copiato';
+
+  @override
+  String get openInBrowser => 'Apri nel browser';
+
+  @override
+  String get close => 'Chiudi';
+
+  @override
+  String get scanner => 'Scanner carte';
+
+  @override
+  String get scannerHint =>
+      'Riconosci una carta con la fotocamera e aggiungila subito';
+
+  @override
+  String get scannerInstructions =>
+      'Inquadra la carta nel riquadro. Per le carte recenti bastano il codice del set e il numero in basso a sinistra.';
+
+  @override
+  String cameraError(String error) {
+    return 'Fotocamera non disponibile: $error';
+  }
+
+  @override
+  String get scanAgain => 'Scansiona ancora';
+
+  @override
   String get importCsv => 'Importa CSV (Moxfield, ManaBox…)';
 
   @override

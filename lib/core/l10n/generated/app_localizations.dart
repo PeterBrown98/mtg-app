@@ -1184,6 +1184,396 @@ abstract class AppLocalizations {
   /// **'Fonti (terre)'**
   String get colorSources;
 
+  /// No description provided for @counterPoison.
+  ///
+  /// In it, this message translates to:
+  /// **'Veleno'**
+  String get counterPoison;
+
+  /// No description provided for @counterCommanderTax.
+  ///
+  /// In it, this message translates to:
+  /// **'Tassa del comandante'**
+  String get counterCommanderTax;
+
+  /// No description provided for @counterEnergy.
+  ///
+  /// In it, this message translates to:
+  /// **'Energia'**
+  String get counterEnergy;
+
+  /// No description provided for @counterExperience.
+  ///
+  /// In it, this message translates to:
+  /// **'Esperienza'**
+  String get counterExperience;
+
+  /// No description provided for @counterRad.
+  ///
+  /// In it, this message translates to:
+  /// **'Radiazioni'**
+  String get counterRad;
+
+  /// No description provided for @counterStorm.
+  ///
+  /// In it, this message translates to:
+  /// **'Tempesta'**
+  String get counterStorm;
+
+  /// No description provided for @counters.
+  ///
+  /// In it, this message translates to:
+  /// **'Contatori'**
+  String get counters;
+
+  /// No description provided for @commanderDamage.
+  ///
+  /// In it, this message translates to:
+  /// **'Danni da comandante'**
+  String get commanderDamage;
+
+  /// No description provided for @commanderDamageHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Traccia i danni ricevuti da ogni comandante (21 = sconfitta)'**
+  String get commanderDamageHint;
+
+  /// No description provided for @commanderDamageFrom.
+  ///
+  /// In it, this message translates to:
+  /// **'Da {name}'**
+  String commanderDamageFrom(String name);
+
+  /// No description provided for @commanderDamageLethal.
+  ///
+  /// In it, this message translates to:
+  /// **'21 o più: sconfitto'**
+  String get commanderDamageLethal;
+
+  /// No description provided for @gameStatus.
+  ///
+  /// In it, this message translates to:
+  /// **'Stato della partita'**
+  String get gameStatus;
+
+  /// No description provided for @monarch.
+  ///
+  /// In it, this message translates to:
+  /// **'Monarca'**
+  String get monarch;
+
+  /// No description provided for @initiative.
+  ///
+  /// In it, this message translates to:
+  /// **'Iniziativa'**
+  String get initiative;
+
+  /// No description provided for @lethal.
+  ///
+  /// In it, this message translates to:
+  /// **'Letale'**
+  String get lethal;
+
+  /// No description provided for @rollDie.
+  ///
+  /// In it, this message translates to:
+  /// **'Tira un dado'**
+  String get rollDie;
+
+  /// No description provided for @flipCoin.
+  ///
+  /// In it, this message translates to:
+  /// **'Lancia una moneta'**
+  String get flipCoin;
+
+  /// No description provided for @coinHeads.
+  ///
+  /// In it, this message translates to:
+  /// **'Testa'**
+  String get coinHeads;
+
+  /// No description provided for @coinTails.
+  ///
+  /// In it, this message translates to:
+  /// **'Croce'**
+  String get coinTails;
+
+  /// No description provided for @firstPlayer.
+  ///
+  /// In it, this message translates to:
+  /// **'Chi inizia?'**
+  String get firstPlayer;
+
+  /// No description provided for @dayNightStart.
+  ///
+  /// In it, this message translates to:
+  /// **'Attiva giorno/notte'**
+  String get dayNightStart;
+
+  /// No description provided for @dayNightIsDay.
+  ///
+  /// In it, this message translates to:
+  /// **'È giorno · tocca per la notte'**
+  String get dayNightIsDay;
+
+  /// No description provided for @dayNightIsNight.
+  ///
+  /// In it, this message translates to:
+  /// **'È notte · tocca per il giorno'**
+  String get dayNightIsNight;
+
+  /// No description provided for @undo.
+  ///
+  /// In it, this message translates to:
+  /// **'Annulla ultima azione'**
+  String get undo;
+
+  /// No description provided for @restartGame.
+  ///
+  /// In it, this message translates to:
+  /// **'Ricomincia'**
+  String get restartGame;
+
+  /// No description provided for @restartGameConfirm.
+  ///
+  /// In it, this message translates to:
+  /// **'Riportare tutti ai punti vita iniziali e azzerare i contatori?'**
+  String get restartGameConfirm;
+
+  /// No description provided for @endGame.
+  ///
+  /// In it, this message translates to:
+  /// **'Termina partita'**
+  String get endGame;
+
+  /// No description provided for @endGameConfirm.
+  ///
+  /// In it, this message translates to:
+  /// **'Terminare la partita in corso?'**
+  String get endGameConfirm;
+
+  /// No description provided for @playerN.
+  ///
+  /// In it, this message translates to:
+  /// **'Giocatore {n}'**
+  String playerN(int n);
+
+  /// No description provided for @startingLife.
+  ///
+  /// In it, this message translates to:
+  /// **'Punti vita iniziali'**
+  String get startingLife;
+
+  /// No description provided for @custom.
+  ///
+  /// In it, this message translates to:
+  /// **'Altro'**
+  String get custom;
+
+  /// No description provided for @gameInProgress.
+  ///
+  /// In it, this message translates to:
+  /// **'Partita in corso'**
+  String get gameInProgress;
+
+  /// No description provided for @playersCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{count} giocatori'**
+  String playersCount(int count);
+
+  /// No description provided for @startedAt.
+  ///
+  /// In it, this message translates to:
+  /// **'iniziata alle {time}'**
+  String startedAt(String time);
+
+  /// No description provided for @resumeGame.
+  ///
+  /// In it, this message translates to:
+  /// **'Riprendi partita'**
+  String get resumeGame;
+
+  /// No description provided for @playersLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Giocatori'**
+  String get playersLabel;
+
+  /// No description provided for @startGame.
+  ///
+  /// In it, this message translates to:
+  /// **'Inizia partita'**
+  String get startGame;
+
+  /// No description provided for @newGame.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuova partita'**
+  String get newGame;
+
+  /// No description provided for @lifetapHelp.
+  ///
+  /// In it, this message translates to:
+  /// **'In partita: tocca la metà sinistra o destra di un giocatore per −1/+1, tieni premuto per ±5 ripetuto. Il pulsante «…» apre contatori, danni da comandante, monarca e iniziativa. Il pulsante centrale apre dadi, moneta, giorno/notte e annulla; tienilo premuto per uscire (la partita resta salvata).'**
+  String get lifetapHelp;
+
+  /// No description provided for @trendWinners.
+  ///
+  /// In it, this message translates to:
+  /// **'Rialzi'**
+  String get trendWinners;
+
+  /// No description provided for @trendLosers.
+  ///
+  /// In it, this message translates to:
+  /// **'Ribassi'**
+  String get trendLosers;
+
+  /// No description provided for @trend24h.
+  ///
+  /// In it, this message translates to:
+  /// **'24 ore'**
+  String get trend24h;
+
+  /// No description provided for @trend7d.
+  ///
+  /// In it, this message translates to:
+  /// **'7 giorni'**
+  String get trend7d;
+
+  /// No description provided for @trend30d.
+  ///
+  /// In it, this message translates to:
+  /// **'30 giorni'**
+  String get trend30d;
+
+  /// No description provided for @trendNoData.
+  ///
+  /// In it, this message translates to:
+  /// **'Lo storico dei prezzi si sta accumulando: i primi trend compariranno dopo un paio di aggiornamenti giornalieri del catalogo.'**
+  String get trendNoData;
+
+  /// No description provided for @trendEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna variazione con questi filtri.'**
+  String get trendEmpty;
+
+  /// No description provided for @moreTrendsHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Le carte che salgono e scendono di più su Cardmarket'**
+  String get moreTrendsHint;
+
+  /// No description provided for @moreWebHubHint.
+  ///
+  /// In it, this message translates to:
+  /// **'EDHREC, Moxfield, Cardmarket e altri nel browser integrato'**
+  String get moreWebHubHint;
+
+  /// No description provided for @moreSettingsHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Tema, lingue, catalogo e backup'**
+  String get moreSettingsHint;
+
+  /// No description provided for @siteEdhrec.
+  ///
+  /// In it, this message translates to:
+  /// **'Statistiche e consigli per Commander'**
+  String get siteEdhrec;
+
+  /// No description provided for @siteMoxfield.
+  ///
+  /// In it, this message translates to:
+  /// **'Deckbuilder e mazzi della community'**
+  String get siteMoxfield;
+
+  /// No description provided for @siteArchidekt.
+  ///
+  /// In it, this message translates to:
+  /// **'Deckbuilder visuale'**
+  String get siteArchidekt;
+
+  /// No description provided for @siteGoldfish.
+  ///
+  /// In it, this message translates to:
+  /// **'Metagame e prezzi'**
+  String get siteGoldfish;
+
+  /// No description provided for @siteCardmarket.
+  ///
+  /// In it, this message translates to:
+  /// **'Compravendita carte in Europa'**
+  String get siteCardmarket;
+
+  /// No description provided for @siteCardtrader.
+  ///
+  /// In it, this message translates to:
+  /// **'Marketplace di carte'**
+  String get siteCardtrader;
+
+  /// No description provided for @siteScryfall.
+  ///
+  /// In it, this message translates to:
+  /// **'Ricerca carte avanzata'**
+  String get siteScryfall;
+
+  /// No description provided for @copyUrl.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia link'**
+  String get copyUrl;
+
+  /// No description provided for @urlCopied.
+  ///
+  /// In it, this message translates to:
+  /// **'Link copiato'**
+  String get urlCopied;
+
+  /// No description provided for @openInBrowser.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri nel browser'**
+  String get openInBrowser;
+
+  /// No description provided for @close.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiudi'**
+  String get close;
+
+  /// No description provided for @scanner.
+  ///
+  /// In it, this message translates to:
+  /// **'Scanner carte'**
+  String get scanner;
+
+  /// No description provided for @scannerHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Riconosci una carta con la fotocamera e aggiungila subito'**
+  String get scannerHint;
+
+  /// No description provided for @scannerInstructions.
+  ///
+  /// In it, this message translates to:
+  /// **'Inquadra la carta nel riquadro. Per le carte recenti bastano il codice del set e il numero in basso a sinistra.'**
+  String get scannerInstructions;
+
+  /// No description provided for @cameraError.
+  ///
+  /// In it, this message translates to:
+  /// **'Fotocamera non disponibile: {error}'**
+  String cameraError(String error);
+
+  /// No description provided for @scanAgain.
+  ///
+  /// In it, this message translates to:
+  /// **'Scansiona ancora'**
+  String get scanAgain;
+
   /// No description provided for @importCsv.
   ///
   /// In it, this message translates to:

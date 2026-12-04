@@ -1,12 +1,13 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/database/catalog/catalog_constants.dart';
 import '../../core/database/user/user_database.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/providers.dart';
+import '../../core/router/app_router.dart';
 import '../../core/scryfall/scryfall_links.dart';
 import '../../core/settings/settings.dart';
 import '../../core/theme/app_theme.dart';
@@ -251,12 +252,8 @@ class _PricesAndActions extends ConsumerWidget {
   final PrintingWithSet selected;
   final String displayName;
 
-  Future<void> _open(BuildContext context, Uri uri) async {
-    final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!ok && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.openLinkFailed)));
-    }
-  }
+  /// Apre il link nel browser integrato.
+  void _open(BuildContext context, Uri uri) => context.push(Routes.browse(uri));
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -359,7 +356,14 @@ class _PricesAndActions extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: OutlinedButton.icon(
-                      onPressed: () => _open(context, edhrecCardUri(card.name)),
+                      // I comandanti hanno su EDHREC una pagina dedicata con le carte consigliate.
+                      onPressed: () => _open(
+                        context,
+                        card.typeLine.contains('Legendary') &&
+                                (card.typeLine.contains('Creature') || card.oracleText?.contains('can be your commander') == true)
+                            ? edhrecCommanderUri(card.name)
+                            : edhrecCardUri(card.name),
+                      ),
                       icon: const Icon(Icons.open_in_new_rounded, size: 16),
                       label: const Text('EDHREC'),
                     ),

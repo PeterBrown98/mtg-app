@@ -8,7 +8,12 @@ import '../../features/collection/collection_screen.dart';
 import '../../features/collection/list_detail_screen.dart';
 import '../../features/deckbuilder/deck_detail_screen.dart';
 import '../../features/deckbuilder/decks_screen.dart';
+import '../../features/lifetap/game_screen.dart';
 import '../../features/lifetap/lifetap_screen.dart';
+import '../../features/market_trends/trends_screen.dart';
+import '../../features/scanner/scanner_screen.dart';
+import '../../features/web_hub/browser_screen.dart';
+import '../../features/web_hub/web_hub_screen.dart';
 import '../../features/more/more_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
 import '../../features/settings/settings_screen.dart';
@@ -26,6 +31,14 @@ abstract final class Routes {
   static const lifetap = '/lifetap';
   static const more = '/more';
   static const settings = '/more/settings';
+  static const trends = '/more/trends';
+  static const webHub = '/more/web';
+  static const browser = '/browser';
+  static const game = '/game';
+  static const scanner = '/scanner';
+
+  /// Browser integrato sull'URL indicato.
+  static String browse(Uri uri) => '$browser?url=${Uri.encodeComponent(uri.toString())}';
 
   /// Scheda carta dentro la tab indicata da [base]; [printingId] seleziona la stampa iniziale.
   static String card(int oracleId, {int? printingId, String base = search}) =>
@@ -74,6 +87,13 @@ GoRouter router(Ref ref) {
     routes: [
       GoRoute(path: Routes.loading, builder: (_, _) => const _LoadingScreen()),
       GoRoute(path: Routes.onboarding, builder: (_, _) => const OnboardingScreen()),
+      // Schermate a tutto schermo, fuori dalla barra di navigazione.
+      GoRoute(path: Routes.game, builder: (_, _) => const GameScreen()),
+      GoRoute(path: Routes.scanner, builder: (_, _) => const ScannerScreen()),
+      GoRoute(
+        path: Routes.browser,
+        builder: (_, state) => BrowserScreen(initialUri: Uri.parse(state.uri.queryParameters['url'] ?? 'https://scryfall.com')),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell),
         branches: [
@@ -118,7 +138,10 @@ GoRouter router(Ref ref) {
               path: Routes.more,
               builder: (_, _) => const MoreScreen(),
               routes: [
+                _cardRoute(),
                 GoRoute(path: 'settings', builder: (_, _) => const SettingsScreen()),
+                GoRoute(path: 'trends', builder: (_, _) => const TrendsScreen()),
+                GoRoute(path: 'web', builder: (_, _) => const WebHubScreen()),
               ],
             ),
           ]),
