@@ -47,10 +47,40 @@ Future<void> playPhrase(WidgetRef ref, Player player, {String? text, String? aud
     if (await file.exists()) return voice.playFile(file);
   }
   if (text != null && text.trim().isNotEmpty) {
-    final language = ref.read(settingsProvider).uiLanguage == AppLanguage.en ? 'en-US' : 'it-IT';
-    await voice.speak(text, pitch: player.ttsPitch, rate: player.ttsRate, language: language);
+    await voice.speak(
+      text,
+      pitch: player.ttsPitch,
+      rate: player.ttsRate,
+      language: ttsLanguage(ref.read(settingsProvider)),
+      voice: player.ttsVoice ?? ref.read(defaultVoiceProvider),
+    );
   }
 }
 
 /// File di un giocatore, o null se il nome è assente.
 File? mediaFile(WidgetRef ref, String? name) => name == null ? null : ref.read(mediaStoreProvider).file(name);
+
+/// Lingua della sintesi vocale: quella dell'interfaccia.
+String ttsLanguage(AppSettings settings) => settings.uiLanguage == AppLanguage.en ? 'en-US' : 'it-IT';
+
+/// Voci installate sul telefono per la lingua dell'interfaccia.
+final ttsVoicesProvider = FutureProvider.autoDispose<List<TtsVoice>>((ref) {
+  final language = ttsLanguage(ref.watch(settingsProvider)).split('-').first;
+  return ref.read(voiceProvider).voices(language);
+});
+
+/// Voce usata per i giocatori che non ne hanno scelta una (null = predefinita del telefono).
+final defaultVoiceProvider = NotifierProvider<DefaultVoice, String?>(DefaultVoice.new);
+
+class DefaultVoice extends Notifier<String?> {
+  static const _key = 'voice.default';
+
+  @override
+  String? build() => ref.watch(sharedPreferencesProvider).getString(_key);
+
+  Future<void> set(String? name) async {
+    state = name;
+    final prefs = ref.read(sharedPreferencesProvider);
+    name == null ? await prefs.remove(_key) : await prefs.setString(_key, name);
+  }
+}

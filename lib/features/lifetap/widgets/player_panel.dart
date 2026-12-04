@@ -9,6 +9,7 @@ import '../../../shared/widgets/card_image.dart';
 import '../../players/widgets/player_visuals.dart';
 import '../model/counters.dart';
 import '../model/game_state.dart';
+import '../reactions/reaction_engine.dart';
 
 /// Colori dei giocatori: toni saturi ma scuri, leggibili con testo bianco.
 const List<Color> kPlayerColors = [
@@ -51,6 +52,8 @@ class PlayerPanel extends StatefulWidget {
     this.onStartTurn,
     this.drag,
     this.dropHighlight = false,
+    this.reaction,
+    this.onDismissReaction,
   });
 
   final PlayerState player;
@@ -75,6 +78,10 @@ class PlayerPanel extends StatefulWidget {
 
   /// Un ritratto viene trascinato sopra questo pannello.
   final bool dropHighlight;
+
+  /// Reazione di questo giocatore da mostrare (nuvoletta con faccia e frase).
+  final Reaction? reaction;
+  final VoidCallback? onDismissReaction;
 
   @override
   State<PlayerPanel> createState() => _PlayerPanelState();
@@ -310,6 +317,32 @@ class _PlayerPanelState extends State<PlayerPanel> {
               ],
             ),
           ),
+          // Reazione: nuvoletta con faccia e frase, dentro il box di chi parla.
+          Positioned(
+            left: 10,
+            right: 10,
+            bottom: 50,
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 250),
+              transitionBuilder: (child, animation) => FadeTransition(
+                opacity: animation,
+                child: ScaleTransition(
+                  scale: Tween(begin: 0.85, end: 1.0).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutBack)),
+                  alignment: Alignment.bottomCenter,
+                  child: child,
+                ),
+              ),
+              child: widget.reaction == null
+                  ? const SizedBox.shrink()
+                  : Center(
+                      key: ValueKey(widget.reaction),
+                      child: GestureDetector(
+                        onTap: widget.onDismissReaction,
+                        child: _ReactionBubble(reaction: widget.reaction!, color: base),
+                      ),
+                    ),
+            ),
+          ),
         ],
       ),
     );
@@ -425,4 +458,79 @@ class _CounterChip extends StatelessWidget {
           Text('$value', style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700).tabular),
         ]),
       );
+}
+
+/// Reazione minimal: faccia rotonda con anello colorato e nuvoletta con la frase.
+class _ReactionBubble extends StatelessWidget {
+  const _ReactionBubble({required this.reaction, required this.color});
+  final Reaction reaction;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final text = reaction.phrase?.body?.trim() ?? '';
+    const face = 60.0;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: face,
+          height: face,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white, width: 2),
+            boxShadow: [BoxShadow(color: color.withValues(alpha: 0.9), blurRadius: 14)],
+          ),
+          child: ClipOval(
+            child: reaction.imageFile != null
+                ? MediaImage(reaction.imageFile, cacheWidth: 200)
+                : FittedBox(child: PlayerAvatar.of(reaction.profile, size: face)),
+          ),
+        ),
+        if (text.isNotEmpty) ...[
+          const SizedBox(width: 8),
+          Flexible(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: 0.62),
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(4),
+                  topRight: Radius.circular(16),
+                  bottomLeft: Radius.circular(16),
+                  bottomRight: Radius.circular(16),
+                ),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(reaction.moment.icon, size: 11, color: Colors.white60),
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Text(
+                        reaction.moment.label(l10n),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Colors.white60, fontSize: 11, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ]),
+                  const SizedBox(height: 2),
+                  Text(
+                    text,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600, height: 1.25),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
 }

@@ -782,7 +782,7 @@
   "linkedImageHint": "Aggiungi immagini nella scheda Immagini per poterle abbinare.",
   "none": "Nessuna",
   "playerVoice": "Voce",
-  "playerVoiceHint": "Tono e velocità con cui la voce del telefono legge le sue frasi.",
+  "playerVoiceHint": "Voce, tono e velocità con cui il telefono legge le sue frasi.",
   "voicePitch": "Tono",
   "voiceRate": "Velocità",
   "voiceTestText": "Frase di prova",
@@ -863,5 +863,23 @@
     }
   },
   "nearDeathThreshold": "Soglia \"vicino alla morte\"",
-  "thresholdAuto": "Automatica"
+  "thresholdAuto": "Automatica",
+  "voiceNamed": "Voce {code}",
+  "@voiceNamed": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceMale": "maschile",
+  "voiceFemale": "femminile",
+  "voiceOffline": "offline",
+  "voiceOnline": "serve internet",
+  "voicesUnavailable": "Nessuna voce trovata per questa lingua.",
+  "voicesInstallHint": "Altre voci: Impostazioni Android → Sintesi vocale → Servizi vocali di Google → Installa dati vocali → Italiano.",
+  "voiceUseDefault": "Voce predefinita dell'app",
+  "voicePhoneDefault": "Voce del telefono",
+  "defaultVoice": "Voce predefinita",
+  "defaultVoiceHint": "Usata dai giocatori che non hanno scelto una voce"
 }

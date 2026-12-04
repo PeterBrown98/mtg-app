@@ -14,6 +14,8 @@ import '../../shared/widgets/user_dialogs.dart';
 import '../../core/settings/settings.dart';
 import '../../core/theme/app_theme.dart';
 import '../lifetap/reactions/reaction_engine.dart';
+import '../players/player_providers.dart';
+import '../players/widgets/voice_picker.dart';
 import '../lifetap/reactions/reaction_settings.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -291,6 +293,19 @@ class _ReactionsSection extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
           child: Text(l10n.reactionsHint, style: TextStyle(color: muted, fontSize: 13)),
         ),
+        ListTile(
+          leading: const Icon(Icons.record_voice_over_outlined),
+          title: Text(l10n.defaultVoice),
+          subtitle: Text(l10n.defaultVoiceHint),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () => showModalBottomSheet<void>(
+            context: context,
+            isScrollControlled: true,
+            useSafeArea: true,
+            showDragHandle: true,
+            builder: (_) => const _DefaultVoiceSheet(),
+          ),
+        ),
         _LabeledControl(
           label: l10n.reactionFrequency,
           child: chips(
@@ -325,6 +340,37 @@ class _ReactionsSection extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _DefaultVoiceSheet extends ConsumerWidget {
+  const _DefaultVoiceSheet();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l10n.defaultVoice, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 4),
+          Text(l10n.defaultVoiceHint, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 13)),
+          const SizedBox(height: 8),
+          VoicePickerList(
+            selected: ref.watch(defaultVoiceProvider),
+            noneLabel: l10n.voicePhoneDefault,
+            onSelected: (v) => ref.read(defaultVoiceProvider.notifier).set(v),
+            onPreview: (v) => ref.read(voiceProvider).speak(
+                  l10n.voiceSample,
+                  language: ttsLanguage(ref.read(settingsProvider)),
+                  voice: v,
+                ),
+          ),
+        ],
+      ),
     );
   }
 }

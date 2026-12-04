@@ -83,6 +83,7 @@ extension UserBackup on UserDatabase {
             'color_index': p.colorIndex,
             'tts_pitch': p.ttsPitch,
             'tts_rate': p.ttsRate,
+            'tts_voice': p.ttsVoice,
             'created_at': iso(p.createdAt),
             'decks': [
               for (final d in allPlayerDecks.where((d) => d.playerId == p.id))
@@ -219,6 +220,7 @@ extension UserBackup on UserDatabase {
           colorIndex: Value(p['color_index'] as int? ?? 0),
           ttsPitch: Value((p['tts_pitch'] as num? ?? 1).toDouble()),
           ttsRate: Value((p['tts_rate'] as num? ?? 0.5).toDouble()),
+          ttsVoice: Value(p['tts_voice'] as String?),
           createdAt: Value(date(p['created_at'])),
         ));
         for (final d in (p['decks'] as List? ?? const []).cast<Map<String, Object?>>()) {

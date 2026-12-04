@@ -2273,7 +2273,7 @@ abstract class AppLocalizations {
   /// No description provided for @playerVoiceHint.
   ///
   /// In it, this message translates to:
-  /// **'Tono e velocità con cui la voce del telefono legge le sue frasi.'**
+  /// **'Voce, tono e velocità con cui il telefono legge le sue frasi.'**
   String get playerVoiceHint;
 
   /// No description provided for @voicePitch.
@@ -2575,6 +2575,72 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Automatica'**
   String get thresholdAuto;
+
+  /// No description provided for @voiceNamed.
+  ///
+  /// In it, this message translates to:
+  /// **'Voce {code}'**
+  String voiceNamed(String code);
+
+  /// No description provided for @voiceMale.
+  ///
+  /// In it, this message translates to:
+  /// **'maschile'**
+  String get voiceMale;
+
+  /// No description provided for @voiceFemale.
+  ///
+  /// In it, this message translates to:
+  /// **'femminile'**
+  String get voiceFemale;
+
+  /// No description provided for @voiceOffline.
+  ///
+  /// In it, this message translates to:
+  /// **'offline'**
+  String get voiceOffline;
+
+  /// No description provided for @voiceOnline.
+  ///
+  /// In it, this message translates to:
+  /// **'serve internet'**
+  String get voiceOnline;
+
+  /// No description provided for @voicesUnavailable.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna voce trovata per questa lingua.'**
+  String get voicesUnavailable;
+
+  /// No description provided for @voicesInstallHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Altre voci: Impostazioni Android → Sintesi vocale → Servizi vocali di Google → Installa dati vocali → Italiano.'**
+  String get voicesInstallHint;
+
+  /// No description provided for @voiceUseDefault.
+  ///
+  /// In it, this message translates to:
+  /// **'Voce predefinita dell\'app'**
+  String get voiceUseDefault;
+
+  /// No description provided for @voicePhoneDefault.
+  ///
+  /// In it, this message translates to:
+  /// **'Voce del telefono'**
+  String get voicePhoneDefault;
+
+  /// No description provided for @defaultVoice.
+  ///
+  /// In it, this message translates to:
+  /// **'Voce predefinita'**
+  String get defaultVoice;
+
+  /// No description provided for @defaultVoiceHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Usata dai giocatori che non hanno scelto una voce'**
+  String get defaultVoiceHint;
 }
 
 class _AppLocalizationsDelegate

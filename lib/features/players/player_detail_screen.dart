@@ -16,6 +16,7 @@ import 'player_providers.dart';
 import 'widgets/phrase_editor.dart';
 import 'widgets/player_deck_editor.dart';
 import 'widgets/player_visuals.dart';
+import 'widgets/voice_picker.dart';
 
 /// Scheda di un giocatore: foto, nome, colore, voce; mazzi, immagini e frasi.
 class PlayerDetailScreen extends ConsumerStatefulWidget {
@@ -563,6 +564,7 @@ class _VoiceSheet extends ConsumerStatefulWidget {
 class _VoiceSheetState extends ConsumerState<_VoiceSheet> {
   late double _pitch = widget.player.ttsPitch;
   late double _rate = widget.player.ttsRate;
+  late String? _voice = widget.player.ttsVoice;
   late final _text = TextEditingController();
 
   @override
@@ -579,13 +581,19 @@ class _VoiceSheetState extends ConsumerState<_VoiceSheet> {
 
   Future<void> _save() => ref
       .read(userDatabaseProvider)
-      .updatePlayer(widget.player.id, PlayersCompanion(ttsPitch: Value(_pitch), ttsRate: Value(_rate)));
+      .updatePlayer(widget.player.id, PlayersCompanion(ttsPitch: Value(_pitch), ttsRate: Value(_rate), ttsVoice: Value(_voice)));
+
+  Future<void> _preview([String? text]) => playPhrase(
+        ref,
+        widget.player.copyWith(ttsPitch: _pitch, ttsRate: _rate, ttsVoice: Value(_voice)),
+        text: text ?? _text.text,
+      );
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
-    return Padding(
+    return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -595,6 +603,23 @@ class _VoiceSheetState extends ConsumerState<_VoiceSheet> {
           const SizedBox(height: 4),
           Text(l10n.playerVoiceHint, style: TextStyle(color: muted, fontSize: 13)),
           const SizedBox(height: 16),
+          TextField(controller: _text, decoration: InputDecoration(labelText: l10n.voiceTestText)),
+          const SizedBox(height: 12),
+          VoicePickerList(
+            selected: _voice,
+            noneLabel: l10n.voiceUseDefault,
+            onSelected: (v) {
+              setState(() => _voice = v);
+              _save();
+            },
+            onPreview: (v) {
+              final previous = _voice;
+              _voice = v;
+              _preview();
+              _voice = previous;
+            },
+          ),
+          const SizedBox(height: 12),
           Text('${l10n.voicePitch} · ${_pitch.toStringAsFixed(1)}'),
           Slider(
             value: _pitch,
@@ -614,16 +639,10 @@ class _VoiceSheetState extends ConsumerState<_VoiceSheet> {
             onChangeEnd: (_) => _save(),
           ),
           const SizedBox(height: 8),
-          TextField(controller: _text, decoration: InputDecoration(labelText: l10n.voiceTestText)),
-          const SizedBox(height: 12),
           FilledButton.icon(
             icon: const Icon(Icons.play_arrow_rounded),
             label: Text(l10n.listen),
-            onPressed: () => playPhrase(
-              ref,
-              widget.player.copyWith(ttsPitch: _pitch, ttsRate: _rate),
-              text: _text.text,
-            ),
+            onPressed: _preview,
           ),
         ],
       ),

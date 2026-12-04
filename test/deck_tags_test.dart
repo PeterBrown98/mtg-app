@@ -142,7 +142,7 @@ void main() {
     final tags = (await old.watchDeckTags().first).map((t) => t.name).toList();
     expect(tags, [...kDefaultDeckTags, 'Removal']);
     final version = await old.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 3);
+    expect(version.read<int>('user_version'), 4);
   });
 
   test('CSV mazzo: board e tag, andata e ritorno; aggiunta con tag', () async {

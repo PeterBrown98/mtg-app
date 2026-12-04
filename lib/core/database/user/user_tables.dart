@@ -117,6 +117,9 @@ class Players extends Table {
   /// Voce della sintesi vocale: tono (0,5–2) e velocità (0,1–1, 0,5 normale).
   RealColumn get ttsPitch => real().withDefault(const Constant(1.0))();
   RealColumn get ttsRate => real().withDefault(const Constant(0.5))();
+
+  /// Voce della sintesi vocale (nome della voce di sistema); null = voce predefinita.
+  TextColumn get ttsVoice => text().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
 

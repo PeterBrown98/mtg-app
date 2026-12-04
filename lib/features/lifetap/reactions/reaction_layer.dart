@@ -5,23 +5,35 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/l10n/l10n.dart';
 import '../../../core/providers.dart';
 import '../../players/data/moments.dart';
 import '../../players/player_providers.dart';
-import '../../players/widgets/player_visuals.dart';
 import '../game_controller.dart';
 import '../model/game_state.dart';
 import 'reaction_engine.dart';
 import 'reaction_settings.dart';
 
-/// Livello sopra il tavolo che osserva la partita, decide le reazioni (una alla volta,
-/// con probabilità e pausa minima) e mostra faccia + frase mentre parte la voce.
-class ReactionLayer extends ConsumerStatefulWidget {
-  const ReactionLayer({super.key, required this.quarterTurns});
+/// Reazione mostrata in questo momento (nel box di chi parla); null = nessuna.
+final currentReactionProvider = NotifierProvider<CurrentReaction, Reaction?>(CurrentReaction.new);
 
-  /// Rotazione del box di ogni posto: la reazione è orientata verso chi la "dice".
-  final Map<int, int> quarterTurns;
+class CurrentReaction extends Notifier<Reaction?> {
+  @override
+  Reaction? build() => null;
+
+  void show(Reaction r) => state = r;
+
+  /// Chiude la reazione (anche con un tocco sulla nuvoletta) e ferma la voce.
+  void dismiss() {
+    if (state == null) return;
+    state = null;
+    ref.read(voiceProvider).stop();
+  }
+}
+
+/// Osserva la partita e decide le reazioni (una alla volta, con probabilità e pausa
+/// minima). Non disegna nulla: la nuvoletta compare dentro il box di chi parla.
+class ReactionLayer extends ConsumerStatefulWidget {
+  const ReactionLayer({super.key});
 
   @override
   ConsumerState<ReactionLayer> createState() => _ReactionLayerState();
@@ -38,9 +50,6 @@ class _ReactionLayerState extends ConsumerState<ReactionLayer> {
 
   GameState? _settleStart;
   Timer? _settleTimer;
-
-  Reaction? _current;
-  int _token = 0;
 
   @override
   void initState() {
@@ -113,120 +122,30 @@ class _ReactionLayerState extends ConsumerState<ReactionLayer> {
       _seats,
       ref.read(reactionSettingsProvider),
       now: DateTime.now(),
-      busy: _current != null,
+      busy: ref.read(currentReactionProvider) != null,
     );
     if (reaction != null) _show(reaction);
   }
 
   Future<void> _show(Reaction r) async {
-    final token = ++_token;
-    HapticFeedback.heavyImpact();
-    setState(() => _current = r);
+    final current = ref.read(currentReactionProvider.notifier);
+    HapticFeedback.mediumImpact();
+    current.show(r);
     final started = DateTime.now();
     final phrase = r.phrase;
     if (phrase != null) {
       try {
         await playPhrase(ref, r.profile, text: phrase.body, audioFile: phrase.file);
       } catch (_) {
-        // Voce non disponibile: resta l'immagine con la frase scritta.
+        // Voce non disponibile: resta la nuvoletta con la frase scritta.
       }
     }
     final shown = DateTime.now().difference(started);
     const minimum = Duration(milliseconds: 2600);
-    await Future<void>.delayed(shown < minimum ? minimum - shown : const Duration(milliseconds: 700));
-    if (mounted && token == _token) setState(() => _current = null);
-  }
-
-  void _dismiss() {
-    _token++;
-    ref.read(voiceProvider).stop();
-    setState(() => _current = null);
+    await Future<void>.delayed(shown < minimum ? minimum - shown : const Duration(milliseconds: 600));
+    if (mounted && identical(ref.read(currentReactionProvider), r)) current.dismiss();
   }
 
   @override
-  Widget build(BuildContext context) {
-    final r = _current;
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 220),
-      child: r == null
-          ? const SizedBox.shrink(key: ValueKey(-1))
-          : GestureDetector(
-              key: ValueKey(_token),
-              behavior: HitTestBehavior.opaque,
-              onTap: _dismiss,
-              child: ColoredBox(
-                color: Colors.black.withValues(alpha: 0.55),
-                child: Center(
-                  child: RotatedBox(
-                    quarterTurns: widget.quarterTurns[r.seat] ?? 0,
-                    child: _ReactionCard(reaction: r),
-                  ),
-                ),
-              ),
-            ),
-    );
-  }
-}
-
-class _ReactionCard extends StatelessWidget {
-  const _ReactionCard({required this.reaction});
-  final Reaction reaction;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final profile = reaction.profile;
-    final text = reaction.phrase?.body?.trim() ?? '';
-    final color = playerColor(profile.colorIndex);
-
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 700),
-      curve: Curves.elasticOut,
-      builder: (context, t, child) => Transform.rotate(
-        angle: (1 - t) * -0.35,
-        child: Transform.scale(scale: 0.4 + 0.6 * t, child: child),
-      ),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 300),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 210,
-              height: 210,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(28),
-                border: Border.all(color: color, width: 4),
-                boxShadow: [BoxShadow(color: color.withValues(alpha: 0.7), blurRadius: 30)],
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(24),
-                child: reaction.imageFile != null
-                    ? MediaImage(reaction.imageFile, cacheWidth: 600)
-                    : FittedBox(child: PlayerAvatar.of(profile, size: 210)),
-              ),
-            ),
-            const SizedBox(height: 14),
-            Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(reaction.moment.icon, color: Colors.white70, size: 16),
-              const SizedBox(width: 6),
-              Text(
-                '${profile.name} · ${reaction.moment.label(l10n)}',
-                style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w600),
-              ),
-            ]),
-            if (text.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Text(
-                '“$text”',
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w700, height: 1.2),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }

@@ -136,4 +136,32 @@ void main() {
     expect(result.decks, 1);
     expect(await db.watchPlayers().first, isEmpty);
   });
+
+  test('migrazione v3 → v4: aggiunta la voce del giocatore, dati conservati', () async {
+    final v1 = File('test/fixtures/user_db_v1.sql').readAsStringSync();
+    final old = UserDatabase(NativeDatabase.memory(setup: (raw) {
+      for (final stmt in v1.split(';').map((s) => s.trim()).where((s) => s.isNotEmpty)) {
+        raw.execute(stmt);
+      }
+      // Tabelle come create dalla v3 (senza tts_voice).
+      raw.execute('ALTER TABLE deck_cards RENAME COLUMN category TO tags');
+      raw.execute("UPDATE deck_cards SET tags = '[]'");
+      raw.execute('CREATE TABLE deck_tags (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE, sort_order INTEGER NOT NULL DEFAULT 0)');
+      raw.execute('CREATE TABLE players (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, photo_file TEXT NULL, '
+          'color_index INTEGER NOT NULL DEFAULT 0, tts_pitch REAL NOT NULL DEFAULT 1.0, tts_rate REAL NOT NULL DEFAULT 0.5, '
+          'created_at INTEGER NOT NULL DEFAULT 0)');
+      raw.execute('CREATE TABLE player_decks (id INTEGER PRIMARY KEY AUTOINCREMENT, player_id INTEGER NOT NULL, name TEXT NOT NULL, '
+          'scryfall_uuid TEXT NULL, partner_scryfall_uuid TEXT NULL, image_file TEXT NULL, deck_id INTEGER NULL, '
+          'last_used_at INTEGER NULL, use_count INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL DEFAULT 0)');
+      raw.execute('CREATE TABLE player_media (id INTEGER PRIMARY KEY AUTOINCREMENT, player_id INTEGER NOT NULL, kind TEXT NOT NULL, '
+          "text TEXT NULL, file TEXT NULL, image_id INTEGER NULL, moments TEXT NOT NULL DEFAULT '[]', created_at INTEGER NOT NULL DEFAULT 0)");
+      raw.execute("INSERT INTO players (name, tts_pitch, created_at) VALUES ('Marco', 0.8, '2026-01-01T00:00:00.000')");
+      raw.execute('PRAGMA user_version = 3');
+    }));
+    addTearDown(old.close);
+    final player = (await old.watchPlayers().first).single;
+    expect((player.name, player.ttsPitch, player.ttsVoice), ('Marco', 0.8, null));
+    await old.updatePlayer(player.id, const PlayersCompanion(ttsVoice: Value('it-it-x-itd-local')));
+    expect((await old.watchPlayers().first).single.ttsVoice, 'it-it-x-itd-local');
+  });
 }

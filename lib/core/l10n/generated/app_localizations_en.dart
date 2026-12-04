@@ -1325,7 +1325,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get playerVoiceHint =>
-      'Pitch and speed of the phone voice reading their phrases.';
+      'Voice, pitch and speed used to read their phrases.';
 
   @override
   String get voicePitch => 'Pitch';
@@ -1488,4 +1488,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get thresholdAuto => 'Automatic';
+
+  @override
+  String voiceNamed(String code) {
+    return 'Voice $code';
+  }
+
+  @override
+  String get voiceMale => 'male';
+
+  @override
+  String get voiceFemale => 'female';
+
+  @override
+  String get voiceOffline => 'offline';
+
+  @override
+  String get voiceOnline => 'needs internet';
+
+  @override
+  String get voicesUnavailable => 'No voices found for this language.';
+
+  @override
+  String get voicesInstallHint =>
+      'More voices: Android settings → Text-to-speech → Speech Services by Google → Install voice data.';
+
+  @override
+  String get voiceUseDefault => 'App default voice';
+
+  @override
+  String get voicePhoneDefault => 'Phone voice';
+
+  @override
+  String get defaultVoice => 'Default voice';
+
+  @override
+  String get defaultVoiceHint => 'Used by players who have not chosen a voice';
 }

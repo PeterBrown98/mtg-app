@@ -434,7 +434,7 @@
   "linkedImageHint": "Add images in the Images tab to link them.",
   "none": "None",
   "playerVoice": "Voice",
-  "playerVoiceHint": "Pitch and speed of the phone voice reading their phrases.",
+  "playerVoiceHint": "Voice, pitch and speed used to read their phrases.",
   "voicePitch": "Pitch",
   "voiceRate": "Speed",
   "voiceTestText": "Test phrase",
@@ -484,5 +484,16 @@
   "reactionCooldown": "Minimum pause between reactions",
   "secondsShort": "{s} s",
   "nearDeathThreshold": "\"Near death\" threshold",
-  "thresholdAuto": "Automatic"
+  "thresholdAuto": "Automatic",
+  "voiceNamed": "Voice {code}",
+  "voiceMale": "male",
+  "voiceFemale": "female",
+  "voiceOffline": "offline",
+  "voiceOnline": "needs internet",
+  "voicesUnavailable": "No voices found for this language.",
+  "voicesInstallHint": "More voices: Android settings → Text-to-speech → Speech Services by Google → Install voice data.",
+  "voiceUseDefault": "App default voice",
+  "voicePhoneDefault": "Phone voice",
+  "defaultVoice": "Default voice",
+  "defaultVoiceHint": "Used by players who have not chosen a voice"
 }

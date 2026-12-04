@@ -1329,7 +1329,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get playerVoiceHint =>
-      'Tono e velocità con cui la voce del telefono legge le sue frasi.';
+      'Voce, tono e velocità con cui il telefono legge le sue frasi.';
 
   @override
   String get voicePitch => 'Tono';
@@ -1492,4 +1492,41 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get thresholdAuto => 'Automatica';
+
+  @override
+  String voiceNamed(String code) {
+    return 'Voce $code';
+  }
+
+  @override
+  String get voiceMale => 'maschile';
+
+  @override
+  String get voiceFemale => 'femminile';
+
+  @override
+  String get voiceOffline => 'offline';
+
+  @override
+  String get voiceOnline => 'serve internet';
+
+  @override
+  String get voicesUnavailable => 'Nessuna voce trovata per questa lingua.';
+
+  @override
+  String get voicesInstallHint =>
+      'Altre voci: Impostazioni Android → Sintesi vocale → Servizi vocali di Google → Installa dati vocali → Italiano.';
+
+  @override
+  String get voiceUseDefault => 'Voce predefinita dell\'app';
+
+  @override
+  String get voicePhoneDefault => 'Voce del telefono';
+
+  @override
+  String get defaultVoice => 'Voce predefinita';
+
+  @override
+  String get defaultVoiceHint =>
+      'Usata dai giocatori che non hanno scelto una voce';
 }

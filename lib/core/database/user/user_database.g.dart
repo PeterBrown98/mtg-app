@@ -2611,6 +2611,17 @@ class $PlayersTable extends Players with TableInfo<$PlayersTable, Player> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0.5),
   );
+  static const VerificationMeta _ttsVoiceMeta = const VerificationMeta(
+    'ttsVoice',
+  );
+  @override
+  late final GeneratedColumn<String> ttsVoice = GeneratedColumn<String>(
+    'tts_voice',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -2631,6 +2642,7 @@ class $PlayersTable extends Players with TableInfo<$PlayersTable, Player> {
     colorIndex,
     ttsPitch,
     ttsRate,
+    ttsVoice,
     createdAt,
   ];
   @override
@@ -2680,6 +2692,12 @@ class $PlayersTable extends Players with TableInfo<$PlayersTable, Player> {
         ttsRate.isAcceptableOrUnknown(data['tts_rate']!, _ttsRateMeta),
       );
     }
+    if (data.containsKey('tts_voice')) {
+      context.handle(
+        _ttsVoiceMeta,
+        ttsVoice.isAcceptableOrUnknown(data['tts_voice']!, _ttsVoiceMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -2719,6 +2737,10 @@ class $PlayersTable extends Players with TableInfo<$PlayersTable, Player> {
         DriftSqlType.double,
         data['${effectivePrefix}tts_rate'],
       )!,
+      ttsVoice: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tts_voice'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -2743,6 +2765,9 @@ class Player extends DataClass implements Insertable<Player> {
   /// Voce della sintesi vocale: tono (0,5–2) e velocità (0,1–1, 0,5 normale).
   final double ttsPitch;
   final double ttsRate;
+
+  /// Voce della sintesi vocale (nome della voce di sistema); null = voce predefinita.
+  final String? ttsVoice;
   final DateTime createdAt;
   const Player({
     required this.id,
@@ -2751,6 +2776,7 @@ class Player extends DataClass implements Insertable<Player> {
     required this.colorIndex,
     required this.ttsPitch,
     required this.ttsRate,
+    this.ttsVoice,
     required this.createdAt,
   });
   @override
@@ -2764,6 +2790,9 @@ class Player extends DataClass implements Insertable<Player> {
     map['color_index'] = Variable<int>(colorIndex);
     map['tts_pitch'] = Variable<double>(ttsPitch);
     map['tts_rate'] = Variable<double>(ttsRate);
+    if (!nullToAbsent || ttsVoice != null) {
+      map['tts_voice'] = Variable<String>(ttsVoice);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -2778,6 +2807,9 @@ class Player extends DataClass implements Insertable<Player> {
       colorIndex: Value(colorIndex),
       ttsPitch: Value(ttsPitch),
       ttsRate: Value(ttsRate),
+      ttsVoice: ttsVoice == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ttsVoice),
       createdAt: Value(createdAt),
     );
   }
@@ -2794,6 +2826,7 @@ class Player extends DataClass implements Insertable<Player> {
       colorIndex: serializer.fromJson<int>(json['colorIndex']),
       ttsPitch: serializer.fromJson<double>(json['ttsPitch']),
       ttsRate: serializer.fromJson<double>(json['ttsRate']),
+      ttsVoice: serializer.fromJson<String?>(json['ttsVoice']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -2807,6 +2840,7 @@ class Player extends DataClass implements Insertable<Player> {
       'colorIndex': serializer.toJson<int>(colorIndex),
       'ttsPitch': serializer.toJson<double>(ttsPitch),
       'ttsRate': serializer.toJson<double>(ttsRate),
+      'ttsVoice': serializer.toJson<String?>(ttsVoice),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -2818,6 +2852,7 @@ class Player extends DataClass implements Insertable<Player> {
     int? colorIndex,
     double? ttsPitch,
     double? ttsRate,
+    Value<String?> ttsVoice = const Value.absent(),
     DateTime? createdAt,
   }) => Player(
     id: id ?? this.id,
@@ -2826,6 +2861,7 @@ class Player extends DataClass implements Insertable<Player> {
     colorIndex: colorIndex ?? this.colorIndex,
     ttsPitch: ttsPitch ?? this.ttsPitch,
     ttsRate: ttsRate ?? this.ttsRate,
+    ttsVoice: ttsVoice.present ? ttsVoice.value : this.ttsVoice,
     createdAt: createdAt ?? this.createdAt,
   );
   Player copyWithCompanion(PlayersCompanion data) {
@@ -2838,6 +2874,7 @@ class Player extends DataClass implements Insertable<Player> {
           : this.colorIndex,
       ttsPitch: data.ttsPitch.present ? data.ttsPitch.value : this.ttsPitch,
       ttsRate: data.ttsRate.present ? data.ttsRate.value : this.ttsRate,
+      ttsVoice: data.ttsVoice.present ? data.ttsVoice.value : this.ttsVoice,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -2851,6 +2888,7 @@ class Player extends DataClass implements Insertable<Player> {
           ..write('colorIndex: $colorIndex, ')
           ..write('ttsPitch: $ttsPitch, ')
           ..write('ttsRate: $ttsRate, ')
+          ..write('ttsVoice: $ttsVoice, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -2864,6 +2902,7 @@ class Player extends DataClass implements Insertable<Player> {
     colorIndex,
     ttsPitch,
     ttsRate,
+    ttsVoice,
     createdAt,
   );
   @override
@@ -2876,6 +2915,7 @@ class Player extends DataClass implements Insertable<Player> {
           other.colorIndex == this.colorIndex &&
           other.ttsPitch == this.ttsPitch &&
           other.ttsRate == this.ttsRate &&
+          other.ttsVoice == this.ttsVoice &&
           other.createdAt == this.createdAt);
 }
 
@@ -2886,6 +2926,7 @@ class PlayersCompanion extends UpdateCompanion<Player> {
   final Value<int> colorIndex;
   final Value<double> ttsPitch;
   final Value<double> ttsRate;
+  final Value<String?> ttsVoice;
   final Value<DateTime> createdAt;
   const PlayersCompanion({
     this.id = const Value.absent(),
@@ -2894,6 +2935,7 @@ class PlayersCompanion extends UpdateCompanion<Player> {
     this.colorIndex = const Value.absent(),
     this.ttsPitch = const Value.absent(),
     this.ttsRate = const Value.absent(),
+    this.ttsVoice = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
   PlayersCompanion.insert({
@@ -2903,6 +2945,7 @@ class PlayersCompanion extends UpdateCompanion<Player> {
     this.colorIndex = const Value.absent(),
     this.ttsPitch = const Value.absent(),
     this.ttsRate = const Value.absent(),
+    this.ttsVoice = const Value.absent(),
     this.createdAt = const Value.absent(),
   }) : name = Value(name);
   static Insertable<Player> custom({
@@ -2912,6 +2955,7 @@ class PlayersCompanion extends UpdateCompanion<Player> {
     Expression<int>? colorIndex,
     Expression<double>? ttsPitch,
     Expression<double>? ttsRate,
+    Expression<String>? ttsVoice,
     Expression<DateTime>? createdAt,
   }) {
     return RawValuesInsertable({
@@ -2921,6 +2965,7 @@ class PlayersCompanion extends UpdateCompanion<Player> {
       if (colorIndex != null) 'color_index': colorIndex,
       if (ttsPitch != null) 'tts_pitch': ttsPitch,
       if (ttsRate != null) 'tts_rate': ttsRate,
+      if (ttsVoice != null) 'tts_voice': ttsVoice,
       if (createdAt != null) 'created_at': createdAt,
     });
   }
@@ -2932,6 +2977,7 @@ class PlayersCompanion extends UpdateCompanion<Player> {
     Value<int>? colorIndex,
     Value<double>? ttsPitch,
     Value<double>? ttsRate,
+    Value<String?>? ttsVoice,
     Value<DateTime>? createdAt,
   }) {
     return PlayersCompanion(
@@ -2941,6 +2987,7 @@ class PlayersCompanion extends UpdateCompanion<Player> {
       colorIndex: colorIndex ?? this.colorIndex,
       ttsPitch: ttsPitch ?? this.ttsPitch,
       ttsRate: ttsRate ?? this.ttsRate,
+      ttsVoice: ttsVoice ?? this.ttsVoice,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -2966,6 +3013,9 @@ class PlayersCompanion extends UpdateCompanion<Player> {
     if (ttsRate.present) {
       map['tts_rate'] = Variable<double>(ttsRate.value);
     }
+    if (ttsVoice.present) {
+      map['tts_voice'] = Variable<String>(ttsVoice.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -2981,6 +3031,7 @@ class PlayersCompanion extends UpdateCompanion<Player> {
           ..write('colorIndex: $colorIndex, ')
           ..write('ttsPitch: $ttsPitch, ')
           ..write('ttsRate: $ttsRate, ')
+          ..write('ttsVoice: $ttsVoice, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -6001,6 +6052,7 @@ typedef $$PlayersTableCreateCompanionBuilder = PlayersCompanion Function({
   Value<int> colorIndex,
   Value<double> ttsPitch,
   Value<double> ttsRate,
+  Value<String?> ttsVoice,
   Value<DateTime> createdAt,
 });
 typedef $$PlayersTableUpdateCompanionBuilder = PlayersCompanion Function({
@@ -6010,6 +6062,7 @@ typedef $$PlayersTableUpdateCompanionBuilder = PlayersCompanion Function({
   Value<int> colorIndex,
   Value<double> ttsPitch,
   Value<double> ttsRate,
+  Value<String?> ttsVoice,
   Value<DateTime> createdAt,
 });
 
@@ -6093,6 +6146,11 @@ class $$PlayersTableFilterComposer
 
   ColumnFilters<double> get ttsRate => $composableBuilder(
     column: $table.ttsRate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ttsVoice => $composableBuilder(
+    column: $table.ttsVoice,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6191,6 +6249,11 @@ class $$PlayersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get ttsVoice => $composableBuilder(
+    column: $table.ttsVoice,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -6225,6 +6288,9 @@ class $$PlayersTableAnnotationComposer
 
   GeneratedColumn<double> get ttsRate =>
       $composableBuilder(column: $table.ttsRate, builder: (column) => column);
+
+  GeneratedColumn<String> get ttsVoice =>
+      $composableBuilder(column: $table.ttsVoice, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -6317,6 +6383,7 @@ class $$PlayersTableTableManager
                 Value<int> colorIndex = const Value.absent(),
                 Value<double> ttsPitch = const Value.absent(),
                 Value<double> ttsRate = const Value.absent(),
+                Value<String?> ttsVoice = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => PlayersCompanion(
                 id: id,
@@ -6325,6 +6392,7 @@ class $$PlayersTableTableManager
                 colorIndex: colorIndex,
                 ttsPitch: ttsPitch,
                 ttsRate: ttsRate,
+                ttsVoice: ttsVoice,
                 createdAt: createdAt,
               ),
           createCompanionCallback:
@@ -6335,6 +6403,7 @@ class $$PlayersTableTableManager
                 Value<int> colorIndex = const Value.absent(),
                 Value<double> ttsPitch = const Value.absent(),
                 Value<double> ttsRate = const Value.absent(),
+                Value<String?> ttsVoice = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => PlayersCompanion.insert(
                 id: id,
@@ -6343,6 +6412,7 @@ class $$PlayersTableTableManager
                 colorIndex: colorIndex,
                 ttsPitch: ttsPitch,
                 ttsRate: ttsRate,
+                ttsVoice: ttsVoice,
                 createdAt: createdAt,
               ),
           withReferenceMapper: (p0) => p0

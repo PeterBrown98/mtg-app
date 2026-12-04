@@ -196,7 +196,7 @@ I riferimenti al catalogo sono "leggeri" (nessuna FK tra i due file): `scryfall_
 * Schema `user.db` v2: la vecchia colonna `category` è migrata in `tags`. Backup JSON v2 (`tags` per carta + `deck_tags`); i backup v1 restano importabili.
 
 **`players`** (profili dei giocatori per il Lifetap, Modulo 7)
-* `id` (INTEGER PK), `name`, `photo_file` (TEXT, NULLABLE — nome del file nella cartella `media/` dell'app), `color_index` (INTEGER), `tts_pitch` (REAL, default 1.0), `tts_rate` (REAL, default 0.5), `created_at`
+* `id` (INTEGER PK), `name`, `photo_file` (TEXT, NULLABLE — nome del file nella cartella `media/` dell'app), `color_index` (INTEGER), `tts_pitch` (REAL, default 1.0), `tts_rate` (REAL, default 0.5), `tts_voice` (TEXT, NULLABLE — nome della voce di sistema; null = voce predefinita dell'app), `created_at`
 
 **`player_decks`** (mazzi giocati da un giocatore, con immagine per il box del Lifetap)
 * `id` (INTEGER PK), `player_id` (FK → `players.id`, ON DELETE CASCADE), `name`
@@ -211,7 +211,7 @@ I riferimenti al catalogo sono "leggeri" (nessuna FK tra i due file): `scryfall_
 * `image_id` (INTEGER, NULLABLE, FK → `player_media.id` ON DELETE SET NULL — solo per le frasi: immagine abbinata. Un'immagine può essere abbinata a più frasi, una frase ad al massimo un'immagine)
 * `moments` (TEXT — array JSON dei momenti, es. `["commanderDealt","eliminates"]`), `created_at`
 * I file stanno in `<support>/media/`; eliminando la riga si elimina il file.
-* Schema `user.db` v3. Backup **v3 in formato .zip** (`backup.json` + cartella `media/`); i backup `.json` precedenti restano importabili.
+* Schema `user.db` v3 (v4: colonna `players.tts_voice`). Backup **v3 in formato .zip** (`backup.json` + cartella `media/`); i backup `.json` precedenti restano importabili.
 
 ---
 
@@ -273,7 +273,7 @@ I riferimenti al catalogo sono "leggeri" (nessuna FK tra i due file): `scryfall_
   * Dal browser integrato: barra superiore minimale con pulsante "Indietro", "Copia URL", "Apri nel browser di sistema" e "Chiudi". Il pulsante "Apri nel browser di sistema" è il fallback per i siti che bloccano le WebView (es. protezione Cloudflare su Cardmarket).
 
 ### Modulo 7: Giocatori & Reazioni (Lifetap personalizzato)
-* **Sezione Giocatori** (in *Altro*): elenco dei profili (foto, nome, riepilogo). La scheda di un giocatore ha un'intestazione (foto da galleria o fotocamera, nome, colore, voce: tono e velocità della sintesi vocale con pulsante di prova) e tre schede:
+* **Sezione Giocatori** (in *Altro*): elenco dei profili (foto, nome, riepilogo). La scheda di un giocatore ha un'intestazione (foto da galleria o fotocamera, nome, colore, voce: scelta tra le voci installate sul telefono — es. le voci italiane maschili di Google — più tono e velocità, con pulsante di prova) e tre schede:
   * **Mazzi:** nome + immagine (illustrazione di una carta cercata nel catalogo, opzionalmente con partner; immagine dalla galleria; oppure collegamento a un mazzo dell'app, che prende il comandante). Ordinati per ultimo utilizzo.
   * **Immagini:** griglia, filtrabile per momento; ogni immagine ha uno o più momenti.
   * **Frasi:** elenco filtrabile per momento. Una frase è un **testo letto dalla sintesi vocale** (con la voce del giocatore) oppure un **audio** registrato nell'app o caricato da file (con testo facoltativo come didascalia). Può avere un'immagine abbinata (scelta tra le immagini del giocatore). Ogni frase ha un pulsante **Ascolta** per sentire subito come viene, sia nell'elenco sia nell'editor.
@@ -282,9 +282,9 @@ I riferimenti al catalogo sono "leggeri" (nessuna FK tra i due file): `scryfall_
   * Preparazione: per ogni posto si sceglie un giocatore (o ospite), proposto con il suo ultimo mazzo; il box mostra l'illustrazione del mazzo.
   * Segna-turno opzionale (passa turno, box attivo evidenziato, contatore turni): attribuisce automaticamente danni da comandante ed eliminazioni.
   * Danni da comandante trascinando dal ritratto del comandante di chi attacca al box di chi subisce (scia visiva), poi selettore rapido dei danni.
-* **Motore delle reazioni:** a ogni momento si tira un dado con la probabilità configurata; se esce, si sceglie **un solo** giocatore tra i coinvolti che ha contenuti per quel momento, e di lui una frase (non la stessa dell'ultima volta). L'immagine è quella abbinata alla frase, altrimenti una pescata a caso tra le sue immagini del momento, altrimenti la foto profilo. Overlay animato con faccia e frase scritta mentre parte la voce/l'audio; si chiude da solo o con un tocco. Anti-caos: le variazioni di vita si valutano a colpo concluso, pausa minima tra due reazioni, una reazione non interrompe quella in corso.
+* **Motore delle reazioni:** a ogni momento si tira un dado con la probabilità configurata; se esce, si sceglie **un solo** giocatore tra i coinvolti che ha contenuti per quel momento, e di lui una frase (non la stessa dell'ultima volta). L'immagine è quella abbinata alla frase, altrimenti una pescata a caso tra le sue immagini del momento, altrimenti la foto profilo. Visualizzazione minimal: nuvoletta dentro il box di chi parla (faccia rotonda con anello del suo colore + frase), già orientata verso di lui, mentre parte la voce/l'audio; si chiude da sola o con un tocco. Anti-caos: le variazioni di vita si valutano a colpo concluso, pausa minima tra due reazioni, una reazione non interrompe quella in corso.
 * **Implementazione:** riconoscimento dei momenti (`GameEventDetector`) e scelta della reazione (`ReactionPicker`) sono logica pura e testata in `lib/features/lifetap/reactions/reaction_engine.dart`; i momenti "a colpo concluso" (colpo grosso, vicino alla morte, eliminazione, vittoria) si valutano 1,6 s dopo l'ultima variazione; l'annulla non genera reazioni. Nella partita salvata ogni posto conserva una copia dell'aspetto del profilo (`SeatLook`: foto, mazzo, illustrazione), così la partita non dipende dal database.
-* **Impostazioni → Partita:** frequenza reazioni (spente, 1/5, 1/3 predefinita, 1/2, sempre), momenti speciali sempre (eliminato, elimina, vittoria), pausa minima, soglia "vicino alla morte" (10 Commander, 5 altrimenti), muto rapido dal menu della partita.
+* **Impostazioni → Partita:** voce predefinita (per i giocatori senza voce scelta), frequenza reazioni (spente, 1/5, 1/3 predefinita, 1/2, sempre), momenti speciali sempre (eliminato, elimina, vittoria), pausa minima, soglia "vicino alla morte" (10 Commander, 5 altrimenti), muto rapido dal menu della partita.
 
 ### Modulo 6: Scanner Carte (Priorità Bassa — Fase Finale)
 * **Pipeline di Riconoscimento:**

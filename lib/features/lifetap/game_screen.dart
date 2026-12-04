@@ -6,6 +6,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'game_controller.dart';
 import 'model/game_state.dart';
+import 'reactions/reaction_engine.dart';
 import 'reactions/reaction_layer.dart';
 import 'widgets/commander_damage_dialog.dart';
 import 'widgets/game_menu.dart';
@@ -124,7 +125,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     }
   }
 
-  Widget _build(TableLayout layout, GameState game) => switch (layout) {
+  Widget _build(TableLayout layout, GameState game, Reaction? reaction) => switch (layout) {
         _Cell(:final index, :final quarterTurns) => RotatedBox(
             quarterTurns: quarterTurns,
             child: Builder(builder: (context) {
@@ -149,6 +150,8 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                   onStartTurn: () => controller.update((g) => g.setActivePlayer(player.id)),
                   drag: game.commanderDamageEnabled ? _dragFor(player.id) : null,
                   dropHighlight: candidates.isNotEmpty,
+                  reaction: reaction?.seat == player.id ? reaction : null,
+                  onDismissReaction: () => ref.read(currentReactionProvider.notifier).dismiss(),
                 ),
               );
             }),
@@ -157,7 +160,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
             direction: axis,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final (i, child) in children.indexed) Expanded(flex: flex?[i] ?? 1, child: _build(child, game)),
+              for (final (i, child) in children.indexed) Expanded(flex: flex?[i] ?? 1, child: _build(child, game, reaction)),
             ],
           ),
       };
@@ -177,7 +180,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
         child: Stack(
           key: _stackKey,
           children: [
-            Positioned.fill(child: _build(layout, game)),
+            Positioned.fill(child: _build(layout, game, ref.watch(currentReactionProvider))),
             Center(
               child: _CenterButton(
                 dayNight: game.dayNight,
@@ -194,19 +197,13 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                   child: CustomPaint(painter: _DragTrailPainter(from: _dragFrom!, to: _dragTo!, color: dragColor)),
                 ),
               ),
-            Positioned.fill(child: ReactionLayer(quarterTurns: seatQuarterTurns(layout))),
+            const ReactionLayer(),
           ],
         ),
       ),
     );
   }
 }
-
-/// Rotazione del box di ogni posto (per orientare le reazioni verso chi le dice).
-Map<int, int> seatQuarterTurns(TableLayout layout) => switch (layout) {
-      _Cell(:final index, :final quarterTurns) => {index: quarterTurns},
-      _Split(:final children) => {for (final c in children) ...seatQuarterTurns(c)},
-    };
 
 /// Scia luminosa dal ritratto del comandante al dito, con punta a freccia.
 class _DragTrailPainter extends CustomPainter {

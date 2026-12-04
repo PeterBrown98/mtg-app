@@ -18,7 +18,7 @@ class UserDatabase extends _$UserDatabase {
       UserDatabase(NativeDatabase.createInBackground(file));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -52,6 +52,10 @@ class UserDatabase extends _$UserDatabase {
             await m.createTable(players);
             await m.createTable(playerDecks);
             await m.createTable(playerMediaItems);
+          }
+          if (from >= 3 && from < 4) {
+            // v4: voce scelta per ogni giocatore (da v1/v2 la tabella è già creata completa).
+            await m.addColumn(players, players.ttsVoice);
           }
         },
         beforeOpen: (details) async {
