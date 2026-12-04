@@ -10,7 +10,7 @@ export 'user_tables.dart';
 part 'user_database.g.dart';
 
 /// Dati dell'utente (liste, collezione, mazzi). Mai toccato dagli aggiornamenti del catalogo.
-@DriftDatabase(tables: [Lists, ListItems, Decks, DeckCards, DeckTags])
+@DriftDatabase(tables: [Lists, ListItems, Decks, DeckCards, DeckTags, Players, PlayerDecks, PlayerMediaItems])
 class UserDatabase extends _$UserDatabase {
   UserDatabase(super.executor);
 
@@ -18,7 +18,7 @@ class UserDatabase extends _$UserDatabase {
       UserDatabase(NativeDatabase.createInBackground(file));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -46,6 +46,12 @@ class UserDatabase extends _$UserDatabase {
               'INSERT OR IGNORE INTO deck_tags (name, sort_order) '
               'SELECT DISTINCT j.value, 1000 FROM deck_cards, json_each(deck_cards.tags) j',
             );
+          }
+          if (from < 3) {
+            // v3: profili dei giocatori per il Lifetap.
+            await m.createTable(players);
+            await m.createTable(playerDecks);
+            await m.createTable(playerMediaItems);
           }
         },
         beforeOpen: (details) async {
@@ -371,6 +377,113 @@ class UserDatabase extends _$UserDatabase {
 
   Future<void> touchDeck(int deckId) => (update(decks)..where((d) => d.id.equals(deckId)))
       .write(DecksCompanion(updatedAt: Value(DateTime.now())));
+
+  /// Comandanti (e partner) di un mazzo, nell'ordine di inserimento.
+  Future<List<DeckCard>> deckCommanders(int deckId) => (select(deckCards)
+        ..where((c) => c.deckId.equals(deckId) & c.board.equalsValue(DeckBoard.commander))
+        ..orderBy([(c) => OrderingTerm.asc(c.id)]))
+      .get();
+
+  // ---------------------------------------------------------------- Giocatori
+
+  Stream<List<Player>> watchPlayers() =>
+      (select(players)..orderBy([(p) => OrderingTerm.asc(p.name.collate(Collate.noCase))])).watch();
+
+  Stream<Player?> watchPlayer(int playerId) =>
+      (select(players)..where((p) => p.id.equals(playerId))).watchSingleOrNull();
+
+  /// Crea un giocatore; il colore di default ruota tra quelli disponibili.
+  Future<int> createPlayer(String name, {int? colorIndex}) async {
+    final count = await players.count().getSingle();
+    return into(players).insert(PlayersCompanion.insert(name: name.trim(), colorIndex: Value(colorIndex ?? count)));
+  }
+
+  Future<void> updatePlayer(int playerId, PlayersCompanion changes) =>
+      (update(players)..where((p) => p.id.equals(playerId))).write(changes);
+
+  /// Elimina il giocatore con mazzi e contenuti. Restituisce i file da cancellare.
+  Future<List<String>> deletePlayer(int playerId) => transaction(() async {
+        final files = await playerFiles(playerId);
+        await (delete(players)..where((p) => p.id.equals(playerId))).go();
+        return files;
+      });
+
+  /// Tutti i file (foto, immagini dei mazzi, immagini e audio) di un giocatore.
+  Future<List<String>> playerFiles(int playerId) async {
+    final player = await (select(players)..where((p) => p.id.equals(playerId))).getSingleOrNull();
+    final deckRows = await (select(playerDecks)..where((d) => d.playerId.equals(playerId))).get();
+    final media = await (select(playerMediaItems)..where((m) => m.playerId.equals(playerId))).get();
+    return [
+      ?player?.photoFile,
+      for (final d in deckRows) ?d.imageFile,
+      for (final m in media) ?m.file,
+    ];
+  }
+
+  /// Conteggi per l'elenco: (mazzi, immagini, frasi) per giocatore.
+  Stream<Map<int, (int, int, int)>> watchPlayerCounts() => customSelect(
+        'SELECT p.id, '
+        '(SELECT COUNT(*) FROM player_decks d WHERE d.player_id = p.id) AS decks, '
+        "(SELECT COUNT(*) FROM player_media m WHERE m.player_id = p.id AND m.kind = 'image') AS images, "
+        "(SELECT COUNT(*) FROM player_media m WHERE m.player_id = p.id AND m.kind = 'phrase') AS phrases "
+        'FROM players p',
+        readsFrom: {players, playerDecks, playerMediaItems},
+      ).watch().map((rows) => {
+            for (final r in rows)
+              r.read<int>('id'): (r.read<int>('decks'), r.read<int>('images'), r.read<int>('phrases')),
+          });
+
+  /// Mazzi di un giocatore, dal più usato di recente.
+  Stream<List<PlayerDeck>> watchPlayerDecks(int playerId) => (select(playerDecks)
+        ..where((d) => d.playerId.equals(playerId))
+        ..orderBy([
+          (d) => OrderingTerm(expression: d.lastUsedAt, mode: OrderingMode.desc, nulls: NullsOrder.last),
+          (d) => OrderingTerm.desc(d.createdAt),
+          (d) => OrderingTerm.desc(d.id),
+        ]))
+      .watch();
+
+  Future<int> addPlayerDeck(PlayerDecksCompanion deck) => into(playerDecks).insert(deck);
+
+  Future<void> updatePlayerDeck(int id, PlayerDecksCompanion changes) =>
+      (update(playerDecks)..where((d) => d.id.equals(id))).write(changes);
+
+  /// Elimina un mazzo del giocatore. Restituisce l'eventuale file immagine da cancellare.
+  Future<String?> deletePlayerDeck(int id) => transaction(() async {
+        final deck = await (select(playerDecks)..where((d) => d.id.equals(id))).getSingleOrNull();
+        await (delete(playerDecks)..where((d) => d.id.equals(id))).go();
+        return deck?.imageFile;
+      });
+
+  /// Segna il mazzo come usato ora (diventa il primo proposto).
+  Future<void> markPlayerDeckUsed(int id) => (update(playerDecks)..where((d) => d.id.equals(id))).write(
+        PlayerDecksCompanion.custom(lastUsedAt: currentDateAndTime, useCount: playerDecks.useCount + const Constant(1)),
+      );
+
+  Stream<List<PlayerMedia>> watchPlayerMedia(int playerId) => (select(playerMediaItems)
+        ..where((m) => m.playerId.equals(playerId))
+        ..orderBy([(m) => OrderingTerm.desc(m.createdAt), (m) => OrderingTerm.desc(m.id)]))
+      .watch();
+
+  /// Immagini e frasi dei giocatori indicati (per il motore delle reazioni).
+  Future<List<PlayerMedia>> mediaOfPlayers(Iterable<int> playerIds) =>
+      (select(playerMediaItems)..where((m) => m.playerId.isIn(playerIds))).get();
+
+  Future<int> addPlayerMedia(PlayerMediaItemsCompanion media) => into(playerMediaItems).insert(_cleanMoments(media));
+
+  Future<void> updatePlayerMedia(int id, PlayerMediaItemsCompanion changes) =>
+      (update(playerMediaItems)..where((m) => m.id.equals(id))).write(_cleanMoments(changes));
+
+  /// Elimina un'immagine o una frase. Restituisce l'eventuale file da cancellare.
+  /// Le frasi abbinate a un'immagine eliminata restano, senza immagine.
+  Future<String?> deletePlayerMedia(int id) => transaction(() async {
+        final media = await (select(playerMediaItems)..where((m) => m.id.equals(id))).getSingleOrNull();
+        await (delete(playerMediaItems)..where((m) => m.id.equals(id))).go();
+        return media?.file;
+      });
+
+  PlayerMediaItemsCompanion _cleanMoments(PlayerMediaItemsCompanion c) =>
+      c.moments.present ? c.copyWith(moments: Value(mergeTags(const [], c.moments.value))) : c;
 
   /// Copie possedute nella collezione, raggruppate per stampa: (scryfallUuid, oracleUuid, quantità).
   Stream<List<(String, String, int)>> watchCollectionCounts() => customSelect(

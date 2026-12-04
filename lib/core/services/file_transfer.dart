@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:path/path.dart' as p;
@@ -16,6 +17,23 @@ Future<void> shareTextFile({required String fileName, required String content, r
     files: [XFile(file.path, mimeType: mimeType)],
     subject: fileName,
   ));
+}
+
+/// Come [shareTextFile] per un file binario (es. il backup .zip).
+Future<void> shareBytesFile({required String fileName, required Uint8List bytes, required String mimeType}) async {
+  final dir = await getTemporaryDirectory();
+  final file = File(p.join(dir.path, fileName));
+  await file.writeAsBytes(bytes, flush: true);
+  await SharePlus.instance.share(ShareParams(
+    files: [XFile(file.path, mimeType: mimeType)],
+    subject: fileName,
+  ));
+}
+
+/// Fa scegliere un file all'utente e ne restituisce il contenuto (null se annullato).
+Future<Uint8List?> pickBytesFile({required List<String> extensions}) async {
+  final file = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: extensions);
+  return file?.readAsBytes();
 }
 
 /// Fa scegliere un file all'utente e ne restituisce il testo (null se annullato).

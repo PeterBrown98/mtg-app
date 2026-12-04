@@ -13,9 +13,13 @@ class AppPaths {
   File get catalogFile => File(p.join(catalogDir.path, 'catalog.db'));
   File get userDbFile => File(p.join(root.path, 'user.db'));
 
+  /// Foto e audio dei giocatori (fanno parte del backup).
+  Directory get mediaDir => Directory(p.join(root.path, 'media'));
+
   static Future<AppPaths> resolve() async {
     final paths = AppPaths(await getApplicationSupportDirectory());
     await paths.catalogDir.create(recursive: true);
+    await paths.mediaDir.create(recursive: true);
     return paths;
   }
 }

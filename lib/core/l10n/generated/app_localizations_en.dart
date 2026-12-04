@@ -900,7 +900,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupExportHint =>
-      'Collection, lists and decks in a JSON file to save or send';
+      'Collection, lists, decks and players (with photos and audio) in a .zip file to save or send';
 
   @override
   String get backupRestore => 'Restore backup';
@@ -1155,4 +1155,240 @@ class AppLocalizationsEn extends AppLocalizations {
   String scannerError(String error) {
     return 'Read error: $error';
   }
+
+  @override
+  String get players => 'Players';
+
+  @override
+  String get playersHint =>
+      'Profiles with decks, images and phrases for Lifetap';
+
+  @override
+  String get playersEmpty =>
+      'Add your friends: photo, decks they play, images and phrases to use in game.';
+
+  @override
+  String get newPlayer => 'New player';
+
+  @override
+  String get playerName => 'Player name';
+
+  @override
+  String playerSummary(int decks, int images, int phrases) {
+    return '$decks decks · $images images · $phrases phrases';
+  }
+
+  @override
+  String deletePlayerConfirm(String name) {
+    return 'Delete \"$name\" with decks, images and phrases?';
+  }
+
+  @override
+  String get fromGallery => 'From gallery';
+
+  @override
+  String get takePhoto => 'Take a photo';
+
+  @override
+  String get removePhoto => 'Remove photo';
+
+  @override
+  String get playerDecks => 'Decks';
+
+  @override
+  String get playerImages => 'Images';
+
+  @override
+  String get playerPhrases => 'Phrases';
+
+  @override
+  String get playerDecksEmpty =>
+      'Add the decks they play: in game the panel will show their art.';
+
+  @override
+  String get playerImagesEmpty =>
+      'Add images (faces, reactions…) and assign them to game moments.';
+
+  @override
+  String get playerPhrasesEmpty =>
+      'Add phrases spoken by the phone voice or recorded with the microphone.';
+
+  @override
+  String get newPlayerDeck => 'New deck';
+
+  @override
+  String get addImages => 'Add images';
+
+  @override
+  String get newPhrase => 'New phrase';
+
+  @override
+  String get editPhrase => 'Edit phrase';
+
+  @override
+  String get deckNeverUsed => 'Never used in a game';
+
+  @override
+  String deckUsedTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Used $count times',
+      one: 'Used once',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String imageMomentsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Moments for the $count images',
+      one: 'Moments for the image',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moments => 'Moments';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String linkedPhrases(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count linked phrases',
+      one: '1 linked phrase',
+      zero: 'No linked phrases',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteImageConfirm =>
+      'Delete the image? Linked phrases stay, without an image.';
+
+  @override
+  String get deletePhraseConfirm => 'Delete the phrase?';
+
+  @override
+  String deletePlayerDeckConfirm(String name) {
+    return 'Remove the deck \"$name\" from the player?';
+  }
+
+  @override
+  String get audioPhrase => 'Audio';
+
+  @override
+  String get audioReady => 'Audio ready';
+
+  @override
+  String get phraseVoice => 'Voice';
+
+  @override
+  String get phraseText => 'What they say';
+
+  @override
+  String get phraseCaption => 'Caption (optional)';
+
+  @override
+  String get record => 'Record';
+
+  @override
+  String get stopRecording => 'Stop';
+
+  @override
+  String get importAudio => 'Load file';
+
+  @override
+  String get listen => 'Listen';
+
+  @override
+  String get micPermissionDenied =>
+      'Microphone permission is needed to record.';
+
+  @override
+  String get linkedImage => 'Linked image';
+
+  @override
+  String get linkedImageHint => 'Add images in the Images tab to link them.';
+
+  @override
+  String get none => 'None';
+
+  @override
+  String get playerVoice => 'Voice';
+
+  @override
+  String get playerVoiceHint =>
+      'Pitch and speed of the phone voice reading their phrases.';
+
+  @override
+  String get voicePitch => 'Pitch';
+
+  @override
+  String get voiceRate => 'Speed';
+
+  @override
+  String get voiceTestText => 'Test phrase';
+
+  @override
+  String get voiceSample => 'Oh my, what a hit!';
+
+  @override
+  String get pickCardArt => 'Search card';
+
+  @override
+  String get addPartner => 'Add partner';
+
+  @override
+  String get partner => 'Partner';
+
+  @override
+  String get fromMyDecks => 'From my decks';
+
+  @override
+  String get noDecksYet => 'You have not created any decks yet.';
+
+  @override
+  String linkedToDeck(String name) {
+    return 'Linked to \"$name\"';
+  }
+
+  @override
+  String get momentAny => 'Any';
+
+  @override
+  String get momentGameStart => 'Game start';
+
+  @override
+  String get momentTurnStart => 'Turn start';
+
+  @override
+  String get momentCommanderDealt => 'Deals commander damage';
+
+  @override
+  String get momentCommanderTaken => 'Takes commander damage';
+
+  @override
+  String get momentBigHit => 'Takes a big hit';
+
+  @override
+  String get momentNearDeath => 'Near death';
+
+  @override
+  String get momentEliminated => 'Eliminated';
+
+  @override
+  String get momentEliminates => 'Eliminates an opponent';
+
+  @override
+  String get momentMonarch => 'Monarch / initiative';
+
+  @override
+  String get momentVictory => 'Victory';
 }

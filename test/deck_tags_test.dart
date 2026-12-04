@@ -84,7 +84,7 @@ void main() {
     await db.setDeckCardTags((await cards()).single.id, ['Ramp', 'Combo']);
     await db.addDeckTag('Combo');
     final json = await db.exportBackup();
-    expect(json['backup_version'], 2);
+    expect(json['backup_version'], 3);
 
     final other = UserDatabase(NativeDatabase.memory());
     addTearDown(other.close);
@@ -121,7 +121,7 @@ void main() {
     expect((await other.watchDeckTags().first).map((t) => t.name), contains('Combo'));
   });
 
-  test('migrazione v1 → v2: la categoria diventa un tag', () async {
+  test('migrazione v1 â†’ v2: la categoria diventa un tag', () async {
     final schema = File('test/fixtures/user_db_v1.sql').readAsStringSync();
     final old = UserDatabase(NativeDatabase.memory(setup: (raw) {
       for (final stmt in schema.split(';').map((s) => s.trim()).where((s) => s.isNotEmpty)) {
@@ -142,7 +142,7 @@ void main() {
     final tags = (await old.watchDeckTags().first).map((t) => t.name).toList();
     expect(tags, [...kDefaultDeckTags, 'Removal']);
     final version = await old.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 2);
+    expect(version.read<int>('user_version'), 3);
   });
 
   test('CSV mazzo: board e tag, andata e ritorno; aggiunta con tag', () async {

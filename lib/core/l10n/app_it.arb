@@ -513,7 +513,7 @@
   "exportCsv": "Esporta CSV",
   "settingsData": "I tuoi dati",
   "backupExport": "Esporta backup",
-  "backupExportHint": "Collezione, liste e mazzi in un file JSON da salvare o inviare",
+  "backupExportHint": "Collezione, liste, mazzi e giocatori (con foto e audio) in un file .zip da salvare o inviare",
   "backupRestore": "Ripristina backup",
   "backupRestoreHint": "Sostituisce tutti i dati attuali con quelli di un backup",
   "backupRestoreConfirm": "Tutte le liste e i mazzi attuali verranno sostituiti dal contenuto del backup. Continuare?",
@@ -690,5 +690,125 @@
         "type": "String"
       }
     }
-  }
+  },
+  "players": "Giocatori",
+  "playersHint": "Profili con mazzi, immagini e frasi per il Lifetap",
+  "playersEmpty": "Aggiungi i tuoi amici: foto, mazzi che giocano, immagini e frasi da usare in partita.",
+  "newPlayer": "Nuovo giocatore",
+  "playerName": "Nome del giocatore",
+  "playerSummary": "{decks} mazzi · {images} immagini · {phrases} frasi",
+  "@playerSummary": {
+    "placeholders": {
+      "decks": {
+        "type": "int"
+      },
+      "images": {
+        "type": "int"
+      },
+      "phrases": {
+        "type": "int"
+      }
+    }
+  },
+  "deletePlayerConfirm": "Eliminare «{name}» con mazzi, immagini e frasi?",
+  "@deletePlayerConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fromGallery": "Dalla galleria",
+  "takePhoto": "Scatta una foto",
+  "removePhoto": "Rimuovi foto",
+  "playerDecks": "Mazzi",
+  "playerImages": "Immagini",
+  "playerPhrases": "Frasi",
+  "playerDecksEmpty": "Aggiungi i mazzi che gioca: in partita il box mostrerà la loro illustrazione.",
+  "playerImagesEmpty": "Aggiungi immagini (facce, reazioni…) e assegnale ai momenti della partita.",
+  "playerPhrasesEmpty": "Aggiungi frasi da far dire alla voce del telefono o registrate con il microfono.",
+  "newPlayerDeck": "Nuovo mazzo",
+  "addImages": "Aggiungi immagini",
+  "newPhrase": "Nuova frase",
+  "editPhrase": "Modifica frase",
+  "deckNeverUsed": "Mai usato in partita",
+  "deckUsedTimes": "{count, plural, =1{Usato 1 volta} other{Usato {count} volte}}",
+  "@deckUsedTimes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "imageMomentsTitle": "{count, plural, =1{Momenti per l'immagine} other{Momenti per le {count} immagini}}",
+  "@imageMomentsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moments": "Momenti",
+  "filterAll": "Tutti",
+  "linkedPhrases": "{count, plural, =0{Nessuna frase abbinata} =1{1 frase abbinata} other{{count} frasi abbinate}}",
+  "@linkedPhrases": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteImageConfirm": "Eliminare l'immagine? Le frasi abbinate restano, senza immagine.",
+  "deletePhraseConfirm": "Eliminare la frase?",
+  "deletePlayerDeckConfirm": "Eliminare il mazzo «{name}» dal giocatore?",
+  "@deletePlayerDeckConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "audioPhrase": "Audio",
+  "audioReady": "Audio pronto",
+  "phraseVoice": "Voce",
+  "phraseText": "Cosa dice",
+  "phraseCaption": "Didascalia (facoltativa)",
+  "record": "Registra",
+  "stopRecording": "Stop",
+  "importAudio": "Carica file",
+  "listen": "Ascolta",
+  "micPermissionDenied": "Serve il permesso del microfono per registrare.",
+  "linkedImage": "Immagine abbinata",
+  "linkedImageHint": "Aggiungi immagini nella scheda Immagini per poterle abbinare.",
+  "none": "Nessuna",
+  "playerVoice": "Voce",
+  "playerVoiceHint": "Tono e velocità con cui la voce del telefono legge le sue frasi.",
+  "voicePitch": "Tono",
+  "voiceRate": "Velocità",
+  "voiceTestText": "Frase di prova",
+  "voiceSample": "Oddio che botta!",
+  "pickCardArt": "Cerca carta",
+  "addPartner": "Aggiungi partner",
+  "partner": "Partner",
+  "fromMyDecks": "Da un mio mazzo",
+  "noDecksYet": "Non hai ancora creato mazzi.",
+  "linkedToDeck": "Collegato a «{name}»",
+  "@linkedToDeck": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "momentAny": "Qualsiasi",
+  "momentGameStart": "Inizio partita",
+  "momentTurnStart": "Inizio turno",
+  "momentCommanderDealt": "Fa danni da comandante",
+  "momentCommanderTaken": "Subisce danni da comandante",
+  "momentBigHit": "Colpo grosso subito",
+  "momentNearDeath": "Vicino alla morte",
+  "momentEliminated": "Eliminato",
+  "momentEliminates": "Elimina un avversario",
+  "momentMonarch": "Monarca / iniziativa",
+  "momentVictory": "Vittoria"
 }

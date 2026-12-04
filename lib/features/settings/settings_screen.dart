@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -10,7 +8,7 @@ import '../../core/catalog_sync/catalog_sync_controller.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/providers.dart';
 import '../../core/router/app_router.dart';
-import '../../core/services/backup.dart';
+import '../../core/services/backup_archive.dart';
 import '../../core/services/file_transfer.dart';
 import '../../shared/widgets/user_dialogs.dart';
 import '../../core/settings/settings.dart';
@@ -69,11 +67,14 @@ class SettingsScreen extends ConsumerWidget {
             title: Text(l10n.backupExport),
             subtitle: Text(l10n.backupExportHint),
             onTap: () async {
-              final json = await ref.read(userDatabaseProvider).exportBackup();
-              await shareTextFile(
-                fileName: datedFileName('mtg-companion-backup', 'json'),
-                content: const JsonEncoder.withIndent(' ').convert(json),
-                mimeType: 'application/json',
+              final bytes = await buildBackupArchive(
+                ref.read(userDatabaseProvider),
+                ref.read(appPathsProvider).mediaDir,
+              );
+              await shareBytesFile(
+                fileName: datedFileName('mtg-companion-backup', 'zip'),
+                bytes: bytes,
+                mimeType: 'application/zip',
               );
             },
           ),
@@ -104,12 +105,16 @@ class SettingsScreen extends ConsumerWidget {
 
 Future<void> _restoreBackup(BuildContext context, WidgetRef ref) async {
   final l10n = context.l10n;
-  final text = await pickTextFile(extensions: const ['json']);
-  if (text == null || !context.mounted) return;
+  final bytes = await pickBytesFile(extensions: const ['zip', 'json']);
+  if (bytes == null || !context.mounted) return;
   if (!await confirmDelete(context, l10n.backupRestoreConfirm, confirmLabel: l10n.backupRestoreAction)) return;
   String message;
   try {
-    final result = await ref.read(userDatabaseProvider).restoreBackup(jsonDecode(text) as Map<String, Object?>);
+    final result = await restoreBackupBytes(
+      ref.read(userDatabaseProvider),
+      ref.read(appPathsProvider).mediaDir,
+      bytes,
+    );
     message = l10n.backupRestored(result.lists, result.decks);
   } catch (e) {
     message = l10n.catalogError('$e');

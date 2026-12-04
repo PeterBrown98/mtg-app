@@ -103,3 +103,67 @@ class TagListConverter extends TypeConverter<List<String>, String> {
   @override
   String toSql(List<String> value) => jsonEncode(value);
 }
+
+/// Profilo di un giocatore per il Lifetap (Modulo 7).
+@DataClassName('Player')
+class Players extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text()();
+
+  /// Nome del file della foto nella cartella media dell'app.
+  TextColumn get photoFile => text().nullable()();
+  IntColumn get colorIndex => integer().withDefault(const Constant(0))();
+
+  /// Voce della sintesi vocale: tono (0,5–2) e velocità (0,1–1, 0,5 normale).
+  RealColumn get ttsPitch => real().withDefault(const Constant(1.0))();
+  RealColumn get ttsRate => real().withDefault(const Constant(0.5))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+/// Mazzo giocato da un giocatore, con l'immagine da mostrare nel box del Lifetap.
+@DataClassName('PlayerDeck')
+class PlayerDecks extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get playerId => integer().references(Players, #id, onDelete: KeyAction.cascade)();
+  TextColumn get name => text()();
+
+  /// Illustrazione di una carta del catalogo (es. il comandante) ed eventuale partner.
+  TextColumn get scryfallUuid => text().nullable()();
+  TextColumn get partnerScryfallUuid => text().nullable()();
+
+  /// In alternativa, un'immagine caricata (file nella cartella media).
+  TextColumn get imageFile => text().nullable()();
+
+  /// Mazzo dell'app collegato.
+  IntColumn get deckId => integer().nullable().references(Decks, #id, onDelete: KeyAction.setNull)();
+  DateTimeColumn get lastUsedAt => dateTime().nullable()();
+  IntColumn get useCount => integer().withDefault(const Constant(0))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+enum PlayerMediaKind { image, phrase }
+
+/// Immagine o frase di un giocatore, associata a uno o più momenti della partita.
+@DataClassName('PlayerMedia')
+class PlayerMediaItems extends Table {
+  @override
+  String get tableName => 'player_media';
+
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get playerId => integer().references(Players, #id, onDelete: KeyAction.cascade)();
+  TextColumn get kind => textEnum<PlayerMediaKind>()();
+
+  /// Testo della frase (letto dalla sintesi vocale, o didascalia di un audio).
+  TextColumn get body => text().named('text').nullable()();
+
+  /// File nella cartella media: l'immagine, o l'audio di una frase.
+  TextColumn get file => text().nullable()();
+
+  /// Solo per le frasi: immagine abbinata (una frase → al massimo un'immagine).
+  IntColumn get imageId =>
+      integer().nullable().references(PlayerMediaItems, #id, onDelete: KeyAction.setNull)();
+
+  /// Momenti (chiavi di `Moment`), array JSON.
+  TextColumn get moments => text().map(const TagListConverter()).withDefault(const Constant('[]'))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}

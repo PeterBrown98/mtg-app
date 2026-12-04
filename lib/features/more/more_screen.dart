@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/router/app_router.dart';
 
-/// Hub delle sezioni secondarie: trend, siti MTG, scanner, impostazioni.
+/// Hub delle sezioni secondarie: giocatori, trend, siti MTG, scanner, impostazioni.
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});
 
@@ -25,6 +25,7 @@ class MoreScreen extends StatelessWidget {
       appBar: AppBar(title: Text(l10n.navMore)),
       body: ListView(
         children: [
+          tile(Icons.groups_rounded, l10n.players, l10n.playersHint, () => context.go(Routes.players)),
           tile(Icons.trending_up_rounded, l10n.moreTrends, l10n.moreTrendsHint, () => context.go(Routes.trends)),
           tile(Icons.public_rounded, l10n.moreWebHub, l10n.moreWebHubHint, () => context.go(Routes.webHub)),
           tile(Icons.document_scanner_outlined, l10n.scanner, l10n.scannerHint, () => context.push(Routes.scanner)),

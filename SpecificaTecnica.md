@@ -30,7 +30,8 @@ Questo file contiene le specifiche architetturali, funzionali e di design per lo
 * **WebView In-App:** `webview_flutter` (pacchetto ufficiale, più leggero di `flutter_inappwebview` e sufficiente per il browser integrato).
 * **Camera & OCR (Fase Finale):** `camera` + `google_mlkit_text_recognition` (on-device, gratuito). Lo scanner scatta foto a intervalli (`takePicture`) invece di elaborare lo stream video: più lento di qualche centinaio di ms ma robusto su tutti i dispositivi (rotazione e formato gestiti da ML Kit).
 * **Simboli:** i simboli di mana sono SVG ufficiali della simbologia Scryfall inclusi negli asset (`assets/mana/`, resi con `flutter_svg`); i simboli dei set sono gli SVG Scryfall (`sets.icon_svg_uri`) scaricati alla prima visualizzazione e tenuti in cache su disco (`flutter_cache_manager`).
-* **Altro:** `wakelock_plus` (schermo acceso in partita), `share_plus` + `file_picker` (backup e CSV), `url_launcher`.
+* **Altro:** `wakelock_plus` (schermo acceso in partita), `share_plus` + `file_picker` (backup e CSV), `url_launcher`, `archive` (backup .zip).
+* **Giocatori e reazioni:** `image_picker` (foto da galleria/fotocamera), `flutter_tts` (sintesi vocale di sistema, offline se la voce italiana è installata), `record` (registrazione dal microfono, permesso chiesto al primo uso), `audioplayers` (riproduzione degli audio). Tutti gratuiti e on-device.
 * **Material:** da Flutter 3.47 Material è il pacchetto separato `material_ui` (import `package:material_ui/material_ui.dart`).
 * **Provider:** i provider che restituiscono tipi generati da Drift sono scritti a mano (`StreamProvider`/`FutureProvider`), perché `riverpod_generator` non risolve i tipi generati nello stesso passaggio di build.
 
@@ -194,6 +195,24 @@ I riferimenti al catalogo sono "leggeri" (nessuna FK tra i due file): `scryfall_
 * Default al primo avvio: Draw, Land, Ramp, +1/+1, Interaction, Recursion, Landfall, Support.
 * Schema `user.db` v2: la vecchia colonna `category` è migrata in `tags`. Backup JSON v2 (`tags` per carta + `deck_tags`); i backup v1 restano importabili.
 
+**`players`** (profili dei giocatori per il Lifetap, Modulo 7)
+* `id` (INTEGER PK), `name`, `photo_file` (TEXT, NULLABLE — nome del file nella cartella `media/` dell'app), `color_index` (INTEGER), `tts_pitch` (REAL, default 1.0), `tts_rate` (REAL, default 0.5), `created_at`
+
+**`player_decks`** (mazzi giocati da un giocatore, con immagine per il box del Lifetap)
+* `id` (INTEGER PK), `player_id` (FK → `players.id`, ON DELETE CASCADE), `name`
+* Immagine: `scryfall_uuid` (TEXT, NULLABLE — illustrazione `art_crop` di una carta, es. il comandante), `partner_scryfall_uuid` (TEXT, NULLABLE — seconda illustrazione per i partner) oppure `image_file` (TEXT, NULLABLE — immagine caricata)
+* `deck_id` (INTEGER, NULLABLE, FK → `decks.id` ON DELETE SET NULL — mazzo dell'app collegato)
+* `last_used_at` (DATETIME, NULLABLE), `use_count` (INTEGER) — l'elenco è ordinato per ultimo utilizzo
+
+**`player_media`** (immagini e frasi di un giocatore)
+* `id` (INTEGER PK), `player_id` (FK → `players.id`, ON DELETE CASCADE), `kind` (TEXT — `IMAGE`, `PHRASE`)
+* `text` (TEXT, NULLABLE — testo della frase: letto dalla sintesi vocale, o didascalia di un audio)
+* `file` (TEXT, NULLABLE — immagine, o audio di una frase registrata/caricata)
+* `image_id` (INTEGER, NULLABLE, FK → `player_media.id` ON DELETE SET NULL — solo per le frasi: immagine abbinata. Un'immagine può essere abbinata a più frasi, una frase ad al massimo un'immagine)
+* `moments` (TEXT — array JSON dei momenti, es. `["commanderDealt","eliminates"]`), `created_at`
+* I file stanno in `<support>/media/`; eliminando la riga si elimina il file.
+* Schema `user.db` v3. Backup **v3 in formato .zip** (`backup.json` + cartella `media/`); i backup `.json` precedenti restano importabili.
+
 ---
 
 ## 6. Specifiche Dettagliate delle Funzionalità
@@ -253,6 +272,19 @@ I riferimenti al catalogo sono "leggeri" (nessuna FK tra i due file): `scryfall_
   * Dalla scheda di una carta: apertura diretta su EDHREC (`https://edhrec.com/route/?cc={nome}`, vedi §5). Per i comandanti si costruisce `edhrec.com/commanders/<slug>` dal nome (minuscolo, spazi → `-`, rimozione punteggiatura/apostrofi; per le coppie partner `<slug1>-<slug2>`).
   * Dal browser integrato: barra superiore minimale con pulsante "Indietro", "Copia URL", "Apri nel browser di sistema" e "Chiudi". Il pulsante "Apri nel browser di sistema" è il fallback per i siti che bloccano le WebView (es. protezione Cloudflare su Cardmarket).
 
+### Modulo 7: Giocatori & Reazioni (Lifetap personalizzato)
+* **Sezione Giocatori** (in *Altro*): elenco dei profili (foto, nome, riepilogo). La scheda di un giocatore ha un'intestazione (foto da galleria o fotocamera, nome, colore, voce: tono e velocità della sintesi vocale con pulsante di prova) e tre schede:
+  * **Mazzi:** nome + immagine (illustrazione di una carta cercata nel catalogo, opzionalmente con partner; immagine dalla galleria; oppure collegamento a un mazzo dell'app, che prende il comandante). Ordinati per ultimo utilizzo.
+  * **Immagini:** griglia, filtrabile per momento; ogni immagine ha uno o più momenti.
+  * **Frasi:** elenco filtrabile per momento. Una frase è un **testo letto dalla sintesi vocale** (con la voce del giocatore) oppure un **audio** registrato nell'app o caricato da file (con testo facoltativo come didascalia). Può avere un'immagine abbinata (scelta tra le immagini del giocatore). Ogni frase ha un pulsante **Ascolta** per sentire subito come viene, sia nell'elenco sia nell'editor.
+* **Momenti** (chiavi stabili, elenco fisso nel codice ed estendibile): `any` (Qualsiasi — jolly usato quando per un momento non c'è niente di specifico), `gameStart`, `turnStart`, `commanderDealt`, `commanderTaken`, `bigHit` (perde ≥ 10 vita in un colpo), `nearDeath` (scende sotto la soglia, una volta), `eliminated`, `eliminates`, `monarch` (diventa monarca o prende l'iniziativa), `victory`.
+* **In partita:**
+  * Preparazione: per ogni posto si sceglie un giocatore (o ospite), proposto con il suo ultimo mazzo; il box mostra l'illustrazione del mazzo.
+  * Segna-turno opzionale (passa turno, box attivo evidenziato, contatore turni): attribuisce automaticamente danni da comandante ed eliminazioni.
+  * Danni da comandante trascinando dal ritratto del comandante di chi attacca al box di chi subisce (scia visiva), poi selettore rapido dei danni.
+* **Motore delle reazioni:** a ogni momento si tira un dado con la probabilità configurata; se esce, si sceglie **un solo** giocatore tra i coinvolti che ha contenuti per quel momento, e di lui una frase (non la stessa dell'ultima volta). L'immagine è quella abbinata alla frase, altrimenti una pescata a caso tra le sue immagini del momento, altrimenti la foto profilo. Overlay animato con faccia e frase scritta mentre parte la voce/l'audio; si chiude da solo o con un tocco. Anti-caos: le variazioni di vita si valutano a colpo concluso, pausa minima tra due reazioni, una reazione non interrompe quella in corso.
+* **Impostazioni → Partita:** frequenza reazioni (spente, 1/5, 1/3 predefinita, 1/2, sempre), momenti speciali sempre (eliminato, elimina, vittoria), pausa minima, soglia "vicino alla morte" (10 Commander, 5 altrimenti), muto rapido dal menu della partita.
+
 ### Modulo 6: Scanner Carte (Priorità Bassa — Fase Finale)
 * **Pipeline di Riconoscimento:**
   1. Preview fotocamera con riquadro guida proporzionato a una carta MTG.
@@ -290,7 +322,8 @@ I riferimenti al catalogo sono "leggeri" (nessuna FK tra i due file): `scryfall_
 │   │   ├── cards_search/  # Ricerca istantanea, filtri avanzati, dettaglio carta
 │   │   ├── collection/    # Liste, collezione, wishlist, statistiche valore
 │   │   ├── deckbuilder/   # Creazione/modifica mazzi, controllo possesso, curva mana
-│   │   ├── lifetap/       # Schermata gioco, layout 2-6 giocatori, counter modulari
+│   │   ├── lifetap/       # Schermata gioco, layout 2-6 giocatori, counter modulari, reazioni
+│   │   ├── players/       # Profili giocatori: mazzi, immagini, frasi, voce
 │   │   ├── market_trends/ # Dashboard rialzi/ribassi
 │   │   ├── web_hub/       # Browser in-app e link rapidi siti MTG
 │   │   └── scanner/       # Fotocamera + ML Kit OCR
@@ -343,3 +376,7 @@ Sviluppa il progetto seguendo rigorosamente queste fasi, verificando che ogni fa
   * Hub siti esterni + WebView integrata con deep-link contestuali dalle schede carta.
 * **Fase 6 — Card Scanner:**
   * Integrazione fotocamera + ML Kit OCR per riconoscimento carta/set/numero e aggiunta rapida.
+* **Fase 7 — Giocatori & Reazioni (Modulo 7):**
+  * 7a: tabelle `players`, `player_decks`, `player_media` (user.db v3), sezione Giocatori con mazzi, immagini, frasi e prova voce; backup .zip.
+  * 7b: Lifetap con giocatori e mazzi dai profili, illustrazioni nei box, segna-turno, danni da comandante trascinando.
+  * 7c: motore delle reazioni (logica testata), overlay, voce/audio, impostazioni Partita.

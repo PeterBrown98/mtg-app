@@ -15,6 +15,8 @@ import '../../features/scanner/scanner_screen.dart';
 import '../../features/web_hub/browser_screen.dart';
 import '../../features/web_hub/web_hub_screen.dart';
 import '../../features/more/more_screen.dart';
+import '../../features/players/player_detail_screen.dart';
+import '../../features/players/players_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
 import '../../features/settings/deck_tags_screen.dart';
 import '../../features/settings/settings_screen.dart';
@@ -33,6 +35,7 @@ abstract final class Routes {
   static const more = '/more';
   static const settings = '/more/settings';
   static const deckTags = '/more/settings/tags';
+  static const players = '/more/players';
   static const trends = '/more/trends';
   static const webHub = '/more/web';
   static const browser = '/browser';
@@ -48,6 +51,7 @@ abstract final class Routes {
 
   static String list(int listId) => '$collection/list/$listId';
   static String deck(int deckId) => '$decks/$deckId';
+  static String player(int playerId) => '$players/$playerId';
 }
 
 /// Rotta della scheda carta, registrata in ogni tab che può aprirla.
@@ -145,6 +149,16 @@ GoRouter router(Ref ref) {
                   path: 'settings',
                   builder: (_, _) => const SettingsScreen(),
                   routes: [GoRoute(path: 'tags', builder: (_, _) => const DeckTagsScreen())],
+                ),
+                GoRoute(
+                  path: 'players',
+                  builder: (_, _) => const PlayersScreen(),
+                  routes: [
+                    GoRoute(
+                      path: ':id',
+                      builder: (_, state) => PlayerDetailScreen(playerId: int.parse(state.pathParameters['id']!)),
+                    ),
+                  ],
                 ),
                 GoRoute(path: 'trends', builder: (_, _) => const TrendsScreen()),
                 GoRoute(path: 'web', builder: (_, _) => const WebHubScreen()),

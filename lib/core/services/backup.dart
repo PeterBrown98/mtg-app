@@ -3,7 +3,8 @@ import 'package:drift/drift.dart';
 import '../database/user/user_database.dart';
 
 /// v2: tag multipli per carta (prima una sola "category") ed elenco dei tag.
-const int kBackupVersion = 2;
+/// v3: profili dei giocatori (mazzi, immagini, frasi); i file stanno nello zip.
+const int kBackupVersion = 3;
 
 class BackupFormatException implements Exception {
   BackupFormatException(this.message);
@@ -21,6 +22,10 @@ extension UserBackup on UserDatabase {
     final allDecks = await select(decks).get();
     final allCards = await select(deckCards).get();
     final allTags = await (select(deckTags)..orderBy([(t) => OrderingTerm.asc(t.sortOrder)])).get();
+    final allPlayers = await select(players).get();
+    final allPlayerDecks = await select(playerDecks).get();
+    final allMedia = await select(playerMediaItems).get();
+    String? iso(DateTime? d) => d?.toUtc().toIso8601String();
 
     Map<String, Object?> ref(dynamic r) => {
           'scryfall_uuid': r.scryfallUuid,
@@ -57,6 +62,7 @@ extension UserBackup on UserDatabase {
       'decks': [
         for (final d in allDecks)
           {
+            'id': d.id,
             'name': d.name,
             'format': d.format,
             'description': d.description,
@@ -66,6 +72,41 @@ extension UserBackup on UserDatabase {
             'cards': [
               for (final c in allCards.where((c) => c.deckId == d.id))
                 {...ref(c), 'board': c.board.name, 'tags': c.tags},
+            ],
+          },
+      ],
+      'players': [
+        for (final p in allPlayers)
+          {
+            'name': p.name,
+            'photo_file': p.photoFile,
+            'color_index': p.colorIndex,
+            'tts_pitch': p.ttsPitch,
+            'tts_rate': p.ttsRate,
+            'created_at': iso(p.createdAt),
+            'decks': [
+              for (final d in allPlayerDecks.where((d) => d.playerId == p.id))
+                {
+                  'name': d.name,
+                  'scryfall_uuid': d.scryfallUuid,
+                  'partner_scryfall_uuid': d.partnerScryfallUuid,
+                  'image_file': d.imageFile,
+                  'deck_id': d.deckId,
+                  'last_used_at': iso(d.lastUsedAt),
+                  'use_count': d.useCount,
+                },
+            ],
+            'media': [
+              for (final m in allMedia.where((m) => m.playerId == p.id))
+                {
+                  'id': m.id,
+                  'kind': m.kind.name,
+                  'text': m.body,
+                  'file': m.file,
+                  'image_id': m.imageId,
+                  'moments': m.moments,
+                  'created_at': iso(m.createdAt),
+                },
             ],
           },
       ],
@@ -86,8 +127,12 @@ extension UserBackup on UserDatabase {
 
     final backupLists = (json['lists'] as List? ?? const []).cast<Map<String, Object?>>();
     final backupDecks = (json['decks'] as List? ?? const []).cast<Map<String, Object?>>();
+    final backupPlayers = (json['players'] as List? ?? const []).cast<Map<String, Object?>>();
 
     await transaction(() async {
+      await delete(playerMediaItems).go();
+      await delete(playerDecks).go();
+      await delete(players).go();
       await delete(deckCards).go();
       final backupTags = json['deck_tags'];
       if (backupTags is List) {
@@ -134,6 +179,7 @@ extension UserBackup on UserDatabase {
         }
       }
 
+      final deckIds = <int, int>{};
       for (final d in backupDecks) {
         final deckId = await into(decks).insert(DecksCompanion.insert(
           name: d['name'] as String,
@@ -143,6 +189,7 @@ extension UserBackup on UserDatabase {
           createdAt: Value(date(d['created_at'])),
           updatedAt: Value(date(d['updated_at'])),
         ));
+        if (d['id'] is int) deckIds[d['id'] as int] = deckId;
         for (final c in (d['cards'] as List? ?? const []).cast<Map<String, Object?>>()) {
           await into(deckCards).insert(
             DeckCardsCompanion.insert(
@@ -164,7 +211,61 @@ extension UserBackup on UserDatabase {
           );
         }
       }
+
+      for (final p in backupPlayers) {
+        final playerId = await into(players).insert(PlayersCompanion.insert(
+          name: p['name'] as String,
+          photoFile: Value(p['photo_file'] as String?),
+          colorIndex: Value(p['color_index'] as int? ?? 0),
+          ttsPitch: Value((p['tts_pitch'] as num? ?? 1).toDouble()),
+          ttsRate: Value((p['tts_rate'] as num? ?? 0.5).toDouble()),
+          createdAt: Value(date(p['created_at'])),
+        ));
+        for (final d in (p['decks'] as List? ?? const []).cast<Map<String, Object?>>()) {
+          await into(playerDecks).insert(PlayerDecksCompanion.insert(
+            playerId: playerId,
+            name: d['name'] as String,
+            scryfallUuid: Value(d['scryfall_uuid'] as String?),
+            partnerScryfallUuid: Value(d['partner_scryfall_uuid'] as String?),
+            imageFile: Value(d['image_file'] as String?),
+            deckId: Value(deckIds[d['deck_id']]),
+            lastUsedAt: Value(DateTime.tryParse(d['last_used_at'] as String? ?? '')),
+            useCount: Value(d['use_count'] as int? ?? 0),
+          ));
+        }
+        // Prima le righe, poi gli abbinamenti frase → immagine con i nuovi id.
+        final mediaIds = <int, int>{};
+        final links = <int, int>{};
+        for (final m in (p['media'] as List? ?? const []).cast<Map<String, Object?>>()) {
+          final id = await into(playerMediaItems).insert(PlayerMediaItemsCompanion.insert(
+            playerId: playerId,
+            kind: enumByName(PlayerMediaKind.values, m['kind'], PlayerMediaKind.phrase),
+            body: Value(m['text'] as String?),
+            file: Value(m['file'] as String?),
+            moments: Value([...?(m['moments'] as List?)?.map((t) => t.toString())]),
+            createdAt: Value(date(m['created_at'])),
+          ));
+          if (m['id'] is int) mediaIds[m['id'] as int] = id;
+          if (m['image_id'] is int) links[id] = m['image_id'] as int;
+        }
+        for (final MapEntry(key: id, value: oldImage) in links.entries) {
+          final image = mediaIds[oldImage];
+          if (image == null) continue;
+          await (update(playerMediaItems)..where((x) => x.id.equals(id)))
+              .write(PlayerMediaItemsCompanion(imageId: Value(image)));
+        }
+      }
     });
     return (lists: backupLists.length, decks: backupDecks.length);
   }
 }
+
+
+/// Nomi dei file media citati in un backup JSON (foto, immagini dei mazzi, immagini e audio).
+Set<String> backupMediaFiles(Map<String, Object?> json) => {
+      for (final p in (json['players'] as List? ?? const []).cast<Map<String, Object?>>()) ...[
+        ?(p['photo_file'] as String?),
+        for (final d in (p['decks'] as List? ?? const []).cast<Map<String, Object?>>()) ?(d['image_file'] as String?),
+        for (final m in (p['media'] as List? ?? const []).cast<Map<String, Object?>>()) ?(m['file'] as String?),
+      ],
+    };

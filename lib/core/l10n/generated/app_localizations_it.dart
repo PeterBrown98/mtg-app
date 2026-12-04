@@ -901,7 +901,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get backupExportHint =>
-      'Collezione, liste e mazzi in un file JSON da salvare o inviare';
+      'Collezione, liste, mazzi e giocatori (con foto e audio) in un file .zip da salvare o inviare';
 
   @override
   String get backupRestore => 'Ripristina backup';
@@ -1158,4 +1158,241 @@ class AppLocalizationsIt extends AppLocalizations {
   String scannerError(String error) {
     return 'Errore di lettura: $error';
   }
+
+  @override
+  String get players => 'Giocatori';
+
+  @override
+  String get playersHint =>
+      'Profili con mazzi, immagini e frasi per il Lifetap';
+
+  @override
+  String get playersEmpty =>
+      'Aggiungi i tuoi amici: foto, mazzi che giocano, immagini e frasi da usare in partita.';
+
+  @override
+  String get newPlayer => 'Nuovo giocatore';
+
+  @override
+  String get playerName => 'Nome del giocatore';
+
+  @override
+  String playerSummary(int decks, int images, int phrases) {
+    return '$decks mazzi · $images immagini · $phrases frasi';
+  }
+
+  @override
+  String deletePlayerConfirm(String name) {
+    return 'Eliminare «$name» con mazzi, immagini e frasi?';
+  }
+
+  @override
+  String get fromGallery => 'Dalla galleria';
+
+  @override
+  String get takePhoto => 'Scatta una foto';
+
+  @override
+  String get removePhoto => 'Rimuovi foto';
+
+  @override
+  String get playerDecks => 'Mazzi';
+
+  @override
+  String get playerImages => 'Immagini';
+
+  @override
+  String get playerPhrases => 'Frasi';
+
+  @override
+  String get playerDecksEmpty =>
+      'Aggiungi i mazzi che gioca: in partita il box mostrerà la loro illustrazione.';
+
+  @override
+  String get playerImagesEmpty =>
+      'Aggiungi immagini (facce, reazioni…) e assegnale ai momenti della partita.';
+
+  @override
+  String get playerPhrasesEmpty =>
+      'Aggiungi frasi da far dire alla voce del telefono o registrate con il microfono.';
+
+  @override
+  String get newPlayerDeck => 'Nuovo mazzo';
+
+  @override
+  String get addImages => 'Aggiungi immagini';
+
+  @override
+  String get newPhrase => 'Nuova frase';
+
+  @override
+  String get editPhrase => 'Modifica frase';
+
+  @override
+  String get deckNeverUsed => 'Mai usato in partita';
+
+  @override
+  String deckUsedTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Usato $count volte',
+      one: 'Usato 1 volta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String imageMomentsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Momenti per le $count immagini',
+      one: 'Momenti per l\'immagine',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moments => 'Momenti';
+
+  @override
+  String get filterAll => 'Tutti';
+
+  @override
+  String linkedPhrases(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count frasi abbinate',
+      one: '1 frase abbinata',
+      zero: 'Nessuna frase abbinata',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteImageConfirm =>
+      'Eliminare l\'immagine? Le frasi abbinate restano, senza immagine.';
+
+  @override
+  String get deletePhraseConfirm => 'Eliminare la frase?';
+
+  @override
+  String deletePlayerDeckConfirm(String name) {
+    return 'Eliminare il mazzo «$name» dal giocatore?';
+  }
+
+  @override
+  String get audioPhrase => 'Audio';
+
+  @override
+  String get audioReady => 'Audio pronto';
+
+  @override
+  String get phraseVoice => 'Voce';
+
+  @override
+  String get phraseText => 'Cosa dice';
+
+  @override
+  String get phraseCaption => 'Didascalia (facoltativa)';
+
+  @override
+  String get record => 'Registra';
+
+  @override
+  String get stopRecording => 'Stop';
+
+  @override
+  String get importAudio => 'Carica file';
+
+  @override
+  String get listen => 'Ascolta';
+
+  @override
+  String get micPermissionDenied =>
+      'Serve il permesso del microfono per registrare.';
+
+  @override
+  String get linkedImage => 'Immagine abbinata';
+
+  @override
+  String get linkedImageHint =>
+      'Aggiungi immagini nella scheda Immagini per poterle abbinare.';
+
+  @override
+  String get none => 'Nessuna';
+
+  @override
+  String get playerVoice => 'Voce';
+
+  @override
+  String get playerVoiceHint =>
+      'Tono e velocità con cui la voce del telefono legge le sue frasi.';
+
+  @override
+  String get voicePitch => 'Tono';
+
+  @override
+  String get voiceRate => 'Velocità';
+
+  @override
+  String get voiceTestText => 'Frase di prova';
+
+  @override
+  String get voiceSample => 'Oddio che botta!';
+
+  @override
+  String get pickCardArt => 'Cerca carta';
+
+  @override
+  String get addPartner => 'Aggiungi partner';
+
+  @override
+  String get partner => 'Partner';
+
+  @override
+  String get fromMyDecks => 'Da un mio mazzo';
+
+  @override
+  String get noDecksYet => 'Non hai ancora creato mazzi.';
+
+  @override
+  String linkedToDeck(String name) {
+    return 'Collegato a «$name»';
+  }
+
+  @override
+  String get momentAny => 'Qualsiasi';
+
+  @override
+  String get momentGameStart => 'Inizio partita';
+
+  @override
+  String get momentTurnStart => 'Inizio turno';
+
+  @override
+  String get momentCommanderDealt => 'Fa danni da comandante';
+
+  @override
+  String get momentCommanderTaken => 'Subisce danni da comandante';
+
+  @override
+  String get momentBigHit => 'Colpo grosso subito';
+
+  @override
+  String get momentNearDeath => 'Vicino alla morte';
+
+  @override
+  String get momentEliminated => 'Eliminato';
+
+  @override
+  String get momentEliminates => 'Elimina un avversario';
+
+  @override
+  String get momentMonarch => 'Monarca / iniziativa';
+
+  @override
+  String get momentVictory => 'Vittoria';
 }

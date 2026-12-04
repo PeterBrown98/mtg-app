@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Download del catalogo e delle immagini delle carte. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Registrazione delle frasi dei giocatori (chiesto solo al primo utilizzo). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <application
         android:label="MTG Companion"
         android:name="${applicationName}"
@@ -42,6 +44,10 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- Sintesi vocale delle frasi dei giocatori (flutter_tts). -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE"/>
         </intent>
         <!-- Apertura dei link esterni (EDHREC, Cardmarket) con url_launcher. -->
         <intent>

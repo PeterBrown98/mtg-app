@@ -1595,7 +1595,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupExportHint.
   ///
   /// In it, this message translates to:
-  /// **'Collezione, liste e mazzi in un file JSON da salvare o inviare'**
+  /// **'Collezione, liste, mazzi e giocatori (con foto e audio) in un file .zip da salvare o inviare'**
   String get backupExportHint;
 
   /// No description provided for @backupRestore.
@@ -2011,6 +2011,396 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Errore di lettura: {error}'**
   String scannerError(String error);
+
+  /// No description provided for @players.
+  ///
+  /// In it, this message translates to:
+  /// **'Giocatori'**
+  String get players;
+
+  /// No description provided for @playersHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Profili con mazzi, immagini e frasi per il Lifetap'**
+  String get playersHint;
+
+  /// No description provided for @playersEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi i tuoi amici: foto, mazzi che giocano, immagini e frasi da usare in partita.'**
+  String get playersEmpty;
+
+  /// No description provided for @newPlayer.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuovo giocatore'**
+  String get newPlayer;
+
+  /// No description provided for @playerName.
+  ///
+  /// In it, this message translates to:
+  /// **'Nome del giocatore'**
+  String get playerName;
+
+  /// No description provided for @playerSummary.
+  ///
+  /// In it, this message translates to:
+  /// **'{decks} mazzi · {images} immagini · {phrases} frasi'**
+  String playerSummary(int decks, int images, int phrases);
+
+  /// No description provided for @deletePlayerConfirm.
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminare «{name}» con mazzi, immagini e frasi?'**
+  String deletePlayerConfirm(String name);
+
+  /// No description provided for @fromGallery.
+  ///
+  /// In it, this message translates to:
+  /// **'Dalla galleria'**
+  String get fromGallery;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In it, this message translates to:
+  /// **'Scatta una foto'**
+  String get takePhoto;
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovi foto'**
+  String get removePhoto;
+
+  /// No description provided for @playerDecks.
+  ///
+  /// In it, this message translates to:
+  /// **'Mazzi'**
+  String get playerDecks;
+
+  /// No description provided for @playerImages.
+  ///
+  /// In it, this message translates to:
+  /// **'Immagini'**
+  String get playerImages;
+
+  /// No description provided for @playerPhrases.
+  ///
+  /// In it, this message translates to:
+  /// **'Frasi'**
+  String get playerPhrases;
+
+  /// No description provided for @playerDecksEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi i mazzi che gioca: in partita il box mostrerà la loro illustrazione.'**
+  String get playerDecksEmpty;
+
+  /// No description provided for @playerImagesEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi immagini (facce, reazioni…) e assegnale ai momenti della partita.'**
+  String get playerImagesEmpty;
+
+  /// No description provided for @playerPhrasesEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi frasi da far dire alla voce del telefono o registrate con il microfono.'**
+  String get playerPhrasesEmpty;
+
+  /// No description provided for @newPlayerDeck.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuovo mazzo'**
+  String get newPlayerDeck;
+
+  /// No description provided for @addImages.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi immagini'**
+  String get addImages;
+
+  /// No description provided for @newPhrase.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuova frase'**
+  String get newPhrase;
+
+  /// No description provided for @editPhrase.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica frase'**
+  String get editPhrase;
+
+  /// No description provided for @deckNeverUsed.
+  ///
+  /// In it, this message translates to:
+  /// **'Mai usato in partita'**
+  String get deckNeverUsed;
+
+  /// No description provided for @deckUsedTimes.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Usato 1 volta} other{Usato {count} volte}}'**
+  String deckUsedTimes(int count);
+
+  /// No description provided for @imageMomentsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Momenti per l\'immagine} other{Momenti per le {count} immagini}}'**
+  String imageMomentsTitle(int count);
+
+  /// No description provided for @moments.
+  ///
+  /// In it, this message translates to:
+  /// **'Momenti'**
+  String get moments;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti'**
+  String get filterAll;
+
+  /// No description provided for @linkedPhrases.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =0{Nessuna frase abbinata} =1{1 frase abbinata} other{{count} frasi abbinate}}'**
+  String linkedPhrases(int count);
+
+  /// No description provided for @deleteImageConfirm.
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminare l\'immagine? Le frasi abbinate restano, senza immagine.'**
+  String get deleteImageConfirm;
+
+  /// No description provided for @deletePhraseConfirm.
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminare la frase?'**
+  String get deletePhraseConfirm;
+
+  /// No description provided for @deletePlayerDeckConfirm.
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminare il mazzo «{name}» dal giocatore?'**
+  String deletePlayerDeckConfirm(String name);
+
+  /// No description provided for @audioPhrase.
+  ///
+  /// In it, this message translates to:
+  /// **'Audio'**
+  String get audioPhrase;
+
+  /// No description provided for @audioReady.
+  ///
+  /// In it, this message translates to:
+  /// **'Audio pronto'**
+  String get audioReady;
+
+  /// No description provided for @phraseVoice.
+  ///
+  /// In it, this message translates to:
+  /// **'Voce'**
+  String get phraseVoice;
+
+  /// No description provided for @phraseText.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa dice'**
+  String get phraseText;
+
+  /// No description provided for @phraseCaption.
+  ///
+  /// In it, this message translates to:
+  /// **'Didascalia (facoltativa)'**
+  String get phraseCaption;
+
+  /// No description provided for @record.
+  ///
+  /// In it, this message translates to:
+  /// **'Registra'**
+  String get record;
+
+  /// No description provided for @stopRecording.
+  ///
+  /// In it, this message translates to:
+  /// **'Stop'**
+  String get stopRecording;
+
+  /// No description provided for @importAudio.
+  ///
+  /// In it, this message translates to:
+  /// **'Carica file'**
+  String get importAudio;
+
+  /// No description provided for @listen.
+  ///
+  /// In it, this message translates to:
+  /// **'Ascolta'**
+  String get listen;
+
+  /// No description provided for @micPermissionDenied.
+  ///
+  /// In it, this message translates to:
+  /// **'Serve il permesso del microfono per registrare.'**
+  String get micPermissionDenied;
+
+  /// No description provided for @linkedImage.
+  ///
+  /// In it, this message translates to:
+  /// **'Immagine abbinata'**
+  String get linkedImage;
+
+  /// No description provided for @linkedImageHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi immagini nella scheda Immagini per poterle abbinare.'**
+  String get linkedImageHint;
+
+  /// No description provided for @none.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna'**
+  String get none;
+
+  /// No description provided for @playerVoice.
+  ///
+  /// In it, this message translates to:
+  /// **'Voce'**
+  String get playerVoice;
+
+  /// No description provided for @playerVoiceHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Tono e velocità con cui la voce del telefono legge le sue frasi.'**
+  String get playerVoiceHint;
+
+  /// No description provided for @voicePitch.
+  ///
+  /// In it, this message translates to:
+  /// **'Tono'**
+  String get voicePitch;
+
+  /// No description provided for @voiceRate.
+  ///
+  /// In it, this message translates to:
+  /// **'Velocità'**
+  String get voiceRate;
+
+  /// No description provided for @voiceTestText.
+  ///
+  /// In it, this message translates to:
+  /// **'Frase di prova'**
+  String get voiceTestText;
+
+  /// No description provided for @voiceSample.
+  ///
+  /// In it, this message translates to:
+  /// **'Oddio che botta!'**
+  String get voiceSample;
+
+  /// No description provided for @pickCardArt.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca carta'**
+  String get pickCardArt;
+
+  /// No description provided for @addPartner.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi partner'**
+  String get addPartner;
+
+  /// No description provided for @partner.
+  ///
+  /// In it, this message translates to:
+  /// **'Partner'**
+  String get partner;
+
+  /// No description provided for @fromMyDecks.
+  ///
+  /// In it, this message translates to:
+  /// **'Da un mio mazzo'**
+  String get fromMyDecks;
+
+  /// No description provided for @noDecksYet.
+  ///
+  /// In it, this message translates to:
+  /// **'Non hai ancora creato mazzi.'**
+  String get noDecksYet;
+
+  /// No description provided for @linkedToDeck.
+  ///
+  /// In it, this message translates to:
+  /// **'Collegato a «{name}»'**
+  String linkedToDeck(String name);
+
+  /// No description provided for @momentAny.
+  ///
+  /// In it, this message translates to:
+  /// **'Qualsiasi'**
+  String get momentAny;
+
+  /// No description provided for @momentGameStart.
+  ///
+  /// In it, this message translates to:
+  /// **'Inizio partita'**
+  String get momentGameStart;
+
+  /// No description provided for @momentTurnStart.
+  ///
+  /// In it, this message translates to:
+  /// **'Inizio turno'**
+  String get momentTurnStart;
+
+  /// No description provided for @momentCommanderDealt.
+  ///
+  /// In it, this message translates to:
+  /// **'Fa danni da comandante'**
+  String get momentCommanderDealt;
+
+  /// No description provided for @momentCommanderTaken.
+  ///
+  /// In it, this message translates to:
+  /// **'Subisce danni da comandante'**
+  String get momentCommanderTaken;
+
+  /// No description provided for @momentBigHit.
+  ///
+  /// In it, this message translates to:
+  /// **'Colpo grosso subito'**
+  String get momentBigHit;
+
+  /// No description provided for @momentNearDeath.
+  ///
+  /// In it, this message translates to:
+  /// **'Vicino alla morte'**
+  String get momentNearDeath;
+
+  /// No description provided for @momentEliminated.
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminato'**
+  String get momentEliminated;
+
+  /// No description provided for @momentEliminates.
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina un avversario'**
+  String get momentEliminates;
+
+  /// No description provided for @momentMonarch.
+  ///
+  /// In it, this message translates to:
+  /// **'Monarca / iniziativa'**
+  String get momentMonarch;
+
+  /// No description provided for @momentVictory.
+  ///
+  /// In it, this message translates to:
+  /// **'Vittoria'**
+  String get momentVictory;
 }
 
 class _AppLocalizationsDelegate
