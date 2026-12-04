@@ -7,7 +7,9 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Mtg Companion</string>
+	<string>MTG Companion</string>
+	<key>NSCameraUsageDescription</key>
+	<string>La fotocamera serve per riconoscere le carte con lo scanner.</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
