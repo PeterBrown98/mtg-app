@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In it, this message translates to:
-  /// **'MTG Companion'**
+  /// **'Mana Vault'**
   String get appTitle;
 
   /// No description provided for @navSearch.
@@ -1829,7 +1829,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutDisclaimer.
   ///
   /// In it, this message translates to:
-  /// **'MTG Companion è Fan Content non ufficiale, consentito dalla Fan Content Policy. Non approvato né sponsorizzato da Wizards of the Coast. Parti dei materiali utilizzati sono di proprietà di Wizards of the Coast. ©Wizards of the Coast LLC. Dati e immagini delle carte forniti da Scryfall.'**
+  /// **'Mana Vault è Fan Content non ufficiale, consentito dalla Fan Content Policy. Non approvato né sponsorizzato da Wizards of the Coast. Parti dei materiali utilizzati sono di proprietà di Wizards of the Coast. ©Wizards of the Coast LLC. Dati e immagini delle carte forniti da Scryfall.'**
   String get aboutDisclaimer;
 
   /// No description provided for @aboutLicenses.

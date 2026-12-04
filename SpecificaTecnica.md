@@ -1,6 +1,6 @@
-# Specifica Tecnica — MTG Companion App (All-in-One)
+# Specifica Tecnica — Mana Vault App (All-in-One)
 
-Questo file contiene le specifiche architetturali, funzionali e di design per lo sviluppo dell'applicazione mobile **MTG Companion**. Segui rigorosamente queste linee guida per mantenere coerenza, prestazioni elevate e pulizia del codice.
+Questo file contiene le specifiche architetturali, funzionali e di design per lo sviluppo dell'applicazione mobile **Mana Vault**. Segui rigorosamente queste linee guida per mantenere coerenza, prestazioni elevate e pulizia del codice.
 
 > **Revisione 2 (2026-12-03):** introdotta la Data Pipeline su GitHub Actions (Fase 0), separazione `catalog.db` / `user.db`, schema normalizzato (carta logica vs stampa), bitmask per colori e legalità, supporto carte bifronte, liste custom, storico prezzi calcolato lato pipeline.
 
@@ -8,6 +8,7 @@ Questo file contiene le specifiche architetturali, funzionali e di design per lo
 
 ## 1. Visione e Principi Fondamentali
 
+* **Nome:** *Mana Vault* (2026-12-04; prima "MTG Companion"): richiama il gioco e la carta omonima senza usare marchi di Wizards. Il package (`mtg_companion`) e l'identificativo Android restano invariati, così l'app si aggiorna sopra la versione installata.
 * **Obiettivo:** Creare un'applicazione mobile cross-platform (iOS e Android) per giocatori di Magic: The Gathering che unisca deckbuilding, gestione collezione, ricerca avanzata, tracking dei prezzi/trend, Lifetap per partite e navigazione intelligente verso i principali portali MTG.
 * **Destinatari:** uso personale e di un gruppo di amici. App **gratuita**, non commerciale.
 * **Vincolo #0 — Costo Zero:** Nessun servizio a pagamento. Ogni componente (hosting dati, CI, librerie, API) deve rientrare in tier gratuiti senza carta di credito. Qualsiasi scelta che introduca un costo va segnalata esplicitamente prima di essere adottata.

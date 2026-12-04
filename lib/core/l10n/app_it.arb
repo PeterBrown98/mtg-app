@@ -1,6 +1,6 @@
 {
   "@@locale": "it",
-  "appTitle": "MTG Companion",
+  "appTitle": "Mana Vault",
   "navSearch": "Cerca",
   "navCollection": "Collezione",
   "navDecks": "Mazzi",
@@ -588,7 +588,7 @@
     }
   },
   "settingsAbout": "Informazioni",
-  "aboutDisclaimer": "MTG Companion è Fan Content non ufficiale, consentito dalla Fan Content Policy. Non approvato né sponsorizzato da Wizards of the Coast. Parti dei materiali utilizzati sono di proprietà di Wizards of the Coast. ©Wizards of the Coast LLC. Dati e immagini delle carte forniti da Scryfall.",
+  "aboutDisclaimer": "Mana Vault è Fan Content non ufficiale, consentito dalla Fan Content Policy. Non approvato né sponsorizzato da Wizards of the Coast. Parti dei materiali utilizzati sono di proprietà di Wizards of the Coast. ©Wizards of the Coast LLC. Dati e immagini delle carte forniti da Scryfall.",
   "aboutLicenses": "Licenze open source",
   "deckTags": "Tag dei mazzi",
   "deckTagsHint": "Tag proposti per le carte di tutti i mazzi",

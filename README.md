@@ -1,4 +1,4 @@
-# MTG Companion
+# Mana Vault
 
 App mobile (Flutter) per giocatori di Magic: The Gathering: ricerca carte offline, collezione, deckbuilder, trend prezzi, segnapunti e accesso rapido ai siti MTG. Gratuita, local-first, senza account.
 
@@ -19,4 +19,4 @@ flutter run
 Le fixture in `test/fixtures/` sono generate dalla pipeline a partire da `pipeline/tests/fixtures/sample_cards.json`.
 
 ---
-MTG Companion è Fan Content non ufficiale, consentito dalla Fan Content Policy. Non approvato né sponsorizzato da Wizards of the Coast. Dati e immagini delle carte forniti da [Scryfall](https://scryfall.com).
+Mana Vault è Fan Content non ufficiale, consentito dalla Fan Content Policy. Non approvato né sponsorizzato da Wizards of the Coast. Dati e immagini delle carte forniti da [Scryfall](https://scryfall.com).

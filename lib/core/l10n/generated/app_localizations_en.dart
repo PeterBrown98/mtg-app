@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'MTG Companion';
+  String get appTitle => 'Mana Vault';
 
   @override
   String get navSearch => 'Search';
@@ -1037,7 +1037,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutDisclaimer =>
-      'MTG Companion is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards of the Coast. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Card data and images provided by Scryfall.';
+      'Mana Vault is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards of the Coast. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Card data and images provided by Scryfall.';
 
   @override
   String get aboutLicenses => 'Open source licenses';

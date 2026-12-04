@@ -1,4 +1,4 @@
-# MTG Companion
+# Mana Vault
 
 La specifica completa del progetto (architettura, schema DB, funzionalità, roadmap) è in @SpecificaTecnica.md — seguila come fonte di verità e aggiornala quando una decisione cambia.
 

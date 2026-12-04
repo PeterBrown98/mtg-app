@@ -1,5 +1,5 @@
 name: mtg_companion
-description: "MTG Companion: deckbuilder, collezione, ricerca, prezzi e lifetap per Magic: The Gathering"
+description: "Mana Vault: deckbuilder, collezione, ricerca, prezzi e lifetap per Magic: The Gathering"
 publish_to: 'none'
 version: 0.1.0+1
 

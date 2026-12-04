@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "MTG Companion",
+  "appTitle": "Mana Vault",
   "navSearch": "Search",
   "navCollection": "Collection",
   "navDecks": "Decks",
@@ -288,7 +288,7 @@
   "catalogInstalling": "Installing…",
   "catalogError": "Error: {error}",
   "settingsAbout": "About",
-  "aboutDisclaimer": "MTG Companion is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards of the Coast. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Card data and images provided by Scryfall.",
+  "aboutDisclaimer": "Mana Vault is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards of the Coast. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Card data and images provided by Scryfall.",
   "aboutLicenses": "Open source licenses",
   "deckTags": "Deck tags",
   "deckTagsHint": "Tags offered for the cards of every deck",

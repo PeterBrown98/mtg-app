@@ -210,7 +210,7 @@ class _LoadingScreen extends StatelessWidget {
                   child: Transform.translate(offset: Offset(0, 8 * (1 - t)), child: child),
                 ),
                 child: const Text(
-                  'MTG Companion',
+                  'Mana Vault',
                   style: TextStyle(
                     color: Color(0xFFE8E9EE),
                     fontSize: 22,

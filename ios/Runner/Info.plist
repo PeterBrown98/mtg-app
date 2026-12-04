@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>MTG Companion</string>
+	<string>Mana Vault</string>
 	<key>NSCameraUsageDescription</key>
 	<string>La fotocamera serve per riconoscere le carte con lo scanner.</string>
 	<key>CFBundleExecutable</key>
