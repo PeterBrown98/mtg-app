@@ -3,7 +3,10 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../shared/widgets/card_image.dart';
+import '../../players/widgets/player_visuals.dart';
 import '../model/counters.dart';
 import '../model/game_state.dart';
 
@@ -19,7 +22,17 @@ const List<Color> kPlayerColors = [
   Color(0xFF5A5F6B),
 ];
 
+/// Callback del trascinamento dal ritratto del comandante (posizioni globali).
+class CommanderDragCallbacks {
+  const CommanderDragCallbacks({required this.onStart, required this.onUpdate, required this.onEnd});
+  final void Function(Offset from) onStart;
+  final ValueChanged<Offset> onUpdate;
+  final VoidCallback onEnd;
+}
+
 /// Pannello di un giocatore: metà sinistra −, metà destra +; pressione prolungata ±5 ripetuta.
+/// Con l'illustrazione del mazzo come sfondo, segna-turno e ritratto del comandante da
+/// trascinare sul box di un avversario per assegnare i danni da comandante.
 class PlayerPanel extends StatefulWidget {
   const PlayerPanel({
     super.key,
@@ -30,6 +43,14 @@ class PlayerPanel extends StatefulWidget {
     required this.commanderDamageEnabled,
     required this.onLifeChange,
     required this.onOpenDetails,
+    this.turnTracking = false,
+    this.isActive = false,
+    this.noActivePlayer = false,
+    this.turn = 0,
+    this.onPassTurn,
+    this.onStartTurn,
+    this.drag,
+    this.dropHighlight = false,
   });
 
   final PlayerState player;
@@ -39,6 +60,21 @@ class PlayerPanel extends StatefulWidget {
   final bool commanderDamageEnabled;
   final ValueChanged<int> onLifeChange;
   final VoidCallback onOpenDetails;
+
+  final bool turnTracking;
+  final bool isActive;
+
+  /// Segna-turno attivo ma nessuno ha ancora iniziato.
+  final bool noActivePlayer;
+  final int turn;
+  final VoidCallback? onPassTurn;
+  final VoidCallback? onStartTurn;
+
+  /// Trascinamento dei danni da comandante (null = disattivato).
+  final CommanderDragCallbacks? drag;
+
+  /// Un ritratto viene trascinato sopra questo pannello.
+  final bool dropHighlight;
 
   @override
   State<PlayerPanel> createState() => _PlayerPanelState();
@@ -95,13 +131,16 @@ class _PlayerPanelState extends State<PlayerPanel> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final p = widget.player;
+    final look = p.look;
     final base = kPlayerColors[p.colorIndex % kPlayerColors.length];
     final activeCounters = [
       for (final def in kPlayerCounters)
         if (p.counter(def.id) > 0) (def, p.counter(def.id)),
     ];
     final maxCommanderDamage = p.commanderDamage.values.fold(0, (m, v) => v > m ? v : m);
+    final highlight = widget.dropHighlight || widget.isActive;
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 250),
@@ -109,9 +148,52 @@ class _PlayerPanelState extends State<PlayerPanel> {
       decoration: BoxDecoration(
         color: widget.defeated ? Color.lerp(base, Colors.black, 0.65) : base,
         borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: widget.dropHighlight
+              ? Colors.white
+              : widget.isActive
+                  ? Colors.white.withValues(alpha: 0.85)
+                  : Colors.transparent,
+          width: highlight ? 3 : 0,
+        ),
+        boxShadow: highlight ? [BoxShadow(color: base.withValues(alpha: 0.8), blurRadius: 18)] : null,
       ),
+      clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
+          // Illustrazione del mazzo, scurita per leggere i punti vita.
+          if (look.hasArt)
+            Positioned.fill(
+              child: LayoutBuilder(
+                builder: (context, c) => Opacity(
+                  opacity: widget.defeated ? 0.25 : 1,
+                  child: PlayerDeckArt(
+                    scryfallUuid: look.artUuid,
+                    partnerScryfallUuid: look.partnerArtUuid,
+                    imageFile: look.artFile,
+                    width: c.maxWidth,
+                    height: c.maxHeight,
+                    radius: 0,
+                  ),
+                ),
+              ),
+            ),
+          if (look.hasArt)
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.black.withValues(alpha: 0.35),
+                      Colors.black.withValues(alpha: 0.5),
+                      Color.lerp(base, Colors.black, 0.3)!.withValues(alpha: 0.85),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           // Zone di tocco − / +
           Row(children: [_half(-1, Icons.remove_rounded), _half(1, Icons.add_rounded)]),
           // Punti vita al centro (non intercettano i tocchi)
@@ -146,12 +228,18 @@ class _PlayerPanelState extends State<PlayerPanel> {
                           height: 1.0,
                           fontWeight: FontWeight.w700,
                           letterSpacing: -2,
+                          shadows: [Shadow(color: Colors.black54, blurRadius: 12)],
                         ).tabular,
                       ),
                       const SizedBox(height: 4),
                       Text(
                         p.name,
-                        style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 16, fontWeight: FontWeight.w600),
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.9),
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          shadows: const [Shadow(color: Colors.black54, blurRadius: 8)],
+                        ),
                       ),
                     ],
                   ),
@@ -171,6 +259,26 @@ class _PlayerPanelState extends State<PlayerPanel> {
               ]),
             ),
           ),
+          // Segna-turno in alto al centro
+          if (widget.turnTracking && !widget.defeated && (widget.isActive || widget.noActivePlayer))
+            Positioned(
+              top: 8,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: _TurnPill(
+                  label: widget.isActive ? '${l10n.turnN(widget.turn)} · ${l10n.endTurn}' : l10n.startTurn,
+                  icon: widget.isActive ? Icons.skip_next_rounded : Icons.play_arrow_rounded,
+                  onTap: () {
+                    HapticFeedback.mediumImpact();
+                    (widget.isActive ? widget.onPassTurn : widget.onStartTurn)?.call();
+                  },
+                ),
+              ),
+            ),
+          // Ritratto del comandante da trascinare (danni da comandante)
+          if (widget.drag != null && !widget.defeated)
+            Positioned(top: 8, right: 10, child: _CommanderHandle(player: p, drag: widget.drag!)),
           // Contatori attivi e pulsante dettagli in basso
           Positioned(
             left: 10,
@@ -206,6 +314,84 @@ class _PlayerPanelState extends State<PlayerPanel> {
       ),
     );
   }
+}
+
+/// Ritratto rotondo (illustrazione del mazzo, foto o scudo) da trascinare su un avversario.
+class _CommanderHandle extends StatelessWidget {
+  const _CommanderHandle({required this.player, required this.drag});
+  final PlayerState player;
+  final CommanderDragCallbacks drag;
+
+  static const double size = 46;
+
+  Widget _face(BuildContext context) {
+    final look = player.look;
+    final Widget inner;
+    if (look.artUuid != null) {
+      inner = CardArt(scryfallUuid: look.artUuid!, width: size, height: size, radius: 0);
+    } else if (look.artFile != null || look.photoFile != null) {
+      inner = MediaImage(look.artFile ?? look.photoFile, cacheWidth: (size * 3).round());
+    } else {
+      inner = const ColoredBox(color: Colors.black26, child: Icon(Icons.shield_rounded, color: Colors.white, size: 22));
+    }
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.white.withValues(alpha: 0.85), width: 2),
+        boxShadow: const [BoxShadow(color: Colors.black45, blurRadius: 8)],
+      ),
+      child: ClipOval(child: inner),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Draggable<int>(
+      data: player.id,
+      dragAnchorStrategy: pointerDragAnchorStrategy,
+      feedback: Transform.translate(
+        offset: const Offset(-size * 0.6, -size * 0.6),
+        child: Transform.scale(scale: 1.2, child: _face(context)),
+      ),
+      childWhenDragging: Opacity(opacity: 0.3, child: _face(context)),
+      onDragStarted: () {
+        HapticFeedback.mediumImpact();
+        final box = context.findRenderObject() as RenderBox?;
+        if (box != null) drag.onStart(box.localToGlobal(box.size.center(Offset.zero)));
+      },
+      onDragUpdate: (d) => drag.onUpdate(d.globalPosition),
+      onDragEnd: (_) => drag.onEnd(),
+      onDraggableCanceled: (_, _) => drag.onEnd(),
+      child: _face(context),
+    );
+  }
+}
+
+class _TurnPill extends StatelessWidget {
+  const _TurnPill({required this.label, required this.icon, required this.onTap});
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: Colors.black.withValues(alpha: 0.45),
+        shape: const StadiumBorder(),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 6, 8, 6),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Text(label, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
+              const SizedBox(width: 4),
+              Icon(icon, color: Colors.white, size: 18),
+            ]),
+          ),
+        ),
+      );
 }
 
 class _Badge extends StatelessWidget {

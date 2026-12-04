@@ -1391,4 +1391,101 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get momentVictory => 'Victory';
+
+  @override
+  String get whoPlays => 'Who plays';
+
+  @override
+  String get whoPlaysHint =>
+      'Create player profiles to get photos, decks and phrases in game.';
+
+  @override
+  String get guestPlayer => 'Guest';
+
+  @override
+  String get tapToChoosePlayer => 'Tap to choose the player';
+
+  @override
+  String get noDeck => 'No deck';
+
+  @override
+  String get turnTracking => 'Track turns';
+
+  @override
+  String get turnTrackingHint =>
+      'Highlights the active player and attributes damage and eliminations';
+
+  @override
+  String turnN(int n) {
+    return 'Turn $n';
+  }
+
+  @override
+  String get endTurn => 'End';
+
+  @override
+  String get startTurn => 'I start';
+
+  @override
+  String get dealDamage => 'Deal';
+
+  @override
+  String commanderDamageTotal(int total, int lethal) {
+    return 'Total from this commander: $total / $lethal';
+  }
+
+  @override
+  String get reactions => 'Reactions';
+
+  @override
+  String get reactionsOn => 'Player faces and phrases on';
+
+  @override
+  String get reactionsMuted => 'Muted';
+
+  @override
+  String get settingsGame => 'Game';
+
+  @override
+  String get reactionsHint =>
+      'During the game, a player\'s face sometimes appears with one of their phrases. One reaction at a time.';
+
+  @override
+  String get reactionFrequency => 'Reaction frequency';
+
+  @override
+  String get frequencyOff => 'Off';
+
+  @override
+  String get frequencyRare => 'Rare (1 in 5)';
+
+  @override
+  String get frequencyNormal => 'Normal (1 in 3)';
+
+  @override
+  String get frequencyOften => 'Often (1 in 2)';
+
+  @override
+  String get frequencyAlways => 'Always';
+
+  @override
+  String get reactionSpecialAlways => 'Special moments always';
+
+  @override
+  String get reactionSpecialAlwaysHint =>
+      'Eliminations and victory always get a reaction';
+
+  @override
+  String get reactionCooldown => 'Minimum pause between reactions';
+
+  @override
+  String secondsShort(int s) {
+    return '$s s';
+  }
+
+  @override
+  String get nearDeathThreshold => '\"Near death\" threshold';
+
+  @override
+  String get thresholdAuto => 'Automatic';
 }

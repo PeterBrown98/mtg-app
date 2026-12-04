@@ -13,6 +13,8 @@ import '../../core/services/file_transfer.dart';
 import '../../shared/widgets/user_dialogs.dart';
 import '../../core/settings/settings.dart';
 import '../../core/theme/app_theme.dart';
+import '../lifetap/reactions/reaction_engine.dart';
+import '../lifetap/reactions/reaction_settings.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -59,6 +61,8 @@ class SettingsScreen extends ConsumerWidget {
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () => context.push(Routes.deckTags),
           ),
+          _SectionHeader(l10n.settingsGame),
+          const _ReactionsSection(),
           _SectionHeader(l10n.settingsCatalog),
           const _CatalogSection(),
           _SectionHeader(l10n.settingsData),
@@ -256,6 +260,71 @@ class _LabeledControl extends StatelessWidget {
           SizedBox(width: double.infinity, child: child),
         ],
       ),
+    );
+  }
+}
+
+/// Reazioni in partita: frequenza, momenti speciali, pausa minima, soglia "vicino alla morte".
+class _ReactionsSection extends ConsumerWidget {
+  const _ReactionsSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    final settings = ref.watch(reactionSettingsProvider);
+    final notifier = ref.read(reactionSettingsProvider.notifier);
+
+    Widget chips<T>(List<(T, String)> options, T value, ValueChanged<T> onSelected) => Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final (v, label) in options)
+              ChoiceChip(label: Text(label), selected: v == value, onSelected: (_) => onSelected(v)),
+          ],
+        );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+          child: Text(l10n.reactionsHint, style: TextStyle(color: muted, fontSize: 13)),
+        ),
+        _LabeledControl(
+          label: l10n.reactionFrequency,
+          child: chips(
+            [
+              (ReactionFrequency.off, l10n.frequencyOff),
+              (ReactionFrequency.rare, l10n.frequencyRare),
+              (ReactionFrequency.normal, l10n.frequencyNormal),
+              (ReactionFrequency.often, l10n.frequencyOften),
+              (ReactionFrequency.always, l10n.frequencyAlways),
+            ],
+            settings.frequency,
+            notifier.setFrequency,
+          ),
+        ),
+        SwitchListTile(
+          title: Text(l10n.reactionSpecialAlways),
+          subtitle: Text(l10n.reactionSpecialAlwaysHint),
+          value: settings.specialAlways,
+          onChanged: settings.frequency == ReactionFrequency.off ? null : notifier.setSpecialAlways,
+        ),
+        _LabeledControl(
+          label: l10n.reactionCooldown,
+          child: chips([for (final s in const [10, 20, 30, 60]) (s, l10n.secondsShort(s))], settings.cooldownSeconds,
+              notifier.setCooldown),
+        ),
+        _LabeledControl(
+          label: l10n.nearDeathThreshold,
+          child: chips(
+            [(0, l10n.thresholdAuto), for (final v in const [5, 10, 15]) (v, '≤ $v')],
+            settings.nearDeathThreshold,
+            notifier.setNearDeathThreshold,
+          ),
+        ),
+      ],
     );
   }
 }

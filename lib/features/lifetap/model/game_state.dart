@@ -6,6 +6,56 @@ const int kCommanderDamageLethal = 21;
 
 enum DayNight { day, night }
 
+/// Aspetto del giocatore preso dal suo profilo (copiato nella partita, così la partita
+/// salvata non dipende dal database).
+@immutable
+class SeatLook {
+  const SeatLook({
+    this.profileId,
+    this.photoFile,
+    this.playerDeckId,
+    this.deckName,
+    this.artUuid,
+    this.partnerArtUuid,
+    this.artFile,
+  });
+
+  /// Giocatore della sezione Giocatori (null = ospite).
+  final int? profileId;
+  final String? photoFile;
+
+  /// Mazzo del giocatore scelto per la partita e la sua immagine.
+  final int? playerDeckId;
+  final String? deckName;
+  final String? artUuid;
+  final String? partnerArtUuid;
+  final String? artFile;
+
+  bool get hasArt => artUuid != null || artFile != null;
+
+  static const empty = SeatLook();
+
+  Map<String, Object?> toJson() => {
+        if (profileId != null) 'profile': profileId,
+        if (photoFile != null) 'photo': photoFile,
+        if (playerDeckId != null) 'deck': playerDeckId,
+        if (deckName != null) 'deck_name': deckName,
+        if (artUuid != null) 'art': artUuid,
+        if (partnerArtUuid != null) 'art2': partnerArtUuid,
+        if (artFile != null) 'art_file': artFile,
+      };
+
+  factory SeatLook.fromJson(Map<String, Object?> json) => SeatLook(
+        profileId: json['profile'] as int?,
+        photoFile: json['photo'] as String?,
+        playerDeckId: json['deck'] as int?,
+        deckName: json['deck_name'] as String?,
+        artUuid: json['art'] as String?,
+        partnerArtUuid: json['art2'] as String?,
+        artFile: json['art_file'] as String?,
+      );
+}
+
 @immutable
 class PlayerState {
   const PlayerState({
@@ -15,6 +65,7 @@ class PlayerState {
     required this.life,
     this.counters = const {},
     this.commanderDamage = const {},
+    this.look = SeatLook.empty,
   });
 
   final int id;
@@ -27,6 +78,8 @@ class PlayerState {
 
   /// Danni da comandante ricevuti, per id del giocatore che li ha inflitti.
   final Map<int, int> commanderDamage;
+
+  final SeatLook look;
 
   int counter(String id) => counters[id] ?? 0;
 
@@ -44,6 +97,7 @@ class PlayerState {
         life: life ?? this.life,
         counters: counters ?? this.counters,
         commanderDamage: commanderDamage ?? this.commanderDamage,
+        look: look,
       );
 
   Map<String, Object?> toJson() => {
@@ -53,6 +107,7 @@ class PlayerState {
         'life': life,
         'counters': counters,
         'cmd': {for (final e in commanderDamage.entries) '${e.key}': e.value},
+        'look': look.toJson(),
       };
 
   factory PlayerState.fromJson(Map<String, Object?> json) => PlayerState(
@@ -63,8 +118,12 @@ class PlayerState {
         counters: (json['counters'] as Map? ?? const {}).map((k, v) => MapEntry(k as String, v as int)),
         commanderDamage:
             (json['cmd'] as Map? ?? const {}).map((k, v) => MapEntry(int.parse(k as String), v as int)),
+        look: SeatLook.fromJson((json['look'] as Map?)?.cast<String, Object?>() ?? const {}),
       );
 }
+
+/// Chi siede a un posto all'avvio della partita.
+typedef SeatSetup = ({String name, int colorIndex, SeatLook look});
 
 /// Stato immutabile di una partita. Ogni azione restituisce un nuovo stato (facile annullare).
 @immutable
@@ -77,6 +136,9 @@ class GameState {
     this.initiativeId,
     this.dayNight,
     this.startedAt,
+    this.turnTracking = false,
+    this.activePlayerId,
+    this.turn = 0,
   });
 
   factory GameState.newGame({
@@ -84,15 +146,24 @@ class GameState {
     required int startingLife,
     required bool commanderDamage,
     required String Function(int index) defaultName,
+    List<SeatSetup?> seats = const [],
+    bool turnTracking = false,
   }) =>
       GameState(
         players: [
           for (var i = 0; i < playerCount; i++)
-            PlayerState(id: i, name: defaultName(i), colorIndex: i, life: startingLife),
+            PlayerState(
+              id: i,
+              name: seats.elementAtOrNull(i)?.name ?? defaultName(i),
+              colorIndex: seats.elementAtOrNull(i)?.colorIndex ?? i,
+              life: startingLife,
+              look: seats.elementAtOrNull(i)?.look ?? SeatLook.empty,
+            ),
         ],
         startingLife: startingLife,
         commanderDamageEnabled: commanderDamage,
         startedAt: DateTime.now(),
+        turnTracking: turnTracking,
       );
 
   final List<PlayerState> players;
@@ -103,6 +174,11 @@ class GameState {
   final DayNight? dayNight;
   final DateTime? startedAt;
 
+  /// Segna-turno: giocatore di turno (null = non ancora scelto) e numero del turno.
+  final bool turnTracking;
+  final int? activePlayerId;
+  final int turn;
+
   PlayerState player(int id) => players.firstWhere((p) => p.id == id);
 
   GameState _replace(PlayerState updated) => _copy(players: [for (final p in players) p.id == updated.id ? updated : p]);
@@ -112,6 +188,8 @@ class GameState {
     int? Function()? monarchId,
     int? Function()? initiativeId,
     DayNight? Function()? dayNight,
+    int? Function()? activePlayerId,
+    int? turn,
   }) =>
       GameState(
         players: players ?? this.players,
@@ -121,6 +199,9 @@ class GameState {
         initiativeId: initiativeId != null ? initiativeId() : this.initiativeId,
         dayNight: dayNight != null ? dayNight() : this.dayNight,
         startedAt: startedAt,
+        turnTracking: turnTracking,
+        activePlayerId: activePlayerId != null ? activePlayerId() : this.activePlayerId,
+        turn: turn ?? this.turn,
       );
 
   GameState changeLife(int playerId, int delta) {
@@ -163,12 +244,31 @@ class GameState {
 
   GameState clearDayNight() => _copy(dayNight: () => null);
 
+  /// Il giocatore indicato inizia (o riprende) il turno.
+  GameState setActivePlayer(int playerId) =>
+      _copy(activePlayerId: () => playerId, turn: turn == 0 ? 1 : turn);
+
+  /// Passa al prossimo giocatore in senso orario ancora in gioco. Il turno aumenta quando
+  /// si torna al primo giocatore in ordine di posto.
+  GameState passTurn() {
+    final current = activePlayerId;
+    if (current == null) return setActivePlayer(players.first.id);
+    final alive = players.where((p) => p.id == current || !isDefeated(p.id)).toList();
+    final index = alive.indexWhere((p) => p.id == current);
+    final next = alive[(index + 1) % alive.length];
+    return _copy(activePlayerId: () => next.id, turn: next.id <= current ? turn + 1 : turn);
+  }
+
   /// Stessa configurazione e stessi giocatori, punti vita e contatori azzerati.
   GameState restart() => GameState(
-        players: [for (final p in players) PlayerState(id: p.id, name: p.name, colorIndex: p.colorIndex, life: startingLife)],
+        players: [
+          for (final p in players)
+            PlayerState(id: p.id, name: p.name, colorIndex: p.colorIndex, life: startingLife, look: p.look),
+        ],
         startingLife: startingLife,
         commanderDamageEnabled: commanderDamageEnabled,
         startedAt: DateTime.now(),
+        turnTracking: turnTracking,
       );
 
   /// Sconfitto per vita ≤ 0, contatore letale (es. 10 veleno) o 21 danni da un comandante.
@@ -178,7 +278,13 @@ class GameState {
     for (final def in kPlayerCounters) {
       if (def.lethalAt != null && p.counter(def.id) >= def.lethalAt!) return true;
     }
-    return commanderDamageEnabled && p.commanderDamage.values.any((d) => d >= kCommanderDamageLethal);
+    return lethalCommanderFrom(playerId) != null;
+  }
+
+  /// Giocatore il cui comandante ha inflitto 21 danni a [playerId], se c'è.
+  int? lethalCommanderFrom(int playerId) {
+    if (!commanderDamageEnabled) return null;
+    return player(playerId).commanderDamage.entries.where((e) => e.value >= kCommanderDamageLethal).firstOrNull?.key;
   }
 
   Map<String, Object?> toJson() => {
@@ -189,6 +295,9 @@ class GameState {
         'initiative': initiativeId,
         'day_night': dayNight?.name,
         'started_at': startedAt?.toIso8601String(),
+        'turns': turnTracking,
+        'active': activePlayerId,
+        'turn': turn,
       };
 
   factory GameState.fromJson(Map<String, Object?> json) => GameState(
@@ -199,5 +308,8 @@ class GameState {
         initiativeId: json['initiative'] as int?,
         dayNight: DayNight.values.where((d) => d.name == json['day_night']).firstOrNull,
         startedAt: DateTime.tryParse(json['started_at'] as String? ?? ''),
+        turnTracking: json['turns'] as bool? ?? false,
+        activePlayerId: json['active'] as int?,
+        turn: json['turn'] as int? ?? 0,
       );
 }

@@ -389,6 +389,8 @@ class UserDatabase extends _$UserDatabase {
   Stream<List<Player>> watchPlayers() =>
       (select(players)..orderBy([(p) => OrderingTerm.asc(p.name.collate(Collate.noCase))])).watch();
 
+  Future<List<Player>> playersByIds(Iterable<int> ids) => (select(players)..where((p) => p.id.isIn(ids))).get();
+
   Stream<Player?> watchPlayer(int playerId) =>
       (select(players)..where((p) => p.id.equals(playerId))).watchSingleOrNull();
 

@@ -9,6 +9,10 @@ import '../../core/router/app_router.dart';
 import 'game_controller.dart';
 import 'model/game_state.dart';
 import 'widgets/player_panel.dart';
+import '../../core/database/user/user_database.dart';
+import '../../core/providers.dart';
+import '../players/player_providers.dart';
+import '../players/widgets/player_visuals.dart';
 
 /// Tab Partita: configurazione di una nuova partita o ripresa di quella in corso.
 class LifetapScreen extends ConsumerStatefulWidget {
@@ -22,19 +26,121 @@ class _LifetapScreenState extends ConsumerState<LifetapScreen> {
   int _players = 4;
   int _life = 40;
   bool _commanderDamage = true;
+  bool _turnTracking = false;
+
+  /// Chi siede a ogni posto (null = ospite) e con quale mazzo.
+  final List<({Player player, PlayerDeck? deck})?> _seats = List.filled(6, null);
 
   static const _lifeOptions = [20, 30, 40];
 
-  void _start() {
+  Future<void> _start() async {
     HapticFeedback.mediumImpact();
     final l10n = context.l10n;
+    final db = ref.read(userDatabaseProvider);
+    final seats = <SeatSetup?>[
+      for (final seat in _seats.take(_players))
+        seat == null
+            ? null
+            : (
+                name: seat.player.name,
+                colorIndex: seat.player.colorIndex,
+                look: SeatLook(
+                  profileId: seat.player.id,
+                  photoFile: seat.player.photoFile,
+                  playerDeckId: seat.deck?.id,
+                  deckName: seat.deck?.name,
+                  artUuid: seat.deck?.scryfallUuid,
+                  partnerArtUuid: seat.deck?.scryfallUuid == null ? null : seat.deck?.partnerScryfallUuid,
+                  artFile: seat.deck?.imageFile,
+                ),
+              ),
+    ];
+    for (final seat in _seats.take(_players)) {
+      if (seat?.deck != null) await db.markPlayerDeckUsed(seat!.deck!.id);
+    }
     ref.read(gameProvider.notifier).start(GameState.newGame(
           playerCount: _players,
           startingLife: _life,
           commanderDamage: _commanderDamage,
           defaultName: (i) => l10n.playerN(i + 1),
+          seats: seats,
+          turnTracking: _turnTracking,
         ));
-    context.push(Routes.game);
+    if (mounted) context.push(Routes.game);
+  }
+
+  Future<void> _pickSeat(int index) async {
+    final l10n = context.l10n;
+    final db = ref.read(userDatabaseProvider);
+    final players = await db.watchPlayers().first;
+    if (!mounted) return;
+    final taken = {for (final (i, s) in _seats.take(_players).indexed) if (s != null && i != index) s.player.id};
+    final chosen = await showModalBottomSheet<Object>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (context) => ListView(
+        shrinkWrap: true,
+        children: [
+          ListTile(
+            leading: CircleAvatar(
+              backgroundColor: kPlayerColors[index % kPlayerColors.length],
+              child: const Icon(Icons.person_outline_rounded, color: Colors.white),
+            ),
+            title: Text(l10n.guestPlayer),
+            subtitle: Text(l10n.playerN(index + 1)),
+            onTap: () => Navigator.pop(context, false),
+          ),
+          for (final p in players.where((p) => !taken.contains(p.id)))
+            ListTile(
+              leading: PlayerAvatar.of(p, size: 40),
+              title: Text(p.name),
+              onTap: () => Navigator.pop(context, p),
+            ),
+        ],
+      ),
+    );
+    if (chosen == null) return;
+    if (chosen is Player) {
+      final decks = await db.watchPlayerDecks(chosen.id).first;
+      setState(() => _seats[index] = (player: chosen, deck: decks.firstOrNull));
+    } else {
+      setState(() => _seats[index] = null);
+    }
+  }
+
+  Future<void> _pickDeck(int index) async {
+    final seat = _seats[index];
+    if (seat == null) return;
+    final l10n = context.l10n;
+    final decks = await ref.read(userDatabaseProvider).watchPlayerDecks(seat.player.id).first;
+    if (!mounted) return;
+    final chosen = await showModalBottomSheet<Object>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (context) => ListView(
+        shrinkWrap: true,
+        children: [
+          for (final d in decks)
+            ListTile(
+              leading: PlayerDeckArt.of(d, width: 64, height: 46),
+              title: Text(d.name),
+              selected: d.id == seat.deck?.id,
+              onTap: () => Navigator.pop(context, d),
+            ),
+          ListTile(
+            leading: const SizedBox(width: 64, child: Icon(Icons.block_rounded)),
+            title: Text(l10n.noDeck),
+            onTap: () => Navigator.pop(context, false),
+          ),
+        ],
+      ),
+    );
+    if (chosen == null) return;
+    setState(() => _seats[index] = (player: seat.player, deck: chosen is PlayerDeck ? chosen : null));
   }
 
   Future<void> _customLife() async {
@@ -68,6 +174,7 @@ class _LifetapScreenState extends ConsumerState<LifetapScreen> {
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
     final game = ref.watch(gameProvider);
+    final hasProfiles = (ref.watch(playersProvider).value ?? const []).isNotEmpty;
 
     Widget label(String text) => Padding(
           padding: const EdgeInsets.only(top: 24, bottom: 10),
@@ -125,6 +232,19 @@ class _LifetapScreenState extends ConsumerState<LifetapScreen> {
             selected: {_players},
             onSelectionChanged: (s) => setState(() => _players = s.first),
           ),
+          label(l10n.whoPlays),
+          if (!hasProfiles)
+            Row(children: [
+              Expanded(child: Text(l10n.whoPlaysHint, style: TextStyle(color: muted, fontSize: 13))),
+              TextButton(onPressed: () => context.go(Routes.players), child: Text(l10n.players)),
+            ])
+          else
+            for (var i = 0; i < _players; i++) _SeatTile(
+              index: i,
+              seat: _seats[i],
+              onTap: () => _pickSeat(i),
+              onDeckTap: () => _pickDeck(i),
+            ),
           label(l10n.startingLife),
           Wrap(
             spacing: 8,
@@ -153,6 +273,13 @@ class _LifetapScreenState extends ConsumerState<LifetapScreen> {
             value: _commanderDamage,
             onChanged: (v) => setState(() => _commanderDamage = v),
           ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.turnTracking),
+            subtitle: Text(l10n.turnTrackingHint),
+            value: _turnTracking,
+            onChanged: (v) => setState(() => _turnTracking = v),
+          ),
           const SizedBox(height: 24),
           FilledButton.icon(
             onPressed: _start,
@@ -163,6 +290,45 @@ class _LifetapScreenState extends ConsumerState<LifetapScreen> {
           Text(l10n.lifetapHelp, style: TextStyle(color: muted, fontSize: 13, height: 1.4)),
         ],
       ),
+    );
+  }
+}
+
+/// Posto al tavolo nella configurazione: giocatore (o ospite) e mazzo.
+class _SeatTile extends StatelessWidget {
+  const _SeatTile({required this.index, required this.seat, required this.onTap, required this.onDeckTap});
+  final int index;
+  final ({Player player, PlayerDeck? deck})? seat;
+  final VoidCallback onTap;
+  final VoidCallback onDeckTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    final s = seat;
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      onTap: onTap,
+      leading: s == null
+          ? CircleAvatar(
+              backgroundColor: kPlayerColors[index % kPlayerColors.length],
+              child: Text('${index + 1}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+            )
+          : PlayerAvatar.of(s.player, size: 40),
+      title: Text(s?.player.name ?? l10n.guestPlayer),
+      subtitle: Text(
+        s == null ? l10n.tapToChoosePlayer : (s.deck?.name ?? l10n.noDeck),
+        style: TextStyle(color: muted, fontSize: 13),
+      ),
+      trailing: s == null
+          ? const Icon(Icons.person_add_alt_rounded)
+          : GestureDetector(
+              onTap: onDeckTap,
+              child: s.deck == null
+                  ? const SizedBox(width: 64, height: 44, child: Icon(Icons.style_outlined))
+                  : PlayerDeckArt.of(s.deck!, width: 64, height: 44),
+            ),
     );
   }
 }

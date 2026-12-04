@@ -283,6 +283,7 @@ I riferimenti al catalogo sono "leggeri" (nessuna FK tra i due file): `scryfall_
   * Segna-turno opzionale (passa turno, box attivo evidenziato, contatore turni): attribuisce automaticamente danni da comandante ed eliminazioni.
   * Danni da comandante trascinando dal ritratto del comandante di chi attacca al box di chi subisce (scia visiva), poi selettore rapido dei danni.
 * **Motore delle reazioni:** a ogni momento si tira un dado con la probabilità configurata; se esce, si sceglie **un solo** giocatore tra i coinvolti che ha contenuti per quel momento, e di lui una frase (non la stessa dell'ultima volta). L'immagine è quella abbinata alla frase, altrimenti una pescata a caso tra le sue immagini del momento, altrimenti la foto profilo. Overlay animato con faccia e frase scritta mentre parte la voce/l'audio; si chiude da solo o con un tocco. Anti-caos: le variazioni di vita si valutano a colpo concluso, pausa minima tra due reazioni, una reazione non interrompe quella in corso.
+* **Implementazione:** riconoscimento dei momenti (`GameEventDetector`) e scelta della reazione (`ReactionPicker`) sono logica pura e testata in `lib/features/lifetap/reactions/reaction_engine.dart`; i momenti "a colpo concluso" (colpo grosso, vicino alla morte, eliminazione, vittoria) si valutano 1,6 s dopo l'ultima variazione; l'annulla non genera reazioni. Nella partita salvata ogni posto conserva una copia dell'aspetto del profilo (`SeatLook`: foto, mazzo, illustrazione), così la partita non dipende dal database.
 * **Impostazioni → Partita:** frequenza reazioni (spente, 1/5, 1/3 predefinita, 1/2, sempre), momenti speciali sempre (eliminato, elimina, vittoria), pausa minima, soglia "vicino alla morte" (10 Commander, 5 altrimenti), muto rapido dal menu della partita.
 
 ### Modulo 6: Scanner Carte (Priorità Bassa — Fase Finale)
@@ -347,7 +348,7 @@ I riferimenti al catalogo sono "leggeri" (nessuna FK tra i due file): `scryfall_
 
 Sviluppa il progetto seguendo rigorosamente queste fasi, verificando che ogni fase compili senza errori, abbia test sulle parti logiche e sia fluida prima di passare alla successiva:
 
-> **Stato (2026-12-04):** Fasi 0–6 implementate. Pipeline in produzione su GitHub Actions; app testata su Android (OnePlus, Android 15). Scanner e browser integrato verificati sul dispositivo (lo scanner in release richiede le regole R8 `-keep` per ML Kit in `android/app/proguard-rules.pro`). I trend di prezzo si popolano man mano che la pipeline accumula storico.
+> **Stato (2026-12-04):** Fasi 0–7 implementate (fase 7 — Giocatori & Reazioni — in prova sul dispositivo). Pipeline in produzione su GitHub Actions; app testata su Android (OnePlus, Android 15). Scanner e browser integrato verificati sul dispositivo (lo scanner in release richiede le regole R8 `-keep` per ML Kit in `android/app/proguard-rules.pro`). I trend di prezzo si popolano man mano che la pipeline accumula storico.
 >
 > **Scelte di implementazione rilevanti:**
 > * La scheda carta è registrata in ogni tab (`/<tab>/card/:id`) per non cambiare tab quando la si apre; partita, scanner e browser sono rotte a tutto schermo fuori dalla barra di navigazione.

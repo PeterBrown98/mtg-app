@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/user_dialogs.dart';
 import '../game_controller.dart';
 import '../model/game_state.dart';
+import '../reactions/reaction_settings.dart';
 
 const List<int> kDice = [4, 6, 8, 10, 12, 20];
 
@@ -51,6 +52,7 @@ class _GameMenu extends ConsumerWidget {
     final game = ref.watch(gameProvider);
     final controller = ref.read(gameProvider.notifier);
     final random = ref.read(randomProvider);
+    final muted = ref.watch(reactionsMutedProvider);
     if (game == null) return const SizedBox.shrink();
 
     return SafeArea(
@@ -88,6 +90,7 @@ class _GameMenu extends ConsumerWidget {
                   label: Text(l10n.firstPlayer),
                   onPressed: () {
                     final p = game.players[random.nextInt(game.players.length)];
+                    if (game.turnTracking) controller.update((g) => g.setActivePlayer(p.id));
                     _showResult(context, l10n.firstPlayer, p.name);
                   },
                 ),
@@ -110,6 +113,13 @@ class _GameMenu extends ConsumerWidget {
               },
             ),
             const Divider(height: 32),
+            SwitchListTile(
+              secondary: Icon(muted ? Icons.volume_off_rounded : Icons.campaign_outlined),
+              title: Text(l10n.reactions),
+              subtitle: Text(muted ? l10n.reactionsMuted : l10n.reactionsOn),
+              value: !muted,
+              onChanged: (_) => ref.read(reactionsMutedProvider.notifier).toggle(),
+            ),
             ListTile(
               leading: const Icon(Icons.undo_rounded),
               title: Text(l10n.undo),

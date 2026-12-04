@@ -2401,6 +2401,180 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Vittoria'**
   String get momentVictory;
+
+  /// No description provided for @whoPlays.
+  ///
+  /// In it, this message translates to:
+  /// **'Chi gioca'**
+  String get whoPlays;
+
+  /// No description provided for @whoPlaysHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea i profili dei giocatori per avere foto, mazzi e frasi in partita.'**
+  String get whoPlaysHint;
+
+  /// No description provided for @guestPlayer.
+  ///
+  /// In it, this message translates to:
+  /// **'Ospite'**
+  String get guestPlayer;
+
+  /// No description provided for @tapToChoosePlayer.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca per scegliere il giocatore'**
+  String get tapToChoosePlayer;
+
+  /// No description provided for @noDeck.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun mazzo'**
+  String get noDeck;
+
+  /// No description provided for @turnTracking.
+  ///
+  /// In it, this message translates to:
+  /// **'Segna i turni'**
+  String get turnTracking;
+
+  /// No description provided for @turnTrackingHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Evidenzia chi è di turno e attribuisce danni ed eliminazioni'**
+  String get turnTrackingHint;
+
+  /// No description provided for @turnN.
+  ///
+  /// In it, this message translates to:
+  /// **'Turno {n}'**
+  String turnN(int n);
+
+  /// No description provided for @endTurn.
+  ///
+  /// In it, this message translates to:
+  /// **'Fine'**
+  String get endTurn;
+
+  /// No description provided for @startTurn.
+  ///
+  /// In it, this message translates to:
+  /// **'Inizio io'**
+  String get startTurn;
+
+  /// No description provided for @dealDamage.
+  ///
+  /// In it, this message translates to:
+  /// **'Infliggi'**
+  String get dealDamage;
+
+  /// No description provided for @commanderDamageTotal.
+  ///
+  /// In it, this message translates to:
+  /// **'Totale da questo comandante: {total} / {lethal}'**
+  String commanderDamageTotal(int total, int lethal);
+
+  /// No description provided for @reactions.
+  ///
+  /// In it, this message translates to:
+  /// **'Reazioni'**
+  String get reactions;
+
+  /// No description provided for @reactionsOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Facce e frasi dei giocatori attive'**
+  String get reactionsOn;
+
+  /// No description provided for @reactionsMuted.
+  ///
+  /// In it, this message translates to:
+  /// **'In silenzio'**
+  String get reactionsMuted;
+
+  /// No description provided for @settingsGame.
+  ///
+  /// In it, this message translates to:
+  /// **'Partita'**
+  String get settingsGame;
+
+  /// No description provided for @reactionsHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Durante la partita, a volte compare la faccia di un giocatore con una sua frase. Una sola reazione per volta.'**
+  String get reactionsHint;
+
+  /// No description provided for @reactionFrequency.
+  ///
+  /// In it, this message translates to:
+  /// **'Frequenza delle reazioni'**
+  String get reactionFrequency;
+
+  /// No description provided for @frequencyOff.
+  ///
+  /// In it, this message translates to:
+  /// **'Spente'**
+  String get frequencyOff;
+
+  /// No description provided for @frequencyRare.
+  ///
+  /// In it, this message translates to:
+  /// **'Rare (1 su 5)'**
+  String get frequencyRare;
+
+  /// No description provided for @frequencyNormal.
+  ///
+  /// In it, this message translates to:
+  /// **'Normali (1 su 3)'**
+  String get frequencyNormal;
+
+  /// No description provided for @frequencyOften.
+  ///
+  /// In it, this message translates to:
+  /// **'Frequenti (1 su 2)'**
+  String get frequencyOften;
+
+  /// No description provided for @frequencyAlways.
+  ///
+  /// In it, this message translates to:
+  /// **'Sempre'**
+  String get frequencyAlways;
+
+  /// No description provided for @reactionSpecialAlways.
+  ///
+  /// In it, this message translates to:
+  /// **'Momenti speciali sempre'**
+  String get reactionSpecialAlways;
+
+  /// No description provided for @reactionSpecialAlwaysHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminazioni e vittoria hanno sempre una reazione'**
+  String get reactionSpecialAlwaysHint;
+
+  /// No description provided for @reactionCooldown.
+  ///
+  /// In it, this message translates to:
+  /// **'Pausa minima tra due reazioni'**
+  String get reactionCooldown;
+
+  /// No description provided for @secondsShort.
+  ///
+  /// In it, this message translates to:
+  /// **'{s} s'**
+  String secondsShort(int s);
+
+  /// No description provided for @nearDeathThreshold.
+  ///
+  /// In it, this message translates to:
+  /// **'Soglia \"vicino alla morte\"'**
+  String get nearDeathThreshold;
+
+  /// No description provided for @thresholdAuto.
+  ///
+  /// In it, this message translates to:
+  /// **'Automatica'**
+  String get thresholdAuto;
 }
 
 class _AppLocalizationsDelegate

@@ -1395,4 +1395,101 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get momentVictory => 'Vittoria';
+
+  @override
+  String get whoPlays => 'Chi gioca';
+
+  @override
+  String get whoPlaysHint =>
+      'Crea i profili dei giocatori per avere foto, mazzi e frasi in partita.';
+
+  @override
+  String get guestPlayer => 'Ospite';
+
+  @override
+  String get tapToChoosePlayer => 'Tocca per scegliere il giocatore';
+
+  @override
+  String get noDeck => 'Nessun mazzo';
+
+  @override
+  String get turnTracking => 'Segna i turni';
+
+  @override
+  String get turnTrackingHint =>
+      'Evidenzia chi è di turno e attribuisce danni ed eliminazioni';
+
+  @override
+  String turnN(int n) {
+    return 'Turno $n';
+  }
+
+  @override
+  String get endTurn => 'Fine';
+
+  @override
+  String get startTurn => 'Inizio io';
+
+  @override
+  String get dealDamage => 'Infliggi';
+
+  @override
+  String commanderDamageTotal(int total, int lethal) {
+    return 'Totale da questo comandante: $total / $lethal';
+  }
+
+  @override
+  String get reactions => 'Reazioni';
+
+  @override
+  String get reactionsOn => 'Facce e frasi dei giocatori attive';
+
+  @override
+  String get reactionsMuted => 'In silenzio';
+
+  @override
+  String get settingsGame => 'Partita';
+
+  @override
+  String get reactionsHint =>
+      'Durante la partita, a volte compare la faccia di un giocatore con una sua frase. Una sola reazione per volta.';
+
+  @override
+  String get reactionFrequency => 'Frequenza delle reazioni';
+
+  @override
+  String get frequencyOff => 'Spente';
+
+  @override
+  String get frequencyRare => 'Rare (1 su 5)';
+
+  @override
+  String get frequencyNormal => 'Normali (1 su 3)';
+
+  @override
+  String get frequencyOften => 'Frequenti (1 su 2)';
+
+  @override
+  String get frequencyAlways => 'Sempre';
+
+  @override
+  String get reactionSpecialAlways => 'Momenti speciali sempre';
+
+  @override
+  String get reactionSpecialAlwaysHint =>
+      'Eliminazioni e vittoria hanno sempre una reazione';
+
+  @override
+  String get reactionCooldown => 'Pausa minima tra due reazioni';
+
+  @override
+  String secondsShort(int s) {
+    return '$s s';
+  }
+
+  @override
+  String get nearDeathThreshold => 'Soglia \"vicino alla morte\"';
+
+  @override
+  String get thresholdAuto => 'Automatica';
 }

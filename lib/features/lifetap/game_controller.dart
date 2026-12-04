@@ -32,6 +32,10 @@ class GameController extends Notifier<GameState?> {
 
   bool get canUndo => _undo.isNotEmpty;
 
+  /// true se l'ultimo cambio di stato è un "annulla" (le reazioni lo ignorano).
+  bool get lastActionWasUndo => _lastWasUndo;
+  bool _lastWasUndo = false;
+
   void start(GameState game) {
     _undo.clear();
     _set(game, recordUndo: false);
@@ -52,7 +56,9 @@ class GameController extends Notifier<GameState?> {
 
   void undo() {
     if (_undo.isEmpty) return;
+    _lastWasUndo = true;
     _set(_undo.removeLast(), recordUndo: false);
+    _lastWasUndo = false;
   }
 
   void _set(GameState next, {bool recordUndo = true}) {

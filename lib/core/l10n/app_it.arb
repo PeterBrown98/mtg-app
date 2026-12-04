@@ -810,5 +810,58 @@
   "momentEliminated": "Eliminato",
   "momentEliminates": "Elimina un avversario",
   "momentMonarch": "Monarca / iniziativa",
-  "momentVictory": "Vittoria"
+  "momentVictory": "Vittoria",
+  "whoPlays": "Chi gioca",
+  "whoPlaysHint": "Crea i profili dei giocatori per avere foto, mazzi e frasi in partita.",
+  "guestPlayer": "Ospite",
+  "tapToChoosePlayer": "Tocca per scegliere il giocatore",
+  "noDeck": "Nessun mazzo",
+  "turnTracking": "Segna i turni",
+  "turnTrackingHint": "Evidenzia chi è di turno e attribuisce danni ed eliminazioni",
+  "turnN": "Turno {n}",
+  "@turnN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "endTurn": "Fine",
+  "startTurn": "Inizio io",
+  "dealDamage": "Infliggi",
+  "commanderDamageTotal": "Totale da questo comandante: {total} / {lethal}",
+  "@commanderDamageTotal": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "lethal": {
+        "type": "int"
+      }
+    }
+  },
+  "reactions": "Reazioni",
+  "reactionsOn": "Facce e frasi dei giocatori attive",
+  "reactionsMuted": "In silenzio",
+  "settingsGame": "Partita",
+  "reactionsHint": "Durante la partita, a volte compare la faccia di un giocatore con una sua frase. Una sola reazione per volta.",
+  "reactionFrequency": "Frequenza delle reazioni",
+  "frequencyOff": "Spente",
+  "frequencyRare": "Rare (1 su 5)",
+  "frequencyNormal": "Normali (1 su 3)",
+  "frequencyOften": "Frequenti (1 su 2)",
+  "frequencyAlways": "Sempre",
+  "reactionSpecialAlways": "Momenti speciali sempre",
+  "reactionSpecialAlwaysHint": "Eliminazioni e vittoria hanno sempre una reazione",
+  "reactionCooldown": "Pausa minima tra due reazioni",
+  "secondsShort": "{s} s",
+  "@secondsShort": {
+    "placeholders": {
+      "s": {
+        "type": "int"
+      }
+    }
+  },
+  "nearDeathThreshold": "Soglia \"vicino alla morte\"",
+  "thresholdAuto": "Automatica"
 }

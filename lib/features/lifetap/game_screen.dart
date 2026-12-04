@@ -6,6 +6,8 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'game_controller.dart';
 import 'model/game_state.dart';
+import 'reactions/reaction_layer.dart';
+import 'widgets/commander_damage_dialog.dart';
 import 'widgets/game_menu.dart';
 import 'widgets/player_panel.dart';
 import 'widgets/player_sheet.dart';
@@ -68,6 +70,13 @@ class GameScreen extends ConsumerStatefulWidget {
 }
 
 class _GameScreenState extends ConsumerState<GameScreen> {
+  final _stackKey = GlobalKey();
+
+  /// Scia del trascinamento dei danni da comandante (coordinate locali dello Stack).
+  Offset? _dragFrom;
+  Offset? _dragTo;
+  int? _dragSource;
+
   @override
   void initState() {
     super.initState();
@@ -82,19 +91,65 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     super.dispose();
   }
 
+  Offset? _local(Offset global) {
+    final box = _stackKey.currentContext?.findRenderObject() as RenderBox?;
+    return box?.globalToLocal(global);
+  }
+
+  CommanderDragCallbacks _dragFor(int playerId) => CommanderDragCallbacks(
+        onStart: (from) => setState(() {
+          _dragSource = playerId;
+          _dragFrom = _local(from);
+          _dragTo = _dragFrom;
+        }),
+        onUpdate: (pos) => setState(() => _dragTo = _local(pos)),
+        onEnd: () => setState(() {
+          _dragFrom = null;
+          _dragTo = null;
+          _dragSource = null;
+        }),
+      );
+
+  Future<void> _dropCommander(int sourceId, int targetId) async {
+    HapticFeedback.heavyImpact();
+    final game = ref.read(gameProvider);
+    if (game == null) return;
+    final damage = await showCommanderDamageDialog(
+      context,
+      source: game.player(sourceId),
+      target: game.player(targetId),
+    );
+    if (damage != null) {
+      ref.read(gameProvider.notifier).update((g) => g.changeCommanderDamage(targetId, sourceId, damage));
+    }
+  }
+
   Widget _build(TableLayout layout, GameState game) => switch (layout) {
         _Cell(:final index, :final quarterTurns) => RotatedBox(
             quarterTurns: quarterTurns,
             child: Builder(builder: (context) {
               final player = game.players[index];
-              return PlayerPanel(
-                player: player,
-                defeated: game.isDefeated(player.id),
-                isMonarch: game.monarchId == player.id,
-                hasInitiative: game.initiativeId == player.id,
-                commanderDamageEnabled: game.commanderDamageEnabled,
-                onLifeChange: (d) => ref.read(gameProvider.notifier).update((g) => g.changeLife(player.id, d)),
-                onOpenDetails: () => showPlayerSheet(context, player.id),
+              final controller = ref.read(gameProvider.notifier);
+              return DragTarget<int>(
+                onWillAcceptWithDetails: (d) => d.data != player.id,
+                onAcceptWithDetails: (d) => _dropCommander(d.data, player.id),
+                builder: (context, candidates, _) => PlayerPanel(
+                  player: player,
+                  defeated: game.isDefeated(player.id),
+                  isMonarch: game.monarchId == player.id,
+                  hasInitiative: game.initiativeId == player.id,
+                  commanderDamageEnabled: game.commanderDamageEnabled,
+                  onLifeChange: (d) => controller.update((g) => g.changeLife(player.id, d)),
+                  onOpenDetails: () => showPlayerSheet(context, player.id),
+                  turnTracking: game.turnTracking,
+                  isActive: game.turnTracking && game.activePlayerId == player.id,
+                  noActivePlayer: game.activePlayerId == null,
+                  turn: game.turn,
+                  onPassTurn: () => controller.update((g) => g.passTurn()),
+                  onStartTurn: () => controller.update((g) => g.setActivePlayer(player.id)),
+                  drag: game.commanderDamageEnabled ? _dragFor(player.id) : null,
+                  dropHighlight: candidates.isNotEmpty,
+                ),
               );
             }),
           ),
@@ -111,13 +166,18 @@ class _GameScreenState extends ConsumerState<GameScreen> {
   Widget build(BuildContext context) {
     final game = ref.watch(gameProvider);
     if (game == null) return const Scaffold(backgroundColor: Colors.black);
+    final layout = tableLayoutFor(game.players.length);
+    final dragColor = _dragSource == null
+        ? Colors.white
+        : kPlayerColors[game.player(_dragSource!).colorIndex % kPlayerColors.length];
 
     return Scaffold(
       backgroundColor: Colors.black,
       body: SafeArea(
         child: Stack(
+          key: _stackKey,
           children: [
-            Positioned.fill(child: _build(tableLayoutFor(game.players.length), game)),
+            Positioned.fill(child: _build(layout, game)),
             Center(
               child: _CenterButton(
                 dayNight: game.dayNight,
@@ -128,11 +188,60 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                 onLongPress: () => context.pop(),
               ),
             ),
+            if (_dragFrom != null && _dragTo != null)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: CustomPaint(painter: _DragTrailPainter(from: _dragFrom!, to: _dragTo!, color: dragColor)),
+                ),
+              ),
+            Positioned.fill(child: ReactionLayer(quarterTurns: seatQuarterTurns(layout))),
           ],
         ),
       ),
     );
   }
+}
+
+/// Rotazione del box di ogni posto (per orientare le reazioni verso chi le dice).
+Map<int, int> seatQuarterTurns(TableLayout layout) => switch (layout) {
+      _Cell(:final index, :final quarterTurns) => {index: quarterTurns},
+      _Split(:final children) => {for (final c in children) ...seatQuarterTurns(c)},
+    };
+
+/// Scia luminosa dal ritratto del comandante al dito, con punta a freccia.
+class _DragTrailPainter extends CustomPainter {
+  _DragTrailPainter({required this.from, required this.to, required this.color});
+  final Offset from;
+  final Offset to;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final glow = Paint()
+      ..color = color.withValues(alpha: 0.55)
+      ..strokeWidth = 14
+      ..strokeCap = StrokeCap.round
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
+    final line = Paint()
+      ..shader = LinearGradient(colors: [color.withValues(alpha: 0.2), Colors.white]).createShader(Rect.fromPoints(from, to))
+      ..strokeWidth = 5
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(from, to, glow);
+    canvas.drawLine(from, to, line);
+    final delta = to - from;
+    if (delta.distance < 24) return;
+    final dir = delta / delta.distance;
+    final normal = Offset(-dir.dy, dir.dx);
+    final head = Path()
+      ..moveTo(to.dx, to.dy)
+      ..lineTo((to - dir * 22 + normal * 12).dx, (to - dir * 22 + normal * 12).dy)
+      ..lineTo((to - dir * 22 - normal * 12).dx, (to - dir * 22 - normal * 12).dy)
+      ..close();
+    canvas.drawPath(head, Paint()..color = Colors.white);
+  }
+
+  @override
+  bool shouldRepaint(_DragTrailPainter old) => old.from != from || old.to != to || old.color != color;
 }
 
 /// Pulsante centrale: tap = menu partita, pressione prolungata = esci (la partita resta salvata).
