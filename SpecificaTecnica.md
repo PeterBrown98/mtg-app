@@ -216,7 +216,8 @@ I riferimenti al catalogo sono "leggeri" (nessuna FK tra i due file): `scryfall_
     * Verde: Possiedi questa esatta versione.
     * Giallo/Blu: Possiedi la carta, ma di un'altra edizione (match su `oracle_uuid`).
     * Grigio/Rosso: Non la possiedi (con calcolo automatico del **costo stimato per completare il mazzo**, usando `min_price_eur_cents`).
-  * Statistiche visuali: Curva di mana, distribuzione colori (pip count vs fonti di mana), valore totale del mazzo.
+  * Statistiche visuali: Curva di mana, distribuzione colori (pip count vs fonti di mana), valore totale del mazzo (solo comandante + main: sideboard e forse esclusi).
+  * Intestazione del mazzo in una sola sezione: formato, carte main/attese, valore, conteggi di possesso con legenda, avviso problemi cliccabile, schede Carte/Statistiche con vista e raggruppamento.
 * **Collezione & Liste:**
   * Dashboard valore totale collezione, suddivisione per set/rarità.
   * Liste di sistema (Collezione, Wishlist, Scambi) + liste custom create dall'utente.

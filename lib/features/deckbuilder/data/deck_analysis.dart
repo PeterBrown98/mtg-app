@@ -85,7 +85,7 @@ class DeckAnalysis {
   final List<DeckEntry> entries;
   final Map<DeckBoard, int> boardCounts;
 
-  /// Valore di comandante + main + sideboard (il maybeboard è escluso).
+  /// Valore di comandante + main (sideboard e forse esclusi).
   final int valueCents;
   final int missingCards;
   final int missingCostCents;
@@ -195,9 +195,8 @@ DeckAnalysis analyzeDeck({
     }
   }
 
-  final value = entries
-      .where((e) => e.row.board != DeckBoard.maybeboard)
-      .fold(0, (sum, e) => sum + e.totalCents);
+  // Valore del mazzo giocabile: comandante + main (sideboard e forse esclusi).
+  final value = playable.fold(0, (sum, e) => sum + e.totalCents);
 
   return DeckAnalysis(
     entries: entries,

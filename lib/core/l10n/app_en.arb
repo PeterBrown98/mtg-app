@@ -333,5 +333,28 @@
         "type": "int"
       }
     }
+  },
+  "ownedShortExact": "owned",
+  "ownedShortOther": "other printing",
+  "ownedShortMissing": "missing",
+  "ownershipLegend": "Green: you own this printing · Yellow: you own the card in another printing · Red: missing",
+  "deckCardCount": "{count} / {expected} cards",
+  "@deckCardCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "expected": {
+        "type": "int"
+      }
+    }
+  },
+  "deckIssuesShort": "{count, plural, =1{1 issue} other{{count} issues}}",
+  "@deckIssuesShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

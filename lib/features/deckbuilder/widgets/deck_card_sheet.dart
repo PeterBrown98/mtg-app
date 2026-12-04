@@ -277,10 +277,10 @@ class _DeckCardPageState extends ConsumerState<_DeckCardPage> {
                   children: [
                     Text(l10n.inDeck, style: TextStyle(color: muted, fontSize: 12)),
                     const SizedBox(height: 4),
+                    // A zero la carta viene tolta dal mazzo.
                     QuantityStepper(
                       quantity: row.quantity,
-                      min: 1,
-                      onChanged: (q) => _db.setDeckCardQuantity(row.id, q),
+                      onChanged: (q) => q <= 0 ? _remove(row) : _db.setDeckCardQuantity(row.id, q),
                     ),
                   ],
                 ),

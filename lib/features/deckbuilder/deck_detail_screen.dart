@@ -160,41 +160,30 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
           ? const Center(child: CircularProgressIndicator())
           : CustomScrollView(
               slivers: [
-                SliverToBoxAdapter(child: _DeckHeader(deck: deck, analysis: analysis)),
                 SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: SegmentedButton<bool>(
-                            showSelectedIcon: false,
-                            segments: [
-                              ButtonSegment(value: false, label: Text(l10n.deckCards)),
-                              ButtonSegment(value: true, label: Text(l10n.statistics)),
-                            ],
-                            selected: {_showStats},
-                            onSelectionChanged: (s) => setState(() => _showStats = s.first),
-                          ),
+                  child: _DeckHeader(
+                    deck: deck,
+                    analysis: analysis,
+                    showStats: _showStats,
+                    onShowStats: (v) => setState(() => _showStats = v),
+                    actions: [
+                      if (!_showStats) ...[
+                        IconButton(
+                          tooltip: grid ? l10n.viewAsList : l10n.viewAsGrid,
+                          icon: Icon(grid ? Icons.view_list_rounded : Icons.grid_view_rounded, size: 22),
+                          onPressed: () => ref.read(deckGridViewProvider.notifier).toggle(),
                         ),
-                        if (!_showStats)
-                          IconButton(
-                            tooltip: grid ? l10n.viewAsList : l10n.viewAsGrid,
-                            icon: Icon(grid ? Icons.view_list_rounded : Icons.grid_view_rounded),
-                            onPressed: () => ref.read(deckGridViewProvider.notifier).toggle(),
-                          ),
-                        if (!_showStats)
-                          PopupMenuButton<DeckGrouping>(
-                            tooltip: l10n.groupBy,
-                            icon: const Icon(Icons.view_agenda_outlined),
-                            onSelected: (g) => setState(() => _grouping = g),
-                            itemBuilder: (_) => [
-                              for (final g in DeckGrouping.values)
-                                CheckedPopupMenuItem(value: g, checked: g == _grouping, child: Text(l10n.grouping(g))),
-                            ],
-                          ),
+                        PopupMenuButton<DeckGrouping>(
+                          tooltip: l10n.groupBy,
+                          icon: const Icon(Icons.sort_rounded, size: 22),
+                          onSelected: (g) => setState(() => _grouping = g),
+                          itemBuilder: (_) => [
+                            for (final g in DeckGrouping.values)
+                              CheckedPopupMenuItem(value: g, checked: g == _grouping, child: Text(l10n.grouping(g))),
+                          ],
+                        ),
                       ],
-                    ),
+                    ],
                   ),
                 ),
                 if (_showStats)
@@ -377,90 +366,178 @@ CardType? mainType(String typeLine) {
   return null;
 }
 
+/// Intestazione del mazzo in un'unica sezione: formato e carte, valore, possesso,
+/// avviso sui problemi e selettore Carte/Statistiche con le azioni della vista.
 class _DeckHeader extends StatelessWidget {
-  const _DeckHeader({required this.deck, required this.analysis});
+  const _DeckHeader({
+    required this.deck,
+    required this.analysis,
+    required this.showStats,
+    required this.onShowStats,
+    required this.actions,
+  });
   final Deck deck;
   final DeckAnalysis analysis;
+  final bool showStats;
+  final ValueChanged<bool> onShowStats;
+  final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final muted = theme.colorScheme.onSurfaceVariant;
+    final scheme = theme.colorScheme;
+    final muted = scheme.onSurfaceVariant;
     final locale = Localizations.localeOf(context);
     final expected = commanderDeckSize(deck.format) ?? (deck.format == kCasualFormat ? null : 60);
+    final count = analysis.playableCount;
     final o = analysis.ownershipCounts;
+    final countOk = expected == null || count == expected;
 
-    Widget dot(Color color, int count, String tooltip) => Tooltip(
-          message: tooltip,
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            OwnershipDot(color: color),
+    Widget ownership(Ownership kind, String label, {String? extra}) => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            OwnershipDot(color: ownershipColor(kind), size: 8),
+            const SizedBox(width: 6),
+            Text('${o[kind]}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13).tabular),
             const SizedBox(width: 4),
-            Text('$count', style: const TextStyle(fontWeight: FontWeight.w600).tabular),
-            const SizedBox(width: 12),
-          ]),
+            Text(label, style: TextStyle(color: muted, fontSize: 13)),
+            if (extra != null) Text(' · $extra', style: TextStyle(color: muted, fontSize: 13).tabular),
+          ],
         );
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-      child: Card(
+    Widget tab(String label, bool value) {
+      final active = showStats == value;
+      return InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: active ? null : () => onShowStats(value),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      '${deckFormatName(context, deck.format)} · '
-                      '${analysis.playableCount}${expected != null ? '/$expected' : ''} ${l10n.cardsWord}',
-                      style: TextStyle(color: muted).tabular,
-                    ),
-                  ),
-                  Text(
-                    formatEuro(analysis.valueCents, locale),
-                    style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700).tabular,
-                  ),
-                ],
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                  color: active ? scheme.onSurface : muted,
+                ),
               ),
-              const SizedBox(height: 12),
-              Row(children: [
-                dot(AppColors.positive, o[Ownership.exact]!, l10n.ownedExact),
-                dot(AppColors.warning, o[Ownership.otherPrinting]!, l10n.ownedOther),
-                dot(AppColors.negative, o[Ownership.missing]!, l10n.ownedMissing),
-              ]),
-              if (analysis.missingCards > 0) ...[
-                const SizedBox(height: 8),
-                Text(
-                  l10n.missingToComplete(analysis.missingCards, formatEuro(analysis.missingCostCents, locale)),
-                  style: TextStyle(color: muted, fontSize: 13).tabular,
-                ),
-              ],
-              if (analysis.issues.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                InkWell(
-                  borderRadius: BorderRadius.circular(10),
-                  onTap: () => _showIssues(context),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: AppColors.warning.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Row(children: [
-                      const Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 20),
-                      const SizedBox(width: 8),
-                      Expanded(child: Text(l10n.deckIssuesCount(analysis.issues.length))),
-                      const Icon(Icons.chevron_right_rounded),
-                    ]),
-                  ),
-                ),
-              ],
+              const SizedBox(height: 8),
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                height: 2.5,
+                width: active ? 28 : 0,
+                decoration: BoxDecoration(color: scheme.primary, borderRadius: BorderRadius.circular(2)),
+              ),
             ],
           ),
         ),
-      ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      deckFormatName(context, deck.format).toUpperCase(),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: muted,
+                        letterSpacing: 1.2,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      expected == null ? l10n.cardsCount(count) : l10n.deckCardCount(count, expected),
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: countOk ? scheme.onSurface : AppColors.warning,
+                      ).tabular,
+                    ),
+                  ],
+                ),
+              ),
+              Text(
+                formatEuro(analysis.valueCents, locale),
+                style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700).tabular,
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(6),
+            onTap: () => ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(SnackBar(content: Text(l10n.ownershipLegend), duration: const Duration(seconds: 4))),
+            child: Wrap(
+              spacing: 16,
+              runSpacing: 6,
+              children: [
+                ownership(Ownership.exact, l10n.ownedShortExact),
+                if (o[Ownership.otherPrinting]! > 0) ownership(Ownership.otherPrinting, l10n.ownedShortOther),
+                ownership(
+                  Ownership.missing,
+                  l10n.ownedShortMissing,
+                  extra: analysis.missingCostCents > 0 ? '≈ ${formatEuro(analysis.missingCostCents, locale)}' : null,
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (analysis.issues.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+            child: Material(
+              color: AppColors.warning.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(10),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: () => _showIssues(context),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                  child: Row(children: [
+                    const Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 18),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        l10n.deckIssuesShort(analysis.issues.length),
+                        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right_rounded, size: 20),
+                  ]),
+                ),
+              ),
+            ),
+          ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 4, 0),
+          child: Row(
+            children: [
+              tab(l10n.deckCards, false),
+              const SizedBox(width: 16),
+              tab(l10n.statistics, true),
+              const Spacer(),
+              ...actions,
+            ],
+          ),
+        ),
+        Divider(height: 1, color: scheme.outline.withValues(alpha: 0.6)),
+      ],
     );
   }
 

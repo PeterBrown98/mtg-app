@@ -633,5 +633,28 @@
         "type": "int"
       }
     }
+  },
+  "ownedShortExact": "possedute",
+  "ownedShortOther": "altra stampa",
+  "ownedShortMissing": "mancanti",
+  "ownershipLegend": "Verde: hai questa stampa · Giallo: hai la carta ma in un'altra edizione · Rosso: ti manca",
+  "deckCardCount": "{count} / {expected} carte",
+  "@deckCardCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "expected": {
+        "type": "int"
+      }
+    }
+  },
+  "deckIssuesShort": "{count, plural, =1{1 problema} other{{count} problemi}}",
+  "@deckIssuesShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

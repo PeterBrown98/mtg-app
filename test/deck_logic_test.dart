@@ -87,9 +87,13 @@ void main() {
     });
 
     test('valore, curva e fonti di mana', () {
-      final a = analyze([row(bolt, qty: 4), row(island, qty: 10), row(bolt, qty: 1, board: DeckBoard.maybeboard)],
-          CollectionCounts.empty);
-      expect(a.valueCents, 4 * 200 + 10 * 10); // il maybeboard non conta
+      final a = analyze([
+        row(bolt, qty: 4),
+        row(island, qty: 10),
+        row(bolt, qty: 1, board: DeckBoard.maybeboard),
+        row(bolt, qty: 2, board: DeckBoard.sideboard),
+      ], CollectionCounts.empty);
+      expect(a.valueCents, 4 * 200 + 10 * 10); // sideboard e forse non contano
       expect(a.curve[1], 4);
       expect(a.pips[MtgColor.red], 4);
       expect(a.landSources[MtgColor.blue], 10);

@@ -1939,6 +1939,42 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{count} copie nel mazzo, massimo {max}'**
   String issueCardTooManyCopies(int count, int max);
+
+  /// No description provided for @ownedShortExact.
+  ///
+  /// In it, this message translates to:
+  /// **'possedute'**
+  String get ownedShortExact;
+
+  /// No description provided for @ownedShortOther.
+  ///
+  /// In it, this message translates to:
+  /// **'altra stampa'**
+  String get ownedShortOther;
+
+  /// No description provided for @ownedShortMissing.
+  ///
+  /// In it, this message translates to:
+  /// **'mancanti'**
+  String get ownedShortMissing;
+
+  /// No description provided for @ownershipLegend.
+  ///
+  /// In it, this message translates to:
+  /// **'Verde: hai questa stampa · Giallo: hai la carta ma in un\'altra edizione · Rosso: ti manca'**
+  String get ownershipLegend;
+
+  /// No description provided for @deckCardCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{count} / {expected} carte'**
+  String deckCardCount(int count, int expected);
+
+  /// No description provided for @deckIssuesShort.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 problema} other{{count} problemi}}'**
+  String deckIssuesShort(int count);
 }
 
 class _AppLocalizationsDelegate

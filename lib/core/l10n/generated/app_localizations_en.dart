@@ -1099,4 +1099,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String issueCardTooManyCopies(int count, int max) {
     return '$count copies in the deck, maximum $max';
   }
+
+  @override
+  String get ownedShortExact => 'owned';
+
+  @override
+  String get ownedShortOther => 'other printing';
+
+  @override
+  String get ownedShortMissing => 'missing';
+
+  @override
+  String get ownershipLegend =>
+      'Green: you own this printing · Yellow: you own the card in another printing · Red: missing';
+
+  @override
+  String deckCardCount(int count, int expected) {
+    return '$count / $expected cards';
+  }
+
+  @override
+  String deckIssuesShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count issues',
+      one: '1 issue',
+    );
+    return '$_temp0';
+  }
 }

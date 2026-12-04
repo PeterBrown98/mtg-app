@@ -79,9 +79,7 @@ final deckSummariesProvider = FutureProvider.autoDispose<Map<int, DeckSummary>>(
             .firstOrNull;
         return DeckSummary(
           cards: playable.fold(0, (sum, r) => sum + r.quantity),
-          valueCents: deckRows
-              .where((r) => r.board != DeckBoard.maybeboard)
-              .fold(0, (sum, r) => sum + (cards[r.scryfallUuid]?.priceFor(r.finish) ?? 0) * r.quantity),
+          valueCents: playable.fold(0, (sum, r) => sum + (cards[r.scryfallUuid]?.priceFor(r.finish) ?? 0) * r.quantity),
           coverUuid: (commander ?? priciest)?.scryfallUuid,
         );
       }(),
