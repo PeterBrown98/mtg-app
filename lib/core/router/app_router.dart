@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -20,6 +22,7 @@ import '../../features/players/players_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
 import '../../features/settings/deck_tags_screen.dart';
 import '../../features/settings/settings_screen.dart';
+import '../../shared/widgets/app_logo.dart';
 import '../../shared/widgets/app_shell.dart';
 import '../catalog_sync/catalog_providers.dart';
 
@@ -70,12 +73,22 @@ enum _CatalogGate { loading, missing, ready }
 GoRouter router(Ref ref) {
   final gate = ValueNotifier(_CatalogGate.loading);
   ref.onDispose(gate.dispose);
+  // Il logo animato resta almeno un attimo, così l'avvio non "lampeggia".
+  var catalog = _CatalogGate.loading;
+  var splashDone = false;
+  void update() => gate.value = splashDone ? catalog : _CatalogGate.loading;
+  final splash = Timer(kMinSplash, () {
+    splashDone = true;
+    update();
+  });
+  ref.onDispose(splash.cancel);
   ref.listen(catalogProvider, (_, next) {
-    gate.value = switch (next) {
+    catalog = switch (next) {
       AsyncData(value: != null) => _CatalogGate.ready,
       AsyncData() || AsyncError() => _CatalogGate.missing,
-      _ => gate.value,
+      _ => catalog,
     };
+    update();
   }, fireImmediately: true);
 
   return GoRouter(
@@ -171,9 +184,43 @@ GoRouter router(Ref ref) {
   );
 }
 
+/// Durata minima della schermata di caricamento.
+const kMinSplash = Duration(milliseconds: 1400);
+
+/// Schermata di caricamento: il logo (stessa posizione e misura della splash di sistema
+/// di Android 12+) che si anima finché il catalogo non è pronto, con il nome sotto.
 class _LoadingScreen extends StatelessWidget {
   const _LoadingScreen();
 
   @override
-  Widget build(BuildContext context) => const Scaffold(body: SizedBox.expand());
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: AppLogoPainter.backgroundColor,
+        body: Stack(
+          alignment: Alignment.center,
+          children: [
+            const AnimatedAppLogo(size: 288, scale: 0.68),
+            Align(
+              alignment: const Alignment(0, 0.55),
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: 1),
+                duration: const Duration(milliseconds: 700),
+                curve: Curves.easeOut,
+                builder: (context, t, child) => Opacity(
+                  opacity: t,
+                  child: Transform.translate(offset: Offset(0, 8 * (1 - t)), child: child),
+                ),
+                child: const Text(
+                  'MTG Companion',
+                  style: TextStyle(
+                    color: Color(0xFFE8E9EE),
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
 }

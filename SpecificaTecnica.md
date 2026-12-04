@@ -48,6 +48,7 @@ Questo file contiene le specifiche architetturali, funzionali e di design per lo
 * **Stile:** Minimale, moderno, ispirato al design OLED Dark Mode (sfondo nero profondo `#0D0E12`, superfici elevate `#16181F`, bordi sottili `#262934`).
 * **Tema Chiaro:** Supportato come opzione secondaria nelle impostazioni.
 * **Tipografia:** Sans-serif pulito (es. `Inter` o `Plus Jakarta Sans`, incluso come asset — niente download runtime) con numeri tabulari (`FontFeature.tabularFigures()`) per prezzi, punti vita e statistiche dei mazzi.
+* **Logo e avvio:** il logo (carta inclinata con bordo dorato e scintilla, dentro un anello con cinque sfere nei colori del gioco) è disegnato in codice (`lib/shared/widgets/app_logo.dart`, `AppLogoPainter`): nessun file grafico da mantenere. Le icone Android (classica, adattiva, monocromatica per Android 13+) si rigenerano con `flutter test tool/render_icons_test.dart`. All'avvio: splash di sistema con il logo sul nero (Android 12+, `values-v31`), poi la schermata di caricamento Flutter con lo stesso logo animato (anello che ruota, scintilla che pulsa, carta che ondeggia) finché il catalogo non è pronto, per almeno 1,4 s.
 * **Feedback Tattile:** `HapticFeedback` leggero sulle interazioni chiave (variazione punti vita nel Lifetap, aggiunta carta al mazzo, filtri).
 
 ### Lingua e Localizzazione (`l10n`)

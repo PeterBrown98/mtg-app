@@ -2,4 +2,6 @@
 <resources>
     <!-- Sfondo di avvio: stesso nero OLED del tema dell'app (evita il lampo bianco). -->
     <color name="launch_background">#0D0E12</color>
+    <!-- Sfondo dell'icona adattiva. -->
+    <color name="ic_launcher_background">#171A33</color>
 </resources>
