@@ -41,6 +41,10 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
   String? _error;
   CatalogCard? _found;
 
+  /// Cosa ha letto l'ultimo scatto (mostrato sotto le istruzioni, utile per capire perché
+  /// una carta non viene riconosciuta).
+  String? _status;
+
   @override
   void initState() {
     super.initState();
@@ -71,7 +75,8 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
     try {
       final cameras = await availableCameras();
       final back = cameras.where((c) => c.lensDirection == CameraLensDirection.back).firstOrNull ?? cameras.first;
-      final controller = CameraController(back, ResolutionPreset.high, enableAudio: false);
+      // Risoluzione massima: il codice del set e il numero sono scritti molto piccoli.
+      final controller = CameraController(back, ResolutionPreset.max, enableAudio: false);
       await controller.initialize();
       await controller.setFlashMode(FlashMode.off);
       if (!mounted) {
@@ -112,13 +117,21 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
           final dy = a.boundingBox.top.compareTo(b.boundingBox.top);
           return dy != 0 ? dy : a.boundingBox.left.compareTo(b.boundingBox.left);
         });
-      final card = await _resolve(parseScanText([for (final l in lines) l.text]));
-      if (card != null && mounted) {
+      final candidate = parseScanText([for (final l in lines) l.text]);
+      final card = await _resolve(candidate);
+      if (!mounted) return;
+      if (card != null) {
         HapticFeedback.heavyImpact();
-        setState(() => _found = card);
+        setState(() {
+          _found = card;
+          _status = null;
+        });
+      } else {
+        setState(() => _status = _describe(candidate, lines.isEmpty));
       }
-    } catch (_) {
-      // Scatto o OCR falliti: si riprova al giro successivo.
+    } catch (e) {
+      // Scatto o OCR falliti: si riprova al giro successivo, mostrando l'errore.
+      if (mounted) setState(() => _status = context.l10n.scannerError('$e'));
     } finally {
       if (shot != null) {
         try {
@@ -132,8 +145,8 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
   Future<CatalogCard?> _resolve(ScanCandidate c) async {
     final handle = await ref.read(catalogProvider.future);
     if (handle == null) return null;
-    if (c.hasSetNumber) {
-      final card = await handle.db.cardBySetNumber(c.setCode!, c.collectorNumber!);
+    for (final (set, number) in c.pairs) {
+      final card = await handle.db.cardBySetNumber(set, number);
       if (card != null) return card;
     }
     final title = c.title;
@@ -144,6 +157,16 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
     final results = await CardSearchRepository(handle.db).page(SearchQuery(text: title), 0);
     if (results.length != 1) return null;
     return (await handle.db.cardsByUuid([results.single.scryfallUuid]))[results.single.scryfallUuid];
+  }
+
+  String _describe(ScanCandidate c, bool noText) {
+    final l10n = context.l10n;
+    if (noText) return l10n.scannerNoText;
+    final parts = [
+      if (c.hasSetNumber) '${c.setCode!.toUpperCase()} ${c.collectorNumber}',
+      if (c.title != null) '«${c.title}»',
+    ];
+    return parts.isEmpty ? l10n.scannerNoCode : l10n.scannerReadNotFound(parts.join(' · '));
   }
 
   void _continue() {
@@ -225,7 +248,22 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
                           key: const ValueKey('hint'),
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                           decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(12)),
-                          child: Text(l10n.scannerInstructions, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white)),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(l10n.scannerInstructions, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white)),
+                              if (_status != null) ...[
+                                const SizedBox(height: 6),
+                                Text(
+                                  _status!,
+                                  textAlign: TextAlign.center,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(color: Colors.white.withValues(alpha: 0.65), fontSize: 12),
+                                ),
+                              ],
+                            ],
+                          ),
                         )
                       : _ResultPanel(
                           key: ValueKey(_found!.scryfallUuid),

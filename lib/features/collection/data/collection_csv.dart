@@ -13,6 +13,8 @@ class CsvCardRow {
     this.finish = CardFinish.nonfoil,
     this.condition = CardCondition.nm,
     this.language = 'en',
+    this.board,
+    this.tags = const [],
   });
 
   final int quantity;
@@ -23,6 +25,10 @@ class CsvCardRow {
   final CardFinish finish;
   final CardCondition condition;
   final String language;
+
+  /// Solo per i mazzi: sezione (colonna Board/Section) e tag (colonna Tags/Category).
+  final String? board;
+  final List<String> tags;
 }
 
 const _languageNames = {
@@ -87,6 +93,8 @@ CardFinish _parseFinish(String value) {
   final foil = col(['foil', 'printing', 'finish']);
   final condition = col(['condition']);
   final language = col(['language', 'lang']);
+  final board = col(['board', 'section', 'zone']);
+  final tags = col(['tags', 'tag', 'category', 'categories']);
 
   String? cell(List<String> row, int? i) {
     if (i == null || i >= row.length) return null;
@@ -113,6 +121,11 @@ CardFinish _parseFinish(String value) {
       finish: _parseFinish(cell(r, foil) ?? ''),
       condition: _parseCondition(cell(r, condition) ?? ''),
       language: langValue == null ? 'en' : (_languageNames[langValue] ?? langValue),
+      board: cell(r, board),
+      tags: [
+        for (final t in (cell(r, tags) ?? '').split(RegExp(r'[,;|]')))
+          if (t.trim().isNotEmpty) t.trim(),
+      ],
     ));
   }
   return (rows: rows, skipped: skipped);

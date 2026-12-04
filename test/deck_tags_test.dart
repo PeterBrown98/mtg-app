@@ -4,6 +4,9 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mtg_companion/core/database/user/user_database.dart';
 import 'package:mtg_companion/core/services/backup.dart';
+import 'package:mtg_companion/features/collection/data/collection_csv.dart';
+import 'package:mtg_companion/features/deckbuilder/data/deck_analysis.dart';
+import 'package:mtg_companion/features/deckbuilder/data/deck_csv.dart';
 
 const _a = CardRef(scryfallUuid: 'print-a', oracleUuid: 'oracle-1', setCode: 'aaa', collectorNumber: '1');
 const _b = CardRef(scryfallUuid: 'print-b', oracleUuid: 'oracle-1', setCode: 'bbb', collectorNumber: '7');
@@ -140,5 +143,35 @@ void main() {
     expect(tags, [...kDefaultDeckTags, 'Removal']);
     final version = await old.customSelect('PRAGMA user_version').getSingle();
     expect(version.read<int>('user_version'), 2);
+  });
+
+  test('CSV mazzo: board e tag, andata e ritorno; aggiunta con tag', () async {
+    await db.addCardToDeck(deckId, _a, quantity: 2, tags: ['Ramp', 'Combo']);
+    await db.addCardToDeck(deckId, _b, board: DeckBoard.sideboard);
+    expect((await cards()).firstWhere((c) => c.scryfallUuid == _a.scryfallUuid).tags, ['Ramp', 'Combo']);
+    // Il nuovo tag entra nell'elenco comune.
+    expect((await db.watchDeckTags().first).map((t) => t.name), contains('Combo'));
+
+    final rows = await cards();
+    final csv = exportDeckCsv([
+      for (final r in rows)
+        DeckEntry(row: r, card: null, ownership: Ownership.missing, missing: 0, missingCostCents: 0),
+    ]);
+    final parsed = parseCollectionCsv(csv).rows;
+    expect(parsed.map((r) => (r.quantity, r.scryfallId, parseDeckBoard(r.board), r.tags.join('|'))), [
+      (2, 'print-a', DeckBoard.main, 'Ramp|Combo'),
+      (1, 'print-b', DeckBoard.sideboard, ''),
+    ]);
+
+    // Formati esterni: sezioni con nomi diversi e tag separati da ";".
+    final ext = parseCollectionCsv('''
+Quantity,Name,Section,Category
+1,Sol Ring,Commander,
+1,Opt,Considering,"Draw; Cantrip"
+''').rows;
+    expect(ext.map((r) => (parseDeckBoard(r.board), r.tags.join('|'))), [
+      (DeckBoard.commander, ''),
+      (DeckBoard.maybeboard, 'Draw|Cantrip'),
+    ]);
   });
 }

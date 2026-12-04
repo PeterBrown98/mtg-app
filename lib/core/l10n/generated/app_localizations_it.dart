@@ -1130,4 +1130,32 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String trendNoDataSince(String date) {
+    return 'Lo storico dei prezzi è iniziato il $date. Scryfall aggiorna i prezzi una volta al giorno: le prime variazioni compariranno dopo il prossimo aggiornamento.';
+  }
+
+  @override
+  String trendShortHistory(String date) {
+    return 'Storico prezzi dal $date: finché non copre l\'intervallo scelto, la variazione è calcolata da quel giorno.';
+  }
+
+  @override
+  String get scannerNoText =>
+      'Nessun testo letto: avvicina la carta e tienila ferma.';
+
+  @override
+  String get scannerNoCode =>
+      'Testo letto, ma non trovo codice del set o nome.';
+
+  @override
+  String scannerReadNotFound(String text) {
+    return 'Letto $text: nessuna carta corrispondente';
+  }
+
+  @override
+  String scannerError(String error) {
+    return 'Errore di lettura: $error';
+  }
 }

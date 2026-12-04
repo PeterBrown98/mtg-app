@@ -151,6 +151,7 @@ class CatalogBuilder:
             self._write_fts(conn)
 
         trends = 0
+        since: int | None = None
         if history_path is not None:
             hconn = hist.open_history(history_path)
             try:
@@ -159,6 +160,7 @@ class CatalogBuilder:
             finally:
                 hconn.close()
             trends = hist.compute_trends(conn, history_path, today)
+            since = hist.history_since(history_path)
 
         stats = {
             **self.stats,
@@ -173,6 +175,8 @@ class CatalogBuilder:
             "catalog_version": catalog_version,
             "generated_at": generated_at,
             "scryfall_updated_at": scryfall_updated_at,
+            # Inizio dello storico prezzi (YYYY-MM-DD): l'app lo mostra finché lo storico è corto.
+            **({"history_since": hist.from_day(since).isoformat()} if since is not None else {}),
             **{f"stat_{k}": str(v) for k, v in stats.items()},
         }
         with conn:

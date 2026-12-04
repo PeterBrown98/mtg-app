@@ -1975,6 +1975,42 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{count, plural, =1{1 problema} other{{count} problemi}}'**
   String deckIssuesShort(int count);
+
+  /// No description provided for @trendNoDataSince.
+  ///
+  /// In it, this message translates to:
+  /// **'Lo storico dei prezzi è iniziato il {date}. Scryfall aggiorna i prezzi una volta al giorno: le prime variazioni compariranno dopo il prossimo aggiornamento.'**
+  String trendNoDataSince(String date);
+
+  /// No description provided for @trendShortHistory.
+  ///
+  /// In it, this message translates to:
+  /// **'Storico prezzi dal {date}: finché non copre l\'intervallo scelto, la variazione è calcolata da quel giorno.'**
+  String trendShortHistory(String date);
+
+  /// No description provided for @scannerNoText.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun testo letto: avvicina la carta e tienila ferma.'**
+  String get scannerNoText;
+
+  /// No description provided for @scannerNoCode.
+  ///
+  /// In it, this message translates to:
+  /// **'Testo letto, ma non trovo codice del set o nome.'**
+  String get scannerNoCode;
+
+  /// No description provided for @scannerReadNotFound.
+  ///
+  /// In it, this message translates to:
+  /// **'Letto {text}: nessuna carta corrispondente'**
+  String scannerReadNotFound(String text);
+
+  /// No description provided for @scannerError.
+  ///
+  /// In it, this message translates to:
+  /// **'Errore di lettura: {error}'**
+  String scannerError(String error);
 }
 
 class _AppLocalizationsDelegate

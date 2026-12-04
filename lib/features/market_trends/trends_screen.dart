@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/catalog_sync/catalog_providers.dart';
@@ -31,6 +32,13 @@ final _hasTrendDataProvider = FutureProvider.autoDispose<bool>((ref) async {
   return handle != null && await handle.db.hasTrendData();
 });
 
+/// Primo giorno dello storico prezzi (meta `history_since` scritto dalla pipeline).
+final _historySinceProvider = FutureProvider.autoDispose<DateTime?>((ref) async {
+  final handle = await ref.watch(catalogProvider.future);
+  if (handle == null) return null;
+  return DateTime.tryParse((await handle.db.metaValues())['history_since'] ?? '');
+});
+
 /// Market movers: maggiori rialzi e ribassi di prezzo Cardmarket.
 class TrendsScreen extends ConsumerWidget {
   const TrendsScreen({super.key});
@@ -44,6 +52,9 @@ class TrendsScreen extends ConsumerWidget {
     final q = ref.watch(_trendQueryProvider);
     final set = ref.read(_trendQueryProvider.notifier).set;
     final hasData = ref.watch(_hasTrendDataProvider).value;
+    final since = ref.watch(_historySinceProvider).value;
+    final sinceText = since == null ? null : DateFormat.MMMd(locale.toString()).format(since);
+    final historyDays = since == null ? null : DateTime.now().difference(since).inDays + 1;
     final rows = ref.watch(_moversProvider(q)).value;
     final italian = ref.watch(settingsProvider).cardLanguage == AppLanguage.it;
 
@@ -112,10 +123,29 @@ class TrendsScreen extends ConsumerWidget {
               ],
             ),
           ),
+          if (hasData == true && sinceText != null && historyDays != null && historyDays < 30)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: Row(
+                children: [
+                  Icon(Icons.info_outline_rounded, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      l10n.trendShortHistory(sinceText),
+                      style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           const SizedBox(height: 4),
           Expanded(
             child: hasData == false
-                ? PlaceholderView(icon: Icons.hourglass_bottom_rounded, message: l10n.trendNoData)
+                ? PlaceholderView(
+                    icon: Icons.hourglass_bottom_rounded,
+                    message: sinceText == null ? l10n.trendNoData : l10n.trendNoDataSince(sinceText),
+                  )
                 : rows == null
                     ? const Center(child: CircularProgressIndicator())
                     : rows.isEmpty

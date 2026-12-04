@@ -49,7 +49,7 @@ HISTORY_KEEP_DAYS = 90
 HISTORY_MIN_PRICE_CENTS = 10
 # (nome colonna, giorni fa, tolleranza in giorni se manca il dato esatto)
 TREND_WINDOWS = [
-    ("price_1d_cents", 1, 0),
+    ("price_1d_cents", 1, 1),
     ("price_7d_cents", 7, 2),
     ("price_30d_cents", 30, 3),
 ]

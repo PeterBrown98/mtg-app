@@ -81,6 +81,13 @@ void main() {
       expect(c.title, 'Fulmine');
     });
 
+    test("errori tipici dell'OCR: O al posto di 0 e codice con cifre lette come lettere", () {
+      final c = parseScanText(['Fulmine', 'Istantaneo', '152/28O C', 'M2O • IT']);
+      expect(c.pairs, contains(('m20', '152')));
+      final d = parseScanText(['Sol Ring', 'R O41O', 'CMM * EN']);
+      expect(d.pairs.first, ('cmm', '410'));
+    });
+
     test('carta vecchia: solo il nome', () {
       final c = parseScanText(['Counterspell 2', 'Instant', 'Counter target spell.']);
       expect(c.hasSetNumber, isFalse);

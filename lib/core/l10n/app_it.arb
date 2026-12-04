@@ -656,5 +656,39 @@
         "type": "int"
       }
     }
+  },
+  "trendNoDataSince": "Lo storico dei prezzi è iniziato il {date}. Scryfall aggiorna i prezzi una volta al giorno: le prime variazioni compariranno dopo il prossimo aggiornamento.",
+  "@trendNoDataSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "trendShortHistory": "Storico prezzi dal {date}: finché non copre l'intervallo scelto, la variazione è calcolata da quel giorno.",
+  "@trendShortHistory": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "scannerNoText": "Nessun testo letto: avvicina la carta e tienila ferma.",
+  "scannerNoCode": "Testo letto, ma non trovo codice del set o nome.",
+  "scannerReadNotFound": "Letto {text}: nessuna carta corrispondente",
+  "@scannerReadNotFound": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "scannerError": "Errore di lettura: {error}",
+  "@scannerError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
   }
 }

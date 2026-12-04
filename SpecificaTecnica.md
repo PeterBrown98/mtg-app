@@ -23,7 +23,7 @@ Questo file contiene le specifiche architetturali, funzionali e di design per lo
 * **State Management:** `flutter_riverpod` (con generatori `@riverpod`).
 * **Database Locale:** `drift` + `sqlite3_flutter_libs` (SQLite recente, con FTS5 e tokenizer `trigram`).
 * **Networking:** `dio` (download streaming del catalogo, con progress) + `crypto` (verifica SHA-256) + `archive`/`dart:io` gzip (decompressione).
-* **Background:** `workmanager` solo come *opportunistico* su Android. Il meccanismo principale di aggiornamento è il **controllo all'apertura dell'app** (iOS non garantisce esecuzioni in background programmate).
+* **Aggiornamento catalogo:** solo **controllo all'apertura dell'app**. L'aggiornamento in background (`workmanager`) è stato escluso: non serve per l'uso previsto.
 * **Immagini:** `cached_network_image` (cache su disco delle immagini Scryfall).
 * **Navigazione:** `go_router` con `StatefulShellRoute` (Bottom Navigation Bar persistente).
 * **Preferenze utente:** `shared_preferences` (lingua UI, lingua dati, tema, soglie trend).
@@ -81,7 +81,7 @@ Workflow schedulato (es. ogni 6 ore) nel repository del progetto:
 > Lo storico prezzi inizia ad accumularsi dal primo giorno in cui la pipeline è attiva: per questo la Fase 0 va messa in produzione il prima possibile.
 
 ### 4.3 Aggiornamento lato app
-1. All'apertura (e opportunisticamente via `workmanager` su Android, solo su Wi-Fi), l'app scarica `manifest.json` (pochi KB).
+1. All'apertura l'app scarica `manifest.json` (pochi KB).
 2. Se `catalog_version` è più recente di quello locale: scarica `catalog.db.gz` in streaming con barra di avanzamento (in background, senza bloccare l'uso dell'app), verifica SHA-256, decomprime in un file temporaneo, verifica `meta.schema_version` e integrità (`PRAGMA quick_check`).
 3. Swap atomico: chiusura di `CatalogDatabase` → rename del file → riapertura → invalidazione dei provider Riverpod che dipendono dal catalogo.
 4. **Riconciliazione:** dopo lo swap, verifica che ogni riferimento in `user.db` esista nel nuovo catalogo; in caso contrario prova il match per (`set_code`, `collector_number`), altrimenti marca la riga come "carta non trovata" senza mai cancellarla.
@@ -223,7 +223,7 @@ I riferimenti al catalogo sono "leggeri" (nessuna FK tra i due file): `scryfall_
   * Liste di sistema (Collezione, Wishlist, Scambi) + liste custom create dall'utente.
 * **Import / Export (Backup & Condivisione):**
   * Export/Import completo di `user.db` (Liste + Mazzi) in `.json` per backup locale o trasferimento tra dispositivi (condivisione tramite share sheet di sistema).
-  * Import/Export mazzi in formato testo standard MTG (`1 Sol Ring (CMM) 412`) e CSV compatibile con Moxfield/ManaBox.
+  * Import/Export mazzi in formato testo standard MTG (`1 Sol Ring (CMM) 412`) e CSV compatibile con Moxfield/ManaBox (colonne Count, Name, Edition, Collector Number, Foil, Board, Tags, Scryfall ID; in import si riconoscono anche Section/Category e i nomi di sezione Commander/Sideboard/Maybeboard/Considering).
 
 ### Modulo 3: Lifetap Custom & Modulare
 * **Setup Partita:** Selezione rapida da **2 a 6 giocatori**, punti vita iniziali (20, 30, 40, custom).
@@ -238,7 +238,7 @@ I riferimenti al catalogo sono "leggeri" (nessuna FK tra i due file): `scryfall_
   * I contatori secondari di ogni giocatore sono renderizzati da una lista di modelli `PlayerCounterWidget`. Questo permette di aggiungere in futuro meccaniche custom (es. Mana Pool flottante, contatore Storm, Radiazioni, effetti visivi custom) semplicemente registrando un nuovo widget nel registry senza modificare la UI principale.
 
 ### Modulo 4: Trend Carte (Market Movers)
-* **Logica:** Confronta `printings.price_eur_cents` corrente con `price_trends.price_{1d|7d|30d}_cents` (intervalli **24h**, **7 giorni**, **30 giorni**). I dati sono pronti dal primo avvio perché lo storico è mantenuto dalla pipeline.
+* **Logica:** Confronta `printings.price_eur_cents` corrente con `price_trends.price_{1d|7d|30d}_cents` (intervalli **24h**, **7 giorni**, **30 giorni**). Finché lo storico è più corto dell'intervallo, la pipeline usa il prezzo più vecchio disponibile e l'app lo segnala (meta `history_since`). Lo storico avanza di un giorno per ogni aggiornamento prezzi di Scryfall (uno al giorno).
 * **UI:** Due tab principali: **Top Rialzi (Winners)** e **Top Ribassi (Losers)**, filtrabili per variazione percentuale (`%`) o assoluta (`€`), con soglia minima di prezzo configurabile (es. escludi carte sotto 1€ per evitare rumore statistico).
 
 ### Modulo 5: Browser In-App Intelligente

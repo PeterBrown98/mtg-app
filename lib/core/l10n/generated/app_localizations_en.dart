@@ -1128,4 +1128,31 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String trendNoDataSince(String date) {
+    return 'Price history started on $date. Scryfall updates prices once a day: the first changes will appear after the next update.';
+  }
+
+  @override
+  String trendShortHistory(String date) {
+    return 'Price history since $date: until it covers the selected interval, changes are measured from that day.';
+  }
+
+  @override
+  String get scannerNoText =>
+      'No text read: move closer and hold the card still.';
+
+  @override
+  String get scannerNoCode => 'Text read, but no set code or name found.';
+
+  @override
+  String scannerReadNotFound(String text) {
+    return 'Read $text: no matching card';
+  }
+
+  @override
+  String scannerError(String error) {
+    return 'Read error: $error';
+  }
 }

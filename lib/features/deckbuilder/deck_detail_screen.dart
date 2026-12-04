@@ -10,6 +10,8 @@ import '../../core/database/user/deck_formats.dart';
 import '../../core/database/user/user_database.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/providers.dart';
+import '../../core/services/file_transfer.dart';
+import '../collection/data/collection_csv.dart';
 import '../../core/settings/settings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/scryfall/scryfall_links.dart';
@@ -22,6 +24,7 @@ import '../../shared/widgets/user_dialogs.dart';
 import '../cards_search/search_labels.dart';
 import '../cards_search/data/search_query.dart';
 import 'data/deck_analysis.dart';
+import 'data/deck_csv.dart';
 import 'data/deck_text.dart';
 import 'deck_labels.dart';
 import 'deck_providers.dart';
@@ -75,6 +78,15 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
         final text = exportDeckText([for (final e in analysis.entries) (e.row, e.card)]);
         await Clipboard.setData(ClipboardData(text: text));
         if (mounted) _snack(l10n.deckCopied);
+      case 'importCsv':
+        await _importCsv(deck);
+      case 'exportCsv':
+        if (analysis == null) return;
+        await shareTextFile(
+          fileName: datedFileName('mtg-${deck.name.toLowerCase().replaceAll(RegExp(r'\W+'), '-')}', 'csv'),
+          content: exportDeckCsv(analysis.entries),
+          mimeType: 'text/csv',
+        );
       case 'delete':
         if (await confirmDelete(context, l10n.deleteDeckConfirm(deck.name))) {
           await _db.deleteDeck(deck.id);
@@ -84,7 +96,6 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
   }
 
   Future<void> _importText(Deck deck) async {
-    final l10n = context.l10n;
     final text = await showDeckImportDialog(context);
     if (text == null) return;
     final parsed = parseDeckText(text);
@@ -106,6 +117,38 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
           board: line.board, finish: line.finish, quantity: line.quantity);
       added += line.quantity;
     }
+    _showImportResult(added, notFound);
+  }
+
+  /// Importa un CSV di mazzo (Moxfield, ManaBox, Archidekt… o esportato dall'app).
+  Future<void> _importCsv(Deck deck) async {
+    final text = await pickTextFile(extensions: const ['csv', 'txt']);
+    if (text == null) return;
+    final parsed = parseCollectionCsv(text);
+    final handle = await ref.read(catalogProvider.future);
+    if (handle == null) return;
+    final byId = await handle.db.cardsByUuid(parsed.rows.map((r) => r.scryfallId).nonNulls);
+    final notFound = <String>[];
+    var added = 0;
+    for (final row in parsed.rows) {
+      var card = row.scryfallId == null ? null : byId[row.scryfallId];
+      if (card == null && row.setCode != null && row.collectorNumber != null) {
+        card = await handle.db.cardBySetNumber(row.setCode!, row.collectorNumber!);
+      }
+      if (card == null && row.name.isNotEmpty) card = await handle.db.cardByName(row.name);
+      if (card == null) {
+        notFound.add(row.name.isEmpty ? (row.scryfallId ?? '?') : row.name);
+        continue;
+      }
+      await _db.addCardToDeck(deck.id, refOf(card),
+          board: parseDeckBoard(row.board), finish: row.finish, quantity: row.quantity, tags: row.tags);
+      added += row.quantity;
+    }
+    _showImportResult(added, notFound);
+  }
+
+  Future<void> _showImportResult(int added, List<String> notFound) async {
+    final l10n = context.l10n;
     if (!mounted) return;
     if (notFound.isEmpty) {
       _snack(l10n.importDone(added));
@@ -146,6 +189,8 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
               PopupMenuItem(value: 'format', child: Text(l10n.deckFormat)),
               PopupMenuItem(value: 'import', child: Text(l10n.importText)),
               PopupMenuItem(value: 'export', child: Text(l10n.exportText)),
+              PopupMenuItem(value: 'importCsv', child: Text(l10n.importCsv)),
+              PopupMenuItem(value: 'exportCsv', child: Text(l10n.exportCsv)),
               PopupMenuItem(value: 'delete', child: Text(l10n.delete)),
             ],
           ),

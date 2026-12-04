@@ -190,8 +190,11 @@ def test_trends_and_history(cards, tmp_path):
         "SELECT p.price_eur_cents, t.price_1d_cents, t.price_7d_cents, t.price_30d_cents "
         "FROM price_trends t JOIN printings p ON p.id = t.printing_id "
         "WHERE p.scryfall_uuid = ?", (sol_ring["id"],)).fetchone()
-    assert row == (103, 80, 50, None)
+    # 30 giorni: storico più corto, si usa il prezzo più vecchio disponibile.
+    assert row == (103, 80, 50, 50)
     assert stats["price_trends"] == 1
+    since = conn.execute("SELECT value FROM meta WHERE key = 'history_since'").fetchone()[0]
+    assert since == hist.from_day(TODAY - 8).isoformat()
 
     h = sqlite3.connect(history_path)
     days = {r[0] for r in h.execute("SELECT DISTINCT day FROM prices")}

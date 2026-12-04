@@ -206,6 +206,7 @@ class UserDatabase extends _$UserDatabase {
     DeckBoard board = DeckBoard.main,
     CardFinish finish = CardFinish.nonfoil,
     int quantity = 1,
+    List<String> tags = const [],
   }) =>
       transaction(() async {
         await into(deckCards).insert(
@@ -224,6 +225,19 @@ class UserDatabase extends _$UserDatabase {
             target: [deckCards.deckId, deckCards.scryfallUuid, deckCards.board, deckCards.finish],
           ),
         );
+        if (tags.isNotEmpty) {
+          final row = await (select(deckCards)
+                ..where((c) =>
+                    c.deckId.equals(deckId) &
+                    c.scryfallUuid.equals(card.scryfallUuid) &
+                    c.board.equalsValue(board) &
+                    c.finish.equalsValue(finish)))
+              .getSingle();
+          await setDeckCardTags(row.id, mergeTags(row.tags, tags));
+          for (final t in tags) {
+            await addDeckTag(t);
+          }
+        }
         await touchDeck(deckId);
       });
 

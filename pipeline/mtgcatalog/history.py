@@ -66,6 +66,15 @@ def prune(conn: sqlite3.Connection, today: int, keep_days: int = HISTORY_KEEP_DA
         conn.execute("DELETE FROM keys WHERE id NOT IN (SELECT DISTINCT key_id FROM prices)")
 
 
+def history_since(history_path: Path) -> int | None:
+    """Primo giorno presente nello storico."""
+    conn = sqlite3.connect(history_path)
+    try:
+        return conn.execute("SELECT MIN(day) FROM prices").fetchone()[0]
+    finally:
+        conn.close()
+
+
 def compute_trends(catalog: sqlite3.Connection, history_path: Path, today: int) -> int:
     """Popola price_trends del catalogo leggendo history.db. Ritorna il numero di righe."""
     catalog.execute("ATTACH DATABASE ? AS h", (str(history_path),))
@@ -74,11 +83,16 @@ def compute_trends(catalog: sqlite3.Connection, history_path: Path, today: int) 
         params: list[int] = []
         for _col, days_ago, tolerance in TREND_WINDOWS:
             target = today - days_ago
+            # Prezzo di N giorni fa (con tolleranza); se lo storico è più corto della finestra,
+            # il prezzo più vecchio disponibile: i trend si vedono da subito, su un periodo più breve.
             subqueries.append(
+                "COALESCE("
                 "(SELECT hp.eur_cents FROM h.prices hp WHERE hp.key_id = k.id "
-                "AND hp.day BETWEEN ? AND ? ORDER BY hp.day DESC LIMIT 1)"
+                "AND hp.day BETWEEN ? AND ? ORDER BY hp.day DESC LIMIT 1), "
+                "(SELECT hp.eur_cents FROM h.prices hp WHERE hp.key_id = k.id "
+                "AND hp.day > ? AND hp.day < ? ORDER BY hp.day ASC LIMIT 1))"
             )
-            params += [target - tolerance, target]
+            params += [target - tolerance, target, target, today]
         cols = ", ".join(col for col, _, _ in TREND_WINDOWS)
         with catalog:
             catalog.execute(
