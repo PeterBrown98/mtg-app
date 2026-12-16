@@ -54,6 +54,18 @@ class SeatLook {
         partnerArtUuid: json['art2'] as String?,
         artFile: json['art_file'] as String?,
       );
+
+  /// Stesso giocatore con un altro mazzo/immagine (cambio di mazzo durante la partita).
+  SeatLook withDeck({int? playerDeckId, String? deckName, String? artUuid, String? partnerArtUuid, String? artFile}) =>
+      SeatLook(
+        profileId: profileId,
+        photoFile: photoFile,
+        playerDeckId: playerDeckId,
+        deckName: deckName,
+        artUuid: artUuid,
+        partnerArtUuid: partnerArtUuid,
+        artFile: artFile,
+      );
 }
 
 @immutable
@@ -89,6 +101,7 @@ class PlayerState {
     int? life,
     Map<String, int>? counters,
     Map<int, int>? commanderDamage,
+    SeatLook? look,
   }) =>
       PlayerState(
         id: id,
@@ -97,7 +110,7 @@ class PlayerState {
         life: life ?? this.life,
         counters: counters ?? this.counters,
         commanderDamage: commanderDamage ?? this.commanderDamage,
-        look: look,
+        look: look ?? this.look,
       );
 
   Map<String, Object?> toJson() => {
@@ -235,6 +248,20 @@ class GameState {
   GameState rename(int playerId, String name) => _replace(player(playerId).copyWith(name: name));
 
   GameState setColor(int playerId, int colorIndex) => _replace(player(playerId).copyWith(colorIndex: colorIndex));
+
+  GameState setLook(int playerId, SeatLook look) => _replace(player(playerId).copyWith(look: look));
+
+  /// Scambia di posto due giocatori al tavolo (tutto il resto li segue: vita, contatori,
+  /// danni). L'ordine dei turni segue i posti, in senso orario.
+  GameState swapSeats(int a, int b) {
+    final i = players.indexWhere((p) => p.id == a);
+    final j = players.indexWhere((p) => p.id == b);
+    if (i < 0 || j < 0 || i == j) return this;
+    final list = [...players];
+    list[i] = players[j];
+    list[j] = players[i];
+    return _copy(players: list);
+  }
 
   GameState setMonarch(int? playerId) => _copy(monarchId: () => playerId);
 

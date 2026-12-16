@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/router/app_router.dart';
 import 'game_controller.dart';
+import 'game_screen.dart';
 import 'game_setup.dart';
 import 'widgets/player_panel.dart';
 import '../../core/database/user/user_database.dart';
@@ -32,6 +33,24 @@ class _LifetapScreenState extends ConsumerState<LifetapScreen> {
   final List<({Player player, PlayerDeck? deck})?> _seats = List.filled(6, null);
 
   static const _lifeOptions = [20, 30, 40];
+
+  /// Posto scelto nello schema del tavolo, in attesa del secondo tocco per lo scambio.
+  int? _swapFrom;
+
+  void _tapPreviewSeat(int index) {
+    HapticFeedback.selectionClick();
+    final from = _swapFrom;
+    setState(() {
+      if (from == null || from == index) {
+        _swapFrom = from == index ? null : index;
+      } else {
+        final tmp = _seats[from];
+        _seats[from] = _seats[index];
+        _seats[index] = tmp;
+        _swapFrom = null;
+      }
+    });
+  }
 
   @override
   void initState() {
@@ -237,7 +256,10 @@ class _LifetapScreenState extends ConsumerState<LifetapScreen> {
             showSelectedIcon: false,
             segments: [for (var n = 2; n <= 6; n++) ButtonSegment(value: n, label: Text('$n'))],
             selected: {_players},
-            onSelectionChanged: (s) => setState(() => _players = s.first),
+            onSelectionChanged: (s) => setState(() {
+              _players = s.first;
+              _swapFrom = null;
+            }),
           ),
           label(l10n.whoPlays),
           if (!hasProfiles)
@@ -245,13 +267,35 @@ class _LifetapScreenState extends ConsumerState<LifetapScreen> {
               Expanded(child: Text(l10n.whoPlaysHint, style: TextStyle(color: muted, fontSize: 13))),
               TextButton(onPressed: () => context.go(Routes.players), child: Text(l10n.players)),
             ])
-          else
+          else ...[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                SizedBox(
+                  width: 120,
+                  height: 190,
+                  child: TablePreview(
+                    players: _players,
+                    seatBuilder: (context, i) => _PreviewSeat(
+                      label: _seats[i]?.player.name ?? '${i + 1}',
+                      color: kPlayerColors[(_seats[i]?.player.colorIndex ?? i) % kPlayerColors.length],
+                      selected: _swapFrom == i,
+                      onTap: () => _tapPreviewSeat(i),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(child: Text(l10n.tableLayoutHint, style: TextStyle(color: muted, fontSize: 13, height: 1.4))),
+              ],
+            ),
+            const SizedBox(height: 8),
             for (var i = 0; i < _players; i++) _SeatTile(
               index: i,
               seat: _seats[i],
               onTap: () => _pickSeat(i),
               onDeckTap: () => _pickDeck(i),
             ),
+          ],
           label(l10n.startingLife),
           Wrap(
             spacing: 8,
@@ -299,6 +343,38 @@ class _LifetapScreenState extends ConsumerState<LifetapScreen> {
       ),
     );
   }
+}
+
+/// Posto nello schema del tavolo: nome sul colore del giocatore.
+class _PreviewSeat extends StatelessWidget {
+  const _PreviewSeat({required this.label, required this.color, required this.selected, required this.onTap});
+  final String label;
+  final Color color;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: selected ? 1 : 0.7),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: selected ? Colors.white : Colors.transparent, width: 2.5),
+          ),
+          alignment: Alignment.center,
+          padding: const EdgeInsets.all(2),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              maxLines: 1,
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12),
+            ),
+          ),
+        ),
+      );
 }
 
 /// Posto al tavolo nella configurazione: giocatore (o ospite) e mazzo.

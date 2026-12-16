@@ -2827,6 +2827,90 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Tocca un tag per aggiungerlo a tutte le carte selezionate, di nuovo per toglierlo.'**
   String get tagSelectionHint;
+
+  /// No description provided for @trendSortRelevance.
+  ///
+  /// In it, this message translates to:
+  /// **'Rilevanza'**
+  String get trendSortRelevance;
+
+  /// No description provided for @trendSortRelevanceHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Variazione in € pesata dalla percentuale'**
+  String get trendSortRelevanceHint;
+
+  /// No description provided for @trendSortEuro.
+  ///
+  /// In it, this message translates to:
+  /// **'Variazione €'**
+  String get trendSortEuro;
+
+  /// No description provided for @trendSortPercent.
+  ///
+  /// In it, this message translates to:
+  /// **'Variazione %'**
+  String get trendSortPercent;
+
+  /// No description provided for @trendPriceRange.
+  ///
+  /// In it, this message translates to:
+  /// **'Fascia di prezzo'**
+  String get trendPriceRange;
+
+  /// No description provided for @trendPriceRangeHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo le carte con prezzo attuale in questa fascia (vale anche per la Home).'**
+  String get trendPriceRangeHint;
+
+  /// No description provided for @trendNoLimit.
+  ///
+  /// In it, this message translates to:
+  /// **'nessun limite'**
+  String get trendNoLimit;
+
+  /// No description provided for @apply.
+  ///
+  /// In it, this message translates to:
+  /// **'Applica'**
+  String get apply;
+
+  /// No description provided for @arrangeSeats.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambia posti'**
+  String get arrangeSeats;
+
+  /// No description provided for @arrangeSeatsHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca due giocatori per scambiarli di posto'**
+  String get arrangeSeatsHint;
+
+  /// No description provided for @deckInGame.
+  ///
+  /// In it, this message translates to:
+  /// **'Mazzo'**
+  String get deckInGame;
+
+  /// No description provided for @deckArtFromCard.
+  ///
+  /// In it, this message translates to:
+  /// **'Illustrazione di una carta'**
+  String get deckArtFromCard;
+
+  /// No description provided for @tableLayoutHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Così siederete attorno al telefono. Tocca due posti nello schema per scambiarli; tocca un giocatore nell\'elenco per cambiarlo.'**
+  String get tableLayoutHint;
+
+  /// No description provided for @done.
+  ///
+  /// In it, this message translates to:
+  /// **'Fatto'**
+  String get done;
 }
 
 class _AppLocalizationsDelegate

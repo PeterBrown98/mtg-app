@@ -1,7 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/database/user/user_database.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/providers.dart';
+import '../../players/widgets/card_art_picker.dart';
+import '../../players/widgets/player_visuals.dart';
+import '../game_setup.dart';
 import '../../../shared/widgets/quantity_stepper.dart';
 import '../../../shared/widgets/user_dialogs.dart';
 import '../game_controller.dart';
@@ -80,6 +85,21 @@ class _PlayerSheet extends ConsumerWidget {
             ],
           ),
         ),
+        header(l10n.deckInGame),
+        ListTile(
+          leading: p.look.hasArt
+              ? PlayerDeckArt(
+                  scryfallUuid: p.look.artUuid,
+                  partnerScryfallUuid: p.look.partnerArtUuid,
+                  imageFile: p.look.artFile,
+                  width: 64,
+                  height: 46,
+                )
+              : const SizedBox(width: 64, height: 46, child: Icon(Icons.style_outlined)),
+          title: Text(p.look.deckName ?? l10n.noDeck),
+          trailing: const Icon(Icons.swap_horiz_rounded),
+          onTap: () => changeSeatDeck(context, ref, playerId),
+        ),
         header(l10n.counters),
         for (final def in kPlayerCounters)
           PlayerCounterWidget(
@@ -119,6 +139,77 @@ class _PlayerSheet extends ConsumerWidget {
         ),
       ],
     );
+  }
+}
+
+/// Cambio di mazzo (e quindi d'illustrazione) durante la partita: uno dei mazzi del
+/// giocatore, l'illustrazione di una carta o nessuno. Il mazzo resta anche per la prossima partita.
+Future<void> changeSeatDeck(BuildContext context, WidgetRef ref, int playerId) async {
+  final l10n = context.l10n;
+  final game = ref.read(gameProvider);
+  if (game == null) return;
+  final db = ref.read(userDatabaseProvider);
+  final p = game.player(playerId);
+  final profileId = p.look.profileId;
+  final decks = profileId == null ? const <PlayerDeck>[] : await db.watchPlayerDecks(profileId).first;
+  if (!context.mounted) return;
+  final chosen = await showModalBottomSheet<Object>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    builder: (context) => ListView(
+      shrinkWrap: true,
+      children: [
+        for (final d in decks)
+          ListTile(
+            leading: PlayerDeckArt.of(d, width: 64, height: 46),
+            title: Text(d.name),
+            selected: d.id == p.look.playerDeckId,
+            onTap: () => Navigator.pop(context, d),
+          ),
+        ListTile(
+          leading: const SizedBox(width: 64, child: Icon(Icons.image_search_rounded)),
+          title: Text(l10n.deckArtFromCard),
+          onTap: () => Navigator.pop(context, 'card'),
+        ),
+        ListTile(
+          leading: const SizedBox(width: 64, child: Icon(Icons.block_rounded)),
+          title: Text(l10n.noDeck),
+          onTap: () => Navigator.pop(context, false),
+        ),
+      ],
+    ),
+  );
+  if (chosen == null || !context.mounted) return;
+  final controller = ref.read(gameProvider.notifier);
+  final seat = game.players.indexWhere((x) => x.id == playerId);
+  void remember(int? deckId) {
+    if (profileId == null) return;
+    ref.read(lastGameSetupProvider.notifier).amend((s) => s.withDeck(seat, profileId, deckId), players: game.players.length);
+  }
+
+  switch (chosen) {
+    case PlayerDeck d:
+      controller.update((g) => g.setLook(
+            playerId,
+            p.look.withDeck(
+              playerDeckId: d.id,
+              deckName: d.name,
+              artUuid: d.scryfallUuid,
+              partnerArtUuid: d.scryfallUuid == null ? null : d.partnerScryfallUuid,
+              artFile: d.imageFile,
+            ),
+          ));
+      await db.markPlayerDeckUsed(d.id);
+      remember(d.id);
+    case 'card':
+      final art = await showCardArtPicker(context);
+      if (art == null) return;
+      controller.update((g) => g.setLook(playerId, p.look.withDeck(deckName: art.name, artUuid: art.scryfallUuid)));
+    default:
+      controller.update((g) => g.setLook(playerId, p.look.withDeck()));
+      remember(null);
   }
 }
 

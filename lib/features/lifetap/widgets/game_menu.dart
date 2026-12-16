@@ -11,9 +11,11 @@ import '../reactions/reaction_settings.dart';
 
 const List<int> kDice = [4, 6, 8, 10, 12, 20];
 
-/// Azioni sulla partita: utilità da tavolo, giorno/notte, annulla, ricomincia, termina.
-/// Ritorna true se la partita è stata terminata (la schermata di gioco va chiusa).
-Future<bool?> showGameMenu(BuildContext context) => showModalBottomSheet<bool>(
+/// Cosa fare alla chiusura del menu.
+enum GameMenuResult { ended, arrangeSeats }
+
+/// Azioni sulla partita: utilità da tavolo, giorno/notte, posti, annulla, ricomincia, termina.
+Future<GameMenuResult?> showGameMenu(BuildContext context) => showModalBottomSheet<GameMenuResult>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -121,6 +123,12 @@ class _GameMenu extends ConsumerWidget {
               onChanged: (_) => ref.read(reactionsMutedProvider.notifier).toggle(),
             ),
             ListTile(
+              leading: const Icon(Icons.swap_horiz_rounded),
+              title: Text(l10n.arrangeSeats),
+              subtitle: Text(l10n.arrangeSeatsHint),
+              onTap: () => Navigator.pop(context, GameMenuResult.arrangeSeats),
+            ),
+            ListTile(
               leading: const Icon(Icons.undo_rounded),
               title: Text(l10n.undo),
               enabled: controller.canUndo,
@@ -145,7 +153,7 @@ class _GameMenu extends ConsumerWidget {
               onTap: () async {
                 if (await confirmDelete(context, l10n.endGameConfirm, confirmLabel: l10n.endGame)) {
                   controller.end();
-                  if (context.mounted) Navigator.pop(context, true);
+                  if (context.mounted) Navigator.pop(context, GameMenuResult.ended);
                 }
               },
             ),

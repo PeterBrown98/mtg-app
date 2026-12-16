@@ -1626,4 +1626,48 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tagSelectionHint =>
       'Tap a tag to add it to all selected cards, tap again to remove it.';
+
+  @override
+  String get trendSortRelevance => 'Relevance';
+
+  @override
+  String get trendSortRelevanceHint => '€ change weighted by percentage';
+
+  @override
+  String get trendSortEuro => '€ change';
+
+  @override
+  String get trendSortPercent => '% change';
+
+  @override
+  String get trendPriceRange => 'Price range';
+
+  @override
+  String get trendPriceRangeHint =>
+      'Only cards whose current price is in this range (also used on Home).';
+
+  @override
+  String get trendNoLimit => 'no limit';
+
+  @override
+  String get apply => 'Apply';
+
+  @override
+  String get arrangeSeats => 'Change seats';
+
+  @override
+  String get arrangeSeatsHint => 'Tap two players to swap their seats';
+
+  @override
+  String get deckInGame => 'Deck';
+
+  @override
+  String get deckArtFromCard => 'Art from a card';
+
+  @override
+  String get tableLayoutHint =>
+      'This is how you\'ll sit around the phone. Tap two seats in the diagram to swap them; tap a player in the list to change it.';
+
+  @override
+  String get done => 'Done';
 }

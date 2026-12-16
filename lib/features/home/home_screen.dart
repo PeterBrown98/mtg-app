@@ -20,12 +20,18 @@ import '../lifetap/game_controller.dart';
 import '../lifetap/game_setup.dart';
 import '../lifetap/widgets/player_panel.dart';
 import '../market_trends/data/trends_repository.dart';
+import '../market_trends/trend_providers.dart';
 
 /// Rialzi e ribassi del giorno per la Home (i primi 3 per parte).
 final _homeMoversProvider = FutureProvider.autoDispose<(List<TrendRow>, List<TrendRow>)>((ref) async {
   final handle = await ref.watch(catalogProvider.future);
   if (handle == null) return (const <TrendRow>[], const <TrendRow>[]);
-  const q = TrendQuery(interval: TrendInterval.day);
+  final range = ref.watch(trendQueryProvider);
+  final q = TrendQuery(
+    interval: TrendInterval.day,
+    minPriceCents: range.minPriceCents,
+    maxPriceCents: range.maxPriceCents,
+  );
   final (up, down) = await (
     handle.db.priceMovers(q, limit: 3),
     handle.db.priceMovers(q.copyWith(direction: TrendDirection.losers), limit: 3),

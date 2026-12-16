@@ -15,14 +15,18 @@ enum TrendInterval {
 
 enum TrendDirection { winners, losers }
 
-enum TrendMetric { percent, absolute }
+/// Ordinamento: [relevance] = variazione in € pesata dalla percentuale (al massimo 100%),
+/// così +100 € su una carta da 2000 € (+5%) conta come +5 € su una da 5 € (+100%), e i salti
+/// delle carte da pochi centesimi non dominano.
+enum TrendMetric { relevance, absolute, percent }
 
 class TrendQuery {
   const TrendQuery({
     this.interval = TrendInterval.week,
     this.direction = TrendDirection.winners,
-    this.metric = TrendMetric.absolute,
+    this.metric = TrendMetric.relevance,
     this.minPriceCents = 100,
+    this.maxPriceCents,
   });
 
   final TrendInterval interval;
@@ -32,12 +36,22 @@ class TrendQuery {
   /// Esclude le carte sotto questa soglia (rumore statistico sulle carte da pochi centesimi).
   final int minPriceCents;
 
-  TrendQuery copyWith({TrendInterval? interval, TrendDirection? direction, TrendMetric? metric, int? minPriceCents}) =>
+  /// Esclude le carte sopra questa soglia (null = nessun limite).
+  final int? maxPriceCents;
+
+  TrendQuery copyWith({
+    TrendInterval? interval,
+    TrendDirection? direction,
+    TrendMetric? metric,
+    int? minPriceCents,
+    int? Function()? maxPriceCents,
+  }) =>
       TrendQuery(
         interval: interval ?? this.interval,
         direction: direction ?? this.direction,
         metric: metric ?? this.metric,
         minPriceCents: minPriceCents ?? this.minPriceCents,
+        maxPriceCents: maxPriceCents != null ? maxPriceCents() : this.maxPriceCents,
       );
 
   @override
@@ -46,10 +60,11 @@ class TrendQuery {
       other.interval == interval &&
       other.direction == direction &&
       other.metric == metric &&
-      other.minPriceCents == minPriceCents;
+      other.minPriceCents == minPriceCents &&
+      other.maxPriceCents == maxPriceCents;
 
   @override
-  int get hashCode => Object.hash(interval, direction, metric, minPriceCents);
+  int get hashCode => Object.hash(interval, direction, metric, minPriceCents, maxPriceCents);
 }
 
 class TrendRow {
@@ -80,21 +95,35 @@ class TrendRow {
 }
 
 extension TrendQueries on CatalogDatabase {
-  /// Carte con la variazione di prezzo maggiore (rialzi o ribassi) nell'intervallo scelto.
+  /// Carte con la variazione di prezzo maggiore (rialzi o ribassi) nell'intervallo scelto,
+  /// nella fascia di prezzo indicata. Una sola stampa per carta (quella che si muove di più).
   Future<List<TrendRow>> priceMovers(TrendQuery q, {int limit = 100}) async {
     final past = 'tr.${q.interval.column}';
     final delta = '(p.price_eur_cents - $past)';
-    final key = q.metric == TrendMetric.percent ? '(CAST($delta AS REAL) / $past)' : delta;
+    final ratio = '(CAST($delta AS REAL) / $past)';
+    final key = switch (q.metric) {
+      TrendMetric.percent => ratio,
+      TrendMetric.absolute => delta,
+      TrendMetric.relevance => '($delta * MIN(ABS($ratio), 1.0))',
+    };
     final winners = q.direction == TrendDirection.winners;
+    final max = q.maxPriceCents;
+    // Con un solo MAX()/MIN() SQLite prende le altre colonne dalla riga che lo realizza.
     final rows = await customSelect(
       'SELECT o.id AS oracle_id, p.id AS printing_id, o.name, t.name AS name_it, p.scryfall_uuid, '
-      'p.set_code, p.price_eur_cents AS current, $past AS past '
+      'p.set_code, p.price_eur_cents AS current, $past AS past, ${winners ? 'MAX' : 'MIN'}($key) AS score '
       'FROM price_trends tr JOIN printings p ON p.id = tr.printing_id '
       'JOIN oracle_cards o ON o.id = p.oracle_id '
       "LEFT JOIN card_translations t ON t.oracle_id = o.id AND t.lang = 'it' "
-      'WHERE $past IS NOT NULL AND $past > 0 AND p.price_eur_cents >= ? AND $delta ${winners ? '>' : '<'} 0 '
-      'ORDER BY $key ${winners ? 'DESC' : 'ASC'} LIMIT ?',
-      variables: [Variable.withInt(q.minPriceCents), Variable.withInt(limit)],
+      'WHERE $past IS NOT NULL AND $past > 0 AND p.price_eur_cents >= ? '
+      '${max == null ? '' : 'AND p.price_eur_cents <= ? '}'
+      'AND $delta ${winners ? '>' : '<'} 0 '
+      'GROUP BY o.id ORDER BY score ${winners ? 'DESC' : 'ASC'} LIMIT ?',
+      variables: [
+        Variable.withInt(q.minPriceCents),
+        if (max != null) Variable.withInt(max),
+        Variable.withInt(limit),
+      ],
       readsFrom: {priceTrends, printings, oracleCards},
     ).get();
     return [

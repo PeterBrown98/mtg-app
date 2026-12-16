@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import '../../core/l10n/l10n.dart';
 import 'game_controller.dart';
+import 'game_setup.dart';
 import 'model/game_state.dart';
 import 'reactions/reaction_engine.dart';
 import 'reactions/reaction_layer.dart';
@@ -57,6 +59,30 @@ TableLayout tableLayoutFor(int players) => switch (players) {
         ]),
     };
 
+/// Schema del tavolo in miniatura (stessa disposizione della partita), per la configurazione.
+class TablePreview extends StatelessWidget {
+  const TablePreview({super.key, required this.players, required this.seatBuilder});
+  final int players;
+  final Widget Function(BuildContext context, int index) seatBuilder;
+
+  Widget _build(BuildContext context, TableLayout layout) => switch (layout) {
+        _Cell(:final index, :final quarterTurns) => Padding(
+            padding: const EdgeInsets.all(2),
+            child: RotatedBox(quarterTurns: quarterTurns, child: seatBuilder(context, index)),
+          ),
+        _Split(:final axis, :final children, :final flex) => Flex(
+            direction: axis,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, child) in children.indexed) Expanded(flex: flex?[i] ?? 1, child: _build(context, child)),
+            ],
+          ),
+      };
+
+  @override
+  Widget build(BuildContext context) => _build(context, tableLayoutFor(players));
+}
+
 /// Indici dei giocatori presenti in un layout (per verificare che non manchi nessuno).
 List<int> layoutPlayerIndices(TableLayout layout) => switch (layout) {
       _Cell(:final index) => [index],
@@ -77,6 +103,26 @@ class _GameScreenState extends ConsumerState<GameScreen> {
   Offset? _dragFrom;
   Offset? _dragTo;
   int? _dragSource;
+
+  /// Modalità "cambia posti": si toccano due box per scambiarli.
+  bool _arranging = false;
+  int? _arrangeFrom;
+
+  void _tapSeat(int playerId) {
+    HapticFeedback.selectionClick();
+    final from = _arrangeFrom;
+    if (from == null || from == playerId) {
+      setState(() => _arrangeFrom = from == playerId ? null : playerId);
+      return;
+    }
+    final game = ref.read(gameProvider);
+    if (game == null) return;
+    final i = game.players.indexWhere((p) => p.id == from);
+    final j = game.players.indexWhere((p) => p.id == playerId);
+    ref.read(gameProvider.notifier).update((g) => g.swapSeats(from, playerId));
+    ref.read(lastGameSetupProvider.notifier).amend((s) => s.swapSeats(i, j), players: game.players.length);
+    setState(() => _arrangeFrom = null);
+  }
 
   @override
   void initState() {
@@ -131,6 +177,14 @@ class _GameScreenState extends ConsumerState<GameScreen> {
             child: Builder(builder: (context) {
               final player = game.players[index];
               final controller = ref.read(gameProvider.notifier);
+              if (_arranging) {
+                return _ArrangeOverlay(
+                  selected: _arrangeFrom == player.id,
+                  color: kPlayerColors[player.colorIndex % kPlayerColors.length],
+                  name: player.name,
+                  onTap: () => _tapSeat(player.id),
+                );
+              }
               return DragTarget<int>(
                 onWillAcceptWithDetails: (d) => d.data != player.id,
                 onAcceptWithDetails: (d) => _dropCommander(d.data, player.id),
@@ -183,14 +237,30 @@ class _GameScreenState extends ConsumerState<GameScreen> {
           children: [
             Positioned.fill(child: _build(layout, game, ref.watch(currentReactionProvider))),
             Center(
-              child: _CenterButton(
-                dayNight: game.dayNight,
-                onTap: () async {
-                  final ended = await showGameMenu(context);
-                  if (ended == true && context.mounted) context.pop();
-                },
-                onLongPress: () => context.pop(),
-              ),
+              child: _arranging
+                  ? FilledButton.icon(
+                      onPressed: () => setState(() {
+                        _arranging = false;
+                        _arrangeFrom = null;
+                      }),
+                      icon: const Icon(Icons.check_rounded),
+                      label: Text(context.l10n.done),
+                    )
+                  : _CenterButton(
+                      dayNight: game.dayNight,
+                      onTap: () async {
+                        final result = await showGameMenu(context);
+                        if (!context.mounted) return;
+                        switch (result) {
+                          case GameMenuResult.ended:
+                            context.pop();
+                          case GameMenuResult.arrangeSeats:
+                            setState(() => _arranging = true);
+                          case null:
+                        }
+                      },
+                      onLongPress: () => context.pop(),
+                    ),
             ),
             if (_dragFrom != null && _dragTo != null)
               Positioned.fill(
@@ -200,6 +270,49 @@ class _GameScreenState extends ConsumerState<GameScreen> {
               ),
             const ReactionLayer(),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Box di un giocatore in modalità "cambia posti": nome sul suo colore, evidenziato se scelto.
+class _ArrangeOverlay extends StatelessWidget {
+  const _ArrangeOverlay({required this.selected, required this.color, required this.name, required this.onTap});
+  final bool selected;
+  final Color color;
+  final String name;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        margin: const EdgeInsets.all(3),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: selected ? 0.85 : 0.35),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: selected ? Colors.white : color, width: selected ? 4 : 2),
+        ),
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(selected ? Icons.check_circle_rounded : Icons.swap_horiz_rounded, color: Colors.white, size: 36),
+              const SizedBox(height: 8),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

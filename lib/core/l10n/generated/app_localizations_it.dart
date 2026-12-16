@@ -1631,4 +1631,49 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get tagSelectionHint =>
       'Tocca un tag per aggiungerlo a tutte le carte selezionate, di nuovo per toglierlo.';
+
+  @override
+  String get trendSortRelevance => 'Rilevanza';
+
+  @override
+  String get trendSortRelevanceHint =>
+      'Variazione in € pesata dalla percentuale';
+
+  @override
+  String get trendSortEuro => 'Variazione €';
+
+  @override
+  String get trendSortPercent => 'Variazione %';
+
+  @override
+  String get trendPriceRange => 'Fascia di prezzo';
+
+  @override
+  String get trendPriceRangeHint =>
+      'Solo le carte con prezzo attuale in questa fascia (vale anche per la Home).';
+
+  @override
+  String get trendNoLimit => 'nessun limite';
+
+  @override
+  String get apply => 'Applica';
+
+  @override
+  String get arrangeSeats => 'Cambia posti';
+
+  @override
+  String get arrangeSeatsHint => 'Tocca due giocatori per scambiarli di posto';
+
+  @override
+  String get deckInGame => 'Mazzo';
+
+  @override
+  String get deckArtFromCard => 'Illustrazione di una carta';
+
+  @override
+  String get tableLayoutHint =>
+      'Così siederete attorno al telefono. Tocca due posti nello schema per scambiarli; tocca un giocatore nell\'elenco per cambiarlo.';
+
+  @override
+  String get done => 'Fatto';
 }

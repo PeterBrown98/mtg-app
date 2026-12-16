@@ -40,4 +40,12 @@ void main() {
     expect(AppPalette.parse(null), AppPalette.notte);
     expect(AppPalette.pianura.brightness.name, 'light');
   });
+
+  test('scambio di posti e cambio di mazzo nella configurazione salvata', () {
+    const setup = GameSetup(players: 3, seats: [(playerId: 1, deckId: 10), null, (playerId: 2, deckId: null)]);
+    final swapped = setup.swapSeats(0, 2);
+    expect(swapped.seats, [(playerId: 2, deckId: null), null, (playerId: 1, deckId: 10)]);
+    expect(swapped.withDeck(0, 2, 7).seats.first, (playerId: 2, deckId: 7));
+    expect(swapped.withDeck(0, 1, 7).seats.first, (playerId: 2, deckId: null), reason: 'al posto siede un altro');
+  });
 }

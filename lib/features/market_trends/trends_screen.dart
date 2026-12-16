@@ -13,14 +13,7 @@ import '../../shared/widgets/card_image.dart';
 import '../../shared/widgets/flippable_card_image.dart';
 import '../../shared/widgets/placeholder_view.dart';
 import 'data/trends_repository.dart';
-
-final _trendQueryProvider = NotifierProvider<_TrendQueryController, TrendQuery>(_TrendQueryController.new);
-
-class _TrendQueryController extends Notifier<TrendQuery> {
-  @override
-  TrendQuery build() => const TrendQuery();
-  void set(TrendQuery q) => state = q;
-}
+import 'trend_providers.dart';
 
 final _moversProvider = FutureProvider.autoDispose.family<List<TrendRow>, TrendQuery>((ref, q) async {
   final handle = await ref.watch(catalogProvider.future);
@@ -43,14 +36,88 @@ final _historySinceProvider = FutureProvider.autoDispose<DateTime?>((ref) async 
 class TrendsScreen extends ConsumerWidget {
   const TrendsScreen({super.key});
 
-  static const _minPrices = [50, 100, 200, 500, 1000];
+  /// Gradini della fascia di prezzo (centesimi); null = nessun limite superiore.
+  static const _steps = <int?>[0, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 15000, 20000, 30000, 50000, 100000, null];
+
+  static String _rangeLabel(TrendQuery q, Locale locale, String noLimit) {
+    final min = formatEuro(q.minPriceCents, locale);
+    final max = q.maxPriceCents;
+    return max == null ? '≥ $min' : '$min – ${formatEuro(max, locale)}';
+  }
+
+  static String _metricLabel(BuildContext context, TrendMetric m) => switch (m) {
+        TrendMetric.relevance => context.l10n.trendSortRelevance,
+        TrendMetric.absolute => context.l10n.trendSortEuro,
+        TrendMetric.percent => context.l10n.trendSortPercent,
+      };
+
+  Future<void> _editRange(BuildContext context, TrendQuery q, void Function(TrendQuery) set) async {
+    final locale = Localizations.localeOf(context);
+    final l10n = context.l10n;
+    int indexOf(int? v) {
+      final i = _steps.indexOf(v);
+      if (i >= 0) return i;
+      // Valore fuori dai gradini: il più vicino.
+      return v == null ? _steps.length - 1 : _steps.indexWhere((s) => s != null && s >= v).clamp(0, _steps.length - 2);
+    }
+
+    var range = RangeValues(indexOf(q.minPriceCents).toDouble(), indexOf(q.maxPriceCents).toDouble());
+    String label(int i) => _steps[i] == null ? l10n.trendNoLimit : formatEuro(_steps[i]!, locale);
+    final result = await showModalBottomSheet<RangeValues>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(l10n.trendPriceRange, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 4),
+                Text(
+                  l10n.trendPriceRangeHint,
+                  style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  '${label(range.start.round())} – ${label(range.end.round())}',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700).tabular,
+                ),
+                RangeSlider(
+                  values: range,
+                  min: 0,
+                  max: (_steps.length - 1).toDouble(),
+                  divisions: _steps.length - 1,
+                  labels: RangeLabels(label(range.start.round()), label(range.end.round())),
+                  onChanged: (v) {
+                    if (v.end - v.start < 1) return;
+                    setState(() => range = v);
+                  },
+                ),
+                const SizedBox(height: 8),
+                FilledButton(onPressed: () => Navigator.pop(context, range), child: Text(l10n.apply)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    if (result == null) return;
+    set(q.copyWith(
+      minPriceCents: _steps[result.start.round()] ?? 0,
+      maxPriceCents: () => _steps[result.end.round()],
+    ));
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context);
-    final q = ref.watch(_trendQueryProvider);
-    final set = ref.read(_trendQueryProvider.notifier).set;
+    final q = ref.watch(trendQueryProvider);
+    final set = ref.read(trendQueryProvider.notifier).set;
     final hasData = ref.watch(_hasTrendDataProvider).value;
     final since = ref.watch(_historySinceProvider).value;
     final sinceText = since == null ? null : DateFormat.MMMd(locale.toString()).format(since);
@@ -101,24 +168,30 @@ class TrendsScreen extends ConsumerWidget {
                     ),
                   ),
                 const SizedBox(width: 6),
-                ChoiceChip(
-                  label: Text(q.metric == TrendMetric.percent ? '%' : '€'),
-                  selected: true,
-                  onSelected: (_) => set(q.copyWith(
-                    metric: q.metric == TrendMetric.percent ? TrendMetric.absolute : TrendMetric.percent,
-                  )),
-                ),
-                const SizedBox(width: 6),
-                PopupMenuButton<int>(
-                  onSelected: (v) => set(q.copyWith(minPriceCents: v)),
-                  itemBuilder: (_) => [
-                    for (final v in _minPrices)
-                      CheckedPopupMenuItem(value: v, checked: v == q.minPriceCents, child: Text('≥ ${formatEuro(v, locale)}')),
+                PopupMenuButton<TrendMetric>(
+                  onSelected: (m) => set(q.copyWith(metric: m)),
+                  itemBuilder: (context) => [
+                    for (final m in TrendMetric.values)
+                      CheckedPopupMenuItem(
+                        value: m,
+                        checked: m == q.metric,
+                        child: ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(_metricLabel(context, m)),
+                          subtitle: m == TrendMetric.relevance ? Text(l10n.trendSortRelevanceHint) : null,
+                        ),
+                      ),
                   ],
                   child: Chip(
-                    avatar: const Icon(Icons.filter_alt_outlined, size: 18),
-                    label: Text('≥ ${formatEuro(q.minPriceCents, locale)}'),
+                    avatar: const Icon(Icons.sort_rounded, size: 18),
+                    label: Text(_metricLabel(context, q.metric)),
                   ),
+                ),
+                const SizedBox(width: 6),
+                ActionChip(
+                  avatar: const Icon(Icons.euro_rounded, size: 18),
+                  label: Text(_rangeLabel(q, locale, l10n.trendNoLimit)),
+                  onPressed: () => _editRange(context, q, set),
                 ),
               ],
             ),

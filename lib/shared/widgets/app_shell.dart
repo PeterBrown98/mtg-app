@@ -19,7 +19,10 @@ class AppShell extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border(top: BorderSide(color: Theme.of(context).colorScheme.outline)),
         ),
+        // Solo icone (le etichette restano come tooltip e per l'accessibilità).
         child: NavigationBar(
+          labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
+          height: 56,
           selectedIndex: shell.currentIndex,
           onDestinationSelected: (index) {
             HapticFeedback.selectionClick();

@@ -128,5 +128,11 @@ void main() {
     expect(losers.single.printingId, ids[1]);
     final day = await db.priceMovers(const TrendQuery(interval: TrendInterval.day, minPriceCents: 100));
     expect(day, isEmpty);
+    final capped = await db.priceMovers(TrendQuery(minPriceCents: 100, maxPriceCents: prices[ids[0]]! - 1));
+    expect(capped.map((r) => r.printingId), isNot(contains(ids[0])), reason: 'fuori dalla fascia di prezzo');
+    for (final m in TrendMetric.values) {
+      final rows = await db.priceMovers(TrendQuery(minPriceCents: 100, metric: m));
+      expect(rows.map((r) => r.oracleId).toSet().length, rows.length, reason: 'una stampa per carta');
+    }
   });
 }

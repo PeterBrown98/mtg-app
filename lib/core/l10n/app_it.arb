@@ -929,5 +929,19 @@
       }
     }
   },
-  "tagSelectionHint": "Tocca un tag per aggiungerlo a tutte le carte selezionate, di nuovo per toglierlo."
+  "tagSelectionHint": "Tocca un tag per aggiungerlo a tutte le carte selezionate, di nuovo per toglierlo.",
+  "trendSortRelevance": "Rilevanza",
+  "trendSortRelevanceHint": "Variazione in € pesata dalla percentuale",
+  "trendSortEuro": "Variazione €",
+  "trendSortPercent": "Variazione %",
+  "trendPriceRange": "Fascia di prezzo",
+  "trendPriceRangeHint": "Solo le carte con prezzo attuale in questa fascia (vale anche per la Home).",
+  "trendNoLimit": "nessun limite",
+  "apply": "Applica",
+  "arrangeSeats": "Cambia posti",
+  "arrangeSeatsHint": "Tocca due giocatori per scambiarli di posto",
+  "deckInGame": "Mazzo",
+  "deckArtFromCard": "Illustrazione di una carta",
+  "tableLayoutHint": "Così siederete attorno al telefono. Tocca due posti nello schema per scambiarli; tocca un giocatore nell'elenco per cambiarlo.",
+  "done": "Fatto"
 }

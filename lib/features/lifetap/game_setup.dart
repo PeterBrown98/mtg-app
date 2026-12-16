@@ -25,6 +25,31 @@ class GameSetup {
   final bool turnTracking;
   final List<({int playerId, int? deckId})?> seats;
 
+  GameSetup withSeats(List<({int playerId, int? deckId})?> seats) => GameSetup(
+        players: players,
+        life: life,
+        commanderDamage: commanderDamage,
+        turnTracking: turnTracking,
+        seats: seats,
+      );
+
+  /// Posti scambiati (come in partita).
+  GameSetup swapSeats(int i, int j) {
+    final list = [for (var k = 0; k < players; k++) seats.elementAtOrNull(k)];
+    if (i >= list.length || j >= list.length) return this;
+    final tmp = list[i];
+    list[i] = list[j];
+    list[j] = tmp;
+    return withSeats(list);
+  }
+
+  /// Mazzo cambiato al posto [index], se lì siede ancora [playerId].
+  GameSetup withDeck(int index, int playerId, int? deckId) {
+    final seat = seats.elementAtOrNull(index);
+    if (seat == null || seat.playerId != playerId) return this;
+    return withSeats([for (final (k, s) in seats.indexed) k == index ? (playerId: playerId, deckId: deckId) : s]);
+  }
+
   Map<String, Object?> toJson() => {
         'players': players,
         'life': life,
@@ -60,6 +85,14 @@ class LastGameSetup extends Notifier<GameSetup?> {
     } catch (_) {
       return null;
     }
+  }
+
+  /// Riporta nella configurazione salvata le modifiche fatte in partita (posti, mazzi),
+  /// così "Nuova partita" riparte dal tavolo com'è adesso.
+  Future<void> amend(GameSetup Function(GameSetup setup) change, {required int players}) async {
+    final setup = state;
+    if (setup == null || setup.players != players) return;
+    await save(change(setup));
   }
 
   Future<void> save(GameSetup setup) async {

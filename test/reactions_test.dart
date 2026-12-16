@@ -80,6 +80,16 @@ void main() {
       expect((g.activePlayerId, g.turn), (3, 3), reason: 'chi ha iniziato è eliminato: il giro si chiude superandolo');
     });
 
+    test('scambio di posti: i giocatori si spostano e il turno segue i posti', () {
+      var g = game(turns: true).changeLife(1, -5).setActivePlayer(0).swapSeats(1, 3);
+      expect([for (final p in g.players) p.id], [0, 3, 2, 1]);
+      expect(g.player(1).life, g.startingLife - 5);
+      g = g.passTurn();
+      expect(g.activePlayerId, 3);
+      final look = g.setLook(2, const SeatLook(profileId: 4).withDeck(deckName: 'Krenko', artUuid: 'k'));
+      expect((look.player(2).look.profileId, look.player(2).look.deckName), (4, 'Krenko'));
+    });
+
     test('nel primo giro si può correggere chi inizia', () {
       var g = game(turns: true).setActivePlayer(0).setActivePlayer(2);
       expect((g.firstPlayerId, g.turn), (2, 1));
