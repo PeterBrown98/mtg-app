@@ -139,6 +139,7 @@ class GameState {
     this.turnTracking = false,
     this.activePlayerId,
     this.turn = 0,
+    this.firstPlayerId,
   });
 
   factory GameState.newGame({
@@ -179,6 +180,9 @@ class GameState {
   final int? activePlayerId;
   final int turn;
 
+  /// Chi ha iniziato la partita: il turno aumenta ogni volta che il giro torna a lui.
+  final int? firstPlayerId;
+
   PlayerState player(int id) => players.firstWhere((p) => p.id == id);
 
   GameState _replace(PlayerState updated) => _copy(players: [for (final p in players) p.id == updated.id ? updated : p]);
@@ -190,6 +194,7 @@ class GameState {
     DayNight? Function()? dayNight,
     int? Function()? activePlayerId,
     int? turn,
+    int? Function()? firstPlayerId,
   }) =>
       GameState(
         players: players ?? this.players,
@@ -202,6 +207,7 @@ class GameState {
         turnTracking: turnTracking,
         activePlayerId: activePlayerId != null ? activePlayerId() : this.activePlayerId,
         turn: turn ?? this.turn,
+        firstPlayerId: firstPlayerId != null ? firstPlayerId() : this.firstPlayerId,
       );
 
   GameState changeLife(int playerId, int delta) {
@@ -244,19 +250,30 @@ class GameState {
 
   GameState clearDayNight() => _copy(dayNight: () => null);
 
-  /// Il giocatore indicato inizia (o riprende) il turno.
-  GameState setActivePlayer(int playerId) =>
-      _copy(activePlayerId: () => playerId, turn: turn == 0 ? 1 : turn);
+  /// Il giocatore indicato inizia (o riprende) il turno. All'inizio della partita (o finché
+  /// nel primo giro nessuno ha ancora passato) diventa anche il primo giocatore.
+  GameState setActivePlayer(int playerId) {
+    final opening = turn == 0 || (turn == 1 && activePlayerId == firstPlayerId);
+    return _copy(
+      activePlayerId: () => playerId,
+      turn: turn == 0 ? 1 : turn,
+      firstPlayerId: opening ? () => playerId : null,
+    );
+  }
 
-  /// Passa al prossimo giocatore in senso orario ancora in gioco. Il turno aumenta quando
-  /// si torna al primo giocatore in ordine di posto.
+  /// Passa al prossimo giocatore in senso orario ancora in gioco. Il turno aumenta di 1
+  /// ogni volta che si completa un giro, cioè quando si torna (o si supera, se è stato
+  /// eliminato) il giocatore che ha iniziato.
   GameState passTurn() {
     final current = activePlayerId;
     if (current == null) return setActivePlayer(players.first.id);
     final alive = players.where((p) => p.id == current || !isDefeated(p.id)).toList();
     final index = alive.indexWhere((p) => p.id == current);
     final next = alive[(index + 1) % alive.length];
-    return _copy(activePlayerId: () => next.id, turn: next.id <= current ? turn + 1 : turn);
+    final n = players.length;
+    final firstIndex = players.indexWhere((p) => p.id == (firstPlayerId ?? players.first.id)).clamp(0, n - 1);
+    int pos(int id) => (players.indexWhere((p) => p.id == id) - firstIndex) % n;
+    return _copy(activePlayerId: () => next.id, turn: pos(next.id) <= pos(current) ? turn + 1 : turn);
   }
 
   /// Stessa configurazione e stessi giocatori, punti vita e contatori azzerati.
@@ -298,6 +315,7 @@ class GameState {
         'turns': turnTracking,
         'active': activePlayerId,
         'turn': turn,
+        'first': firstPlayerId,
       };
 
   factory GameState.fromJson(Map<String, Object?> json) => GameState(
@@ -311,5 +329,6 @@ class GameState {
         turnTracking: json['turns'] as bool? ?? false,
         activePlayerId: json['active'] as int?,
         turn: json['turn'] as int? ?? 0,
+        firstPlayerId: json['first'] as int?,
       );
 }

@@ -21,7 +21,7 @@ class TrendQuery {
   const TrendQuery({
     this.interval = TrendInterval.week,
     this.direction = TrendDirection.winners,
-    this.metric = TrendMetric.percent,
+    this.metric = TrendMetric.absolute,
     this.minPriceCents = 100,
   });
 

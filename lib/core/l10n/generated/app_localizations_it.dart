@@ -1605,4 +1605,30 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get palettePianura => 'Pianura';
+
+  @override
+  String selectedCards(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count selezionate',
+      one: '1 selezionata',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get selectAll => 'Seleziona tutto';
+
+  @override
+  String get moveSelection => 'Sposta';
+
+  @override
+  String removeSelectedConfirm(int count) {
+    return 'Rimuovere $count carte dal mazzo?';
+  }
+
+  @override
+  String get tagSelectionHint =>
+      'Tocca un tag per aggiungerlo a tutte le carte selezionate, di nuovo per toglierlo.';
 }

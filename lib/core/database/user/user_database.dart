@@ -343,6 +343,32 @@ class UserDatabase extends _$UserDatabase {
       (update(deckCards)..where((c) => c.id.equals(cardId)))
           .write(DeckCardsCompanion(tags: Value(mergeTags(const [], tags))));
 
+  /// Selezione multipla: sposta più carte in un altro board (unendo le righe uguali).
+  Future<void> moveDeckCards(Iterable<int> cardIds, DeckBoard board) => transaction(() async {
+        for (final id in cardIds.toSet()) {
+          await _relocateDeckCard(id, board: board);
+        }
+      });
+
+  /// Selezione multipla: aggiunge [tag] a più carte, oppure lo toglie con `add: false`.
+  Future<void> setTagOnDeckCards(Iterable<int> cardIds, String tag, {required bool add}) => transaction(() async {
+        final rows = await (select(deckCards)..where((c) => c.id.isIn(cardIds))).get();
+        final key = tag.trim().toLowerCase();
+        for (final r in rows) {
+          final tags = add ? mergeTags(r.tags, [tag]) : [for (final t in r.tags) if (t.toLowerCase() != key) t];
+          await (update(deckCards)..where((c) => c.id.equals(r.id))).write(DeckCardsCompanion(tags: Value(tags)));
+        }
+      });
+
+  /// Selezione multipla: rimuove più carte dal mazzo.
+  Future<void> deleteDeckCards(Iterable<int> cardIds) => transaction(() async {
+        final rows = await (select(deckCards)..where((c) => c.id.isIn(cardIds))).get();
+        await (delete(deckCards)..where((c) => c.id.isIn(cardIds))).go();
+        for (final deckId in {for (final r in rows) r.deckId}) {
+          await touchDeck(deckId);
+        }
+      });
+
   /// Tag proposti per le carte dei mazzi, nell'ordine scelto dall'utente.
   Stream<List<DeckTag>> watchDeckTags() =>
       (select(deckTags)..orderBy([(t) => OrderingTerm.asc(t.sortOrder), (t) => OrderingTerm.asc(t.id)])).watch();

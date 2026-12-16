@@ -153,7 +153,7 @@ class TrendsScreen extends ConsumerWidget {
                         : ListView.builder(
                             padding: const EdgeInsets.only(bottom: 24),
                             itemCount: rows.length,
-                            itemBuilder: (context, i) => _TrendTile(row: rows[i], rank: i + 1, italian: italian),
+                            itemBuilder: (context, i) => _TrendTile(row: rows[i], rank: i + 1, italian: italian, byPercent: q.metric == TrendMetric.percent),
                           ),
           ),
         ],
@@ -163,10 +163,13 @@ class TrendsScreen extends ConsumerWidget {
 }
 
 class _TrendTile extends StatelessWidget {
-  const _TrendTile({required this.row, required this.rank, required this.italian});
+  const _TrendTile({required this.row, required this.rank, required this.italian, required this.byPercent});
   final TrendRow row;
   final int rank;
   final bool italian;
+
+  /// In evidenza la grandezza usata per l'ordinamento (€ di default), sotto l'altra.
+  final bool byPercent;
 
   @override
   Widget build(BuildContext context) {
@@ -206,9 +209,10 @@ class _TrendTile extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text('$sign$percent%', style: TextStyle(color: color, fontWeight: FontWeight.w700).tabular),
+                Text(byPercent ? '$sign$percent%' : '$sign${formatEuro(row.deltaCents.abs(), locale)}',
+                    style: TextStyle(color: color, fontWeight: FontWeight.w700).tabular),
                 Text(
-                  '$sign${formatEuro(row.deltaCents.abs(), locale)}',
+                  byPercent ? '$sign${formatEuro(row.deltaCents.abs(), locale)}' : '$sign$percent%',
                   style: TextStyle(color: color.withValues(alpha: 0.8), fontSize: 12).tabular,
                 ),
               ],

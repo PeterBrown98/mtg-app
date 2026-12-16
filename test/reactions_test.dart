@@ -68,8 +68,23 @@ void main() {
       expect((g.activePlayerId, g.turn), (2, 1));
       g = g.passTurn();
       expect((g.activePlayerId, g.turn), (3, 1));
-      g = g.changeLife(0, -40).passTurn();
-      expect((g.activePlayerId, g.turn), (1, 2));
+      g = g.passTurn();
+      expect((g.activePlayerId, g.turn), (0, 1), reason: 'il giro parte da chi inizia, non dal posto 0');
+      g = g.passTurn();
+      expect((g.activePlayerId, g.turn), (1, 1));
+      g = g.passTurn();
+      expect((g.activePlayerId, g.turn), (2, 2));
+      g = g.changeLife(0, -40).passTurn().passTurn();
+      expect((g.activePlayerId, g.turn), (1, 2), reason: 'salta gli eliminati');
+      g = g.changeLife(2, -40).passTurn();
+      expect((g.activePlayerId, g.turn), (3, 3), reason: 'chi ha iniziato è eliminato: il giro si chiude superandolo');
+    });
+
+    test('nel primo giro si può correggere chi inizia', () {
+      var g = game(turns: true).setActivePlayer(0).setActivePlayer(2);
+      expect((g.firstPlayerId, g.turn), (2, 1));
+      g = g.passTurn().setActivePlayer(0);
+      expect((g.firstPlayerId, g.activePlayerId), (2, 0));
     });
 
     test('aspetto del posto e turno sopravvivono al salvataggio', () {

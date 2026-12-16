@@ -2797,6 +2797,36 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Pianura'**
   String get palettePianura;
+
+  /// No description provided for @selectedCards.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 selezionata} other{{count} selezionate}}'**
+  String selectedCards(int count);
+
+  /// No description provided for @selectAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Seleziona tutto'**
+  String get selectAll;
+
+  /// No description provided for @moveSelection.
+  ///
+  /// In it, this message translates to:
+  /// **'Sposta'**
+  String get moveSelection;
+
+  /// No description provided for @removeSelectedConfirm.
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovere {count} carte dal mazzo?'**
+  String removeSelectedConfirm(int count);
+
+  /// No description provided for @tagSelectionHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca un tag per aggiungerlo a tutte le carte selezionate, di nuovo per toglierlo.'**
+  String get tagSelectionHint;
 }
 
 class _AppLocalizationsDelegate

@@ -436,7 +436,11 @@ class _MoverTile extends StatelessWidget {
               ),
             ]),
           ),
-          Text('${up ? '+' : '−'}$percent%', style: TextStyle(color: color, fontWeight: FontWeight.w700).tabular),
+          Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            Text('${up ? '+' : '−'}${formatEuro(row.deltaCents.abs(), locale)}',
+                style: TextStyle(color: color, fontWeight: FontWeight.w700).tabular),
+            Text('${up ? '+' : '−'}$percent%', style: TextStyle(color: color.withValues(alpha: 0.8), fontSize: 12).tabular),
+          ]),
         ]),
       ),
     );

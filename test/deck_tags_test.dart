@@ -174,4 +174,28 @@ Quantity,Name,Section,Category
       (DeckBoard.maybeboard, 'Draw|Cantrip'),
     ]);
   });
+
+  test('selezione multipla: sposta, tagga e rimuove più carte insieme', () async {
+    await db.addCardToDeck(deckId, _a);
+    await db.addCardToDeck(deckId, _a, board: DeckBoard.sideboard, tags: ['Draw']);
+    await db.addCardToDeck(deckId, _b);
+    final ids = [for (final c in await cards()) c.id];
+
+    await db.setTagOnDeckCards(ids, 'Ramp', add: true);
+    expect([for (final c in await cards()) c.tags], [['Ramp'], ['Draw', 'Ramp'], ['Ramp']]);
+    await db.setTagOnDeckCards(ids.take(2), 'ramp', add: false);
+    expect([for (final c in await cards()) c.tags], [<String>[], ['Draw'], ['Ramp']]);
+
+    await db.moveDeckCards(ids, DeckBoard.maybeboard);
+    var rows = await cards();
+    expect(rows.length, 2, reason: 'le due copie di print-a si uniscono');
+    expect(rows.every((c) => c.board == DeckBoard.maybeboard), isTrue);
+    final a = rows.firstWhere((c) => c.scryfallUuid == 'print-a');
+    expect(a.quantity, 2);
+    expect(a.tags, ['Draw']);
+
+    await db.deleteDeckCards([a.id]);
+    rows = await cards();
+    expect(rows.single.scryfallUuid, 'print-b');
+  });
 }

@@ -16,7 +16,6 @@ import '../../core/settings/settings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/scryfall/scryfall_links.dart';
 import '../../shared/widgets/card_image.dart';
-import '../../shared/widgets/flippable_card_image.dart';
 import '../../shared/widgets/mana_symbols.dart';
 import '../../shared/widgets/placeholder_view.dart';
 import '../../shared/widgets/set_icon.dart';
@@ -43,6 +42,53 @@ class DeckDetailScreen extends ConsumerStatefulWidget {
 class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
   DeckGrouping _grouping = DeckGrouping.type;
   bool _showStats = false;
+
+  /// Selezione multipla (pressione prolungata su una carta): righe selezionate e ordine a schermo.
+  final Set<int> _selected = {};
+  List<int> _orderedIds = const [];
+  bool get _selecting => _selected.isNotEmpty;
+
+  void _toggle(int rowId) => setState(() => _selected.contains(rowId) ? _selected.remove(rowId) : _selected.add(rowId));
+
+  void _clearSelection() => setState(_selected.clear);
+
+  Future<void> _bulkMove() async {
+    final l10n = context.l10n;
+    final board = await showModalBottomSheet<DeckBoard>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final b in [DeckBoard.main, DeckBoard.sideboard, DeckBoard.maybeboard, DeckBoard.commander])
+              ListTile(
+                leading: Icon(boardIcon(b)),
+                title: Text(l10n.moveTo(l10n.boardName(b))),
+                onTap: () => Navigator.pop(context, b),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (board == null) return;
+    HapticFeedback.selectionClick();
+    await _db.moveDeckCards(_selected.toList(), board);
+    if (mounted) _clearSelection();
+  }
+
+  Future<void> _bulkTags() => showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        isScrollControlled: true,
+        builder: (context) => _BulkTagSheet(deckId: widget.deckId, rowIds: _selected.toSet()),
+      );
+
+  Future<void> _bulkDelete() async {
+    if (!await confirmDelete(context, context.l10n.removeSelectedConfirm(_selected.length))) return;
+    await _db.deleteDeckCards(_selected.toList());
+    if (mounted) _clearSelection();
+  }
 
   UserDatabase get _db => ref.read(userDatabaseProvider);
 
@@ -178,71 +224,106 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
 
     if (deck == null) return const Scaffold(body: SizedBox.shrink());
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(deck.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-        actions: [
-          PopupMenuButton<String>(
-            onSelected: (a) => _menu(a, deck, analysis),
-            itemBuilder: (_) => [
-              PopupMenuItem(value: 'rename', child: Text(l10n.rename)),
-              PopupMenuItem(value: 'format', child: Text(l10n.deckFormat)),
-              PopupMenuItem(value: 'import', child: Text(l10n.importText)),
-              PopupMenuItem(value: 'export', child: Text(l10n.exportText)),
-              PopupMenuItem(value: 'importCsv', child: Text(l10n.importCsv)),
-              PopupMenuItem(value: 'exportCsv', child: Text(l10n.exportCsv)),
-              PopupMenuItem(value: 'delete', child: Text(l10n.delete)),
-            ],
-          ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => showAddCardsSheet(context, deck: deck),
-        icon: const Icon(Icons.add_rounded),
-        label: Text(l10n.addCards),
-      ),
-      body: analysis == null
-          ? const Center(child: CircularProgressIndicator())
-          : CustomScrollView(
-              slivers: [
-                SliverToBoxAdapter(
-                  child: _DeckHeader(
-                    deck: deck,
-                    analysis: analysis,
-                    showStats: _showStats,
-                    onShowStats: (v) => setState(() => _showStats = v),
-                    actions: [
-                      if (!_showStats) ...[
-                        IconButton(
-                          tooltip: grid ? l10n.viewAsList : l10n.viewAsGrid,
-                          icon: Icon(grid ? Icons.view_list_rounded : Icons.grid_view_rounded, size: 22),
-                          onPressed: () => ref.read(deckGridViewProvider.notifier).toggle(),
-                        ),
-                        PopupMenuButton<DeckGrouping>(
-                          tooltip: l10n.groupBy,
-                          icon: const Icon(Icons.sort_rounded, size: 22),
-                          onSelected: (g) => setState(() => _grouping = g),
-                          itemBuilder: (_) => [
-                            for (final g in DeckGrouping.values)
-                              CheckedPopupMenuItem(value: g, checked: g == _grouping, child: Text(l10n.grouping(g))),
-                          ],
-                        ),
+    // Le righe unite o rimosse escono dalla selezione.
+    if (analysis != null && _selecting) {
+      final existing = {for (final e in analysis.entries) e.row.id};
+      _selected.removeWhere((id) => !existing.contains(id));
+    }
+
+    final selectionBar = AppBar(
+      leading: IconButton(icon: const Icon(Icons.close_rounded), onPressed: _clearSelection),
+      title: Text(l10n.selectedCards(_selected.length)),
+      actions: [
+        IconButton(
+          tooltip: l10n.selectAll,
+          icon: const Icon(Icons.select_all_rounded),
+          onPressed: () => setState(() => _selected.addAll(_orderedIds)),
+        ),
+        IconButton(tooltip: l10n.moveSelection, icon: const Icon(Icons.swap_horiz_rounded), onPressed: _bulkMove),
+        IconButton(tooltip: l10n.tagsTitle, icon: const Icon(Icons.sell_outlined), onPressed: _bulkTags),
+        IconButton(
+          tooltip: l10n.removeFromDeck,
+          icon: const Icon(Icons.delete_outline_rounded),
+          onPressed: _bulkDelete,
+        ),
+      ],
+    );
+
+    final normalBar = AppBar(
+      title: Text(deck.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+      actions: [
+        PopupMenuButton<String>(
+          onSelected: (a) => _menu(a, deck, analysis),
+          itemBuilder: (_) => [
+            PopupMenuItem(value: 'rename', child: Text(l10n.rename)),
+            PopupMenuItem(value: 'format', child: Text(l10n.deckFormat)),
+            PopupMenuItem(value: 'import', child: Text(l10n.importText)),
+            PopupMenuItem(value: 'export', child: Text(l10n.exportText)),
+            PopupMenuItem(value: 'importCsv', child: Text(l10n.importCsv)),
+            PopupMenuItem(value: 'exportCsv', child: Text(l10n.exportCsv)),
+            PopupMenuItem(value: 'delete', child: Text(l10n.delete)),
+          ],
+        ),
+      ],
+    );
+
+    return PopScope(
+      canPop: !_selecting,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _clearSelection();
+      },
+      child: Scaffold(
+        appBar: _selecting ? selectionBar : normalBar,
+        floatingActionButton: _selecting
+            ? null
+            : FloatingActionButton.extended(
+                onPressed: () => showAddCardsSheet(context, deck: deck),
+                icon: const Icon(Icons.add_rounded),
+                label: Text(l10n.addCards),
+              ),
+        body: analysis == null
+            ? const Center(child: CircularProgressIndicator())
+            : CustomScrollView(
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: _DeckHeader(
+                      deck: deck,
+                      analysis: analysis,
+                      showStats: _showStats,
+                      onShowStats: (v) => setState(() => _showStats = v),
+                      actions: [
+                        if (!_showStats) ...[
+                          IconButton(
+                            tooltip: grid ? l10n.viewAsList : l10n.viewAsGrid,
+                            icon: Icon(grid ? Icons.view_list_rounded : Icons.grid_view_rounded, size: 22),
+                            onPressed: () => ref.read(deckGridViewProvider.notifier).toggle(),
+                          ),
+                          PopupMenuButton<DeckGrouping>(
+                            tooltip: l10n.groupBy,
+                            icon: const Icon(Icons.sort_rounded, size: 22),
+                            onSelected: (g) => setState(() => _grouping = g),
+                            itemBuilder: (_) => [
+                              for (final g in DeckGrouping.values)
+                                CheckedPopupMenuItem(value: g, checked: g == _grouping, child: Text(l10n.grouping(g))),
+                            ],
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
-                ),
-                if (_showStats)
-                  SliverToBoxAdapter(child: DeckStatsView(analysis: analysis))
-                else if (analysis.entries.isEmpty)
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: PlaceholderView(icon: Icons.style_outlined, message: l10n.deckEmptyHint),
-                  )
-                else
-                  ..._cardSections(context, analysis, italian, grid),
-                const SliverToBoxAdapter(child: SizedBox(height: 96)),
-              ],
-            ),
+                  if (_showStats)
+                    SliverToBoxAdapter(child: DeckStatsView(analysis: analysis))
+                  else if (analysis.entries.isEmpty)
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: PlaceholderView(icon: Icons.style_outlined, message: l10n.deckEmptyHint),
+                    )
+                  else
+                    ..._cardSections(context, analysis, italian, grid),
+                  const SliverToBoxAdapter(child: SizedBox(height: 96)),
+                ],
+              ),
+      ),
     );
   }
 
@@ -297,25 +378,15 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
           if (seen.add(e.row.id)) e,
     ];
     final ids = [for (final e in ordered) e.row.id];
+    _orderedIds = ids;
     final issueOracles = {for (final i in analysis.issues) ?i.oracleUuid};
-    void open(DeckEntry e) =>
-        showDeckCardSheet(context, deckId: widget.deckId, rowIds: ids, initialIndex: ids.indexOf(e.row.id));
-    void zoom(DeckEntry e) {
-      final cards = ordered.where((x) => x.card != null).toList();
-      final index = cards.indexWhere((x) => x.row.id == e.row.id);
-      if (index < 0) return;
-      showCardZoomPager(
-        context,
-        initialIndex: index,
-        cards: [
-          for (final x in cards)
-            (
-              scryfallUuid: x.card!.scryfallUuid,
-              name: x.card!.displayName(italian: italian),
-              hasBack: x.card!.hasBackImage,
-            ),
-        ],
-      );
+    // In selezione il tocco seleziona/deseleziona; altrimenti apre l'anteprima.
+    void open(DeckEntry e) => _selecting
+        ? _toggle(e.row.id)
+        : showDeckCardSheet(context, deckId: widget.deckId, rowIds: ids, initialIndex: ids.indexOf(e.row.id));
+    void select(DeckEntry e) {
+      HapticFeedback.selectionClick();
+      _toggle(e.row.id);
     }
 
     final locale = Localizations.localeOf(context);
@@ -347,8 +418,9 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                     entry: section.rows[i],
                     italian: italian,
                     hasIssues: issueOracles.contains(section.rows[i].row.oracleUuid),
+                    selected: _selected.contains(section.rows[i].row.id),
                     onTap: open,
-                    onLongPress: zoom,
+                    onLongPress: select,
                   ),
                 ),
               )
@@ -360,8 +432,9 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
                   italian: italian,
                   hasIssues: issueOracles.contains(section.rows[i].row.oracleUuid),
                   showDivider: i < section.rows.length - 1,
+                  selected: _selected.contains(section.rows[i].row.id),
                   onTap: open,
-                  onLongPress: zoom,
+                  onLongPress: select,
                 ),
               ),
           ],
@@ -691,15 +764,16 @@ class _DeckHeader extends StatelessWidget {
       );
 }
 
-/// Riga della lista. A sinistra simbolo del set (colorato per rarità) e pallino di possesso;
-/// poi illustrazione, nome e costo; sotto tag e prezzo. Le righe con problemi di formato
-/// hanno una barra laterale e uno sfondo appena tinto. I dettagli sono nell'anteprima.
+/// Riga della lista: illustrazione grande (con quantità), nome e costo; sotto simbolo del set
+/// (colorato per rarità), pallino di possesso, tag e prezzo. Le righe con problemi di formato
+/// hanno una barra laterale e uno sfondo appena tinto; quelle selezionate sono evidenziate.
 class _DeckCardRow extends StatelessWidget {
   const _DeckCardRow({
     required this.entry,
     required this.italian,
     required this.hasIssues,
     required this.showDivider,
+    required this.selected,
     required this.onTap,
     required this.onLongPress,
   });
@@ -707,16 +781,18 @@ class _DeckCardRow extends StatelessWidget {
   final bool italian;
   final bool hasIssues;
   final bool showDivider;
+  final bool selected;
   final ValueChanged<DeckEntry> onTap;
   final ValueChanged<DeckEntry> onLongPress;
 
-  static const _artWidth = 58.0;
-  static const _artHeight = 41.0;
+  static const _artWidth = 76.0;
+  static const _artHeight = 54.0;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted = theme.colorScheme.onSurfaceVariant;
+    final scheme = theme.colorScheme;
+    final muted = scheme.onSurfaceVariant;
     final locale = Localizations.localeOf(context);
     final card = entry.card;
     final name = card?.displayName(italian: italian) ?? context.l10n.cardNotFound;
@@ -726,7 +802,7 @@ class _DeckCardRow extends StatelessWidget {
             width: _artWidth,
             height: _artHeight,
             decoration: BoxDecoration(
-              color: theme.colorScheme.surfaceContainerHigh,
+              color: scheme.surfaceContainerHigh,
               borderRadius: BorderRadius.circular(6),
             ),
             child: Icon(Icons.help_outline_rounded, color: muted, size: 20),
@@ -734,38 +810,33 @@ class _DeckCardRow extends StatelessWidget {
         : CardArt(scryfallUuid: card.scryfallUuid, width: _artWidth, height: _artHeight);
 
     return Material(
-      color: hasIssues ? AppColors.warning.withValues(alpha: 0.07) : Colors.transparent,
+      color: selected
+          ? scheme.primary.withValues(alpha: 0.16)
+          : hasIssues
+              ? AppColors.warning.withValues(alpha: 0.07)
+              : Colors.transparent,
       child: InkWell(
         onTap: () => onTap(entry),
-        onLongPress: card == null ? null : () => onLongPress(entry),
+        onLongPress: () => onLongPress(entry),
         child: Container(
           decoration: BoxDecoration(
             border: Border(
-              left: BorderSide(color: hasIssues ? AppColors.warning : Colors.transparent, width: 3),
+              left: BorderSide(
+                color: selected ? scheme.primary : (hasIssues ? AppColors.warning : Colors.transparent),
+                width: 3,
+              ),
             ),
           ),
-          padding: const EdgeInsets.fromLTRB(11, 0, 16, 0),
-          // Separatore sottile solo sotto la parte testuale: le righe restano leggere.
+          padding: const EdgeInsets.fromLTRB(5, 0, 12, 0),
+          // Separatore sottile: le righe restano leggere.
           foregroundDecoration: showDivider
               ? BoxDecoration(
-                  border: Border(bottom: BorderSide(color: theme.colorScheme.outline.withValues(alpha: 0.35), width: 0.5)),
+                  border: Border(bottom: BorderSide(color: scheme.outline.withValues(alpha: 0.35), width: 0.5)),
                 )
               : null,
-          height: 52,
+          height: 62,
           child: Row(
             children: [
-              SizedBox(
-                width: 22,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SetIcon(uri: card?.setIconUri, rarity: card?.rarity, size: 17),
-                    const SizedBox(height: 5),
-                    OwnershipDot(color: ownershipColor(entry.ownership), size: 8),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
               Stack(
                 children: [
                   art,
@@ -790,9 +861,19 @@ class _DeckCardRow extends StatelessWidget {
                         ),
                       ),
                     ),
+                  if (selected)
+                    Positioned.fill(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: scheme.primary.withValues(alpha: 0.55),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Icon(Icons.check_circle_rounded, color: scheme.onPrimary, size: 26),
+                      ),
+                    ),
                 ],
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -808,15 +889,19 @@ class _DeckCardRow extends StatelessWidget {
                             style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, height: 1.2),
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: 6),
                         ManaCost(card?.manaCost, size: 14),
                       ],
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 6),
                     Row(
                       children: [
-                        Expanded(child: _TagPills(entry.row.tags)),
+                        SetIcon(uri: card?.setIconUri, rarity: card?.rarity, size: 15),
+                        const SizedBox(width: 5),
+                        OwnershipDot(color: ownershipColor(entry.ownership), size: 8),
                         const SizedBox(width: 8),
+                        Expanded(child: _TagPills(entry.row.tags)),
+                        const SizedBox(width: 6),
                         Text(
                           formatEuro(entry.totalCents, locale),
                           style: TextStyle(color: muted, fontSize: 12, height: 1.2).tabular,
@@ -924,12 +1009,14 @@ class _DeckCardTile extends StatelessWidget {
     required this.entry,
     required this.italian,
     required this.hasIssues,
+    required this.selected,
     required this.onTap,
     required this.onLongPress,
   });
   final DeckEntry entry;
   final bool italian;
   final bool hasIssues;
+  final bool selected;
   final ValueChanged<DeckEntry> onTap;
   final ValueChanged<DeckEntry> onLongPress;
 
@@ -939,7 +1026,7 @@ class _DeckCardTile extends StatelessWidget {
     final name = card?.displayName(italian: italian) ?? context.l10n.cardNotFound;
     return GestureDetector(
       onTap: () => onTap(entry),
-      onLongPress: card == null ? null : () => onLongPress(entry),
+      onLongPress: () => onLongPress(entry),
       child: Stack(
         children: [
           Positioned.fill(child: CardImage(scryfallUuid: card?.scryfallUuid ?? entry.row.scryfallUuid, name: name)),
@@ -974,7 +1061,88 @@ class _DeckCardTile extends StatelessWidget {
                 child: const Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 15),
               ),
             ),
+          if (selected) ...[
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
+                  border: Border.all(color: Theme.of(context).colorScheme.primary, width: 3),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+            ),
+            Positioned(
+              left: 6,
+              top: 6,
+              child: Icon(Icons.check_circle_rounded, color: Theme.of(context).colorScheme.primary, size: 26),
+            ),
+          ],
         ],
+      ),
+    );
+  }
+}
+
+/// Tag della selezione multipla: spuntato se tutte le carte selezionate hanno il tag, trattino se
+/// solo alcune. Il tocco lo aggiunge a tutte (o lo toglie, se già tutte lo hanno).
+class _BulkTagSheet extends ConsumerWidget {
+  const _BulkTagSheet({required this.deckId, required this.rowIds});
+  final int deckId;
+  final Set<int> rowIds;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final db = ref.read(userDatabaseProvider);
+    final global = [for (final t in ref.watch(deckTagsProvider).value ?? const <DeckTag>[]) t.name];
+    final rows = [
+      for (final e in ref.watch(deckAnalysisProvider(deckId)).value?.entries ?? const <DeckEntry>[])
+        if (rowIds.contains(e.row.id)) e.row,
+    ];
+    final tags = mergeTags(global, [for (final r in rows) ...r.tags]);
+    int countOf(String tag) =>
+        rows.where((r) => r.tags.any((t) => t.toLowerCase() == tag.toLowerCase())).length;
+
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.75),
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Text(
+                l10n.tagSelectionHint,
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 13),
+              ),
+            ),
+            for (final t in tags)
+              Builder(builder: (context) {
+                final n = countOf(t);
+                final all = rows.isNotEmpty && n == rows.length;
+                return CheckboxListTile(
+                  tristate: true,
+                  value: all ? true : (n == 0 ? false : null),
+                  secondary: OwnershipDot(color: tagColor(t), size: 10),
+                  title: Text(t),
+                  onChanged: (_) {
+                    HapticFeedback.selectionClick();
+                    db.setTagOnDeckCards(rowIds, t, add: !all);
+                  },
+                );
+              }),
+            ListTile(
+              leading: const Icon(Icons.add_rounded),
+              title: Text(l10n.newTag),
+              onTap: () async {
+                final name = await showTextInputDialog(context, title: l10n.newTag);
+                if (name == null) return;
+                final tag = await db.addDeckTag(name);
+                await db.setTagOnDeckCards(rowIds, tag, add: true);
+              },
+            ),
+          ],
+        ),
       ),
     );
   }

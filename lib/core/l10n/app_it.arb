@@ -910,5 +910,24 @@
   "palettePalude": "Palude",
   "paletteMontagna": "Montagna",
   "paletteForesta": "Foresta",
-  "palettePianura": "Pianura"
+  "palettePianura": "Pianura",
+  "selectedCards": "{count, plural, =1{1 selezionata} other{{count} selezionate}}",
+  "@selectedCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectAll": "Seleziona tutto",
+  "moveSelection": "Sposta",
+  "removeSelectedConfirm": "Rimuovere {count} carte dal mazzo?",
+  "@removeSelectedConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagSelectionHint": "Tocca un tag per aggiungerlo a tutte le carte selezionate, di nuovo per toglierlo."
 }
