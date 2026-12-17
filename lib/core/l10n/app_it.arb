@@ -73,7 +73,7 @@
   "typeBattle": "Battaglia",
   "typeLegendary": "Leggendario",
   "filterSubtype": "Sottotipo o parola nel tipo",
-  "filterSubtypeHint": "es. Goblin, Equipaggiamento",
+  "filterSubtypeHint": "es. Goblin, Elfo (virgola = uno dei due)",
   "filterCmc": "Valore di mana",
   "filterRarity": "Rarità",
   "rarityCommon": "Comune",
@@ -86,7 +86,7 @@
   "filterSetSearch": "Cerca espansione…",
   "filterFormat": "Legale in",
   "filterOracleText": "Testo della carta",
-  "filterOracleTextHint": "es. pesca una carta",
+  "filterOracleTextHint": "Parole in qualsiasi ordine, \"tra virgolette\" per una frase esatta. Il pulsante a sinistra passa da contiene (+) a non contiene (−).",
   "filterPrice": "Prezzo (stampa più economica)",
   "priceMin": "Min €",
   "priceMax": "Max €",
@@ -943,5 +943,67 @@
   "deckInGame": "Mazzo",
   "deckArtFromCard": "Illustrazione di una carta",
   "tableLayoutHint": "Così siederete attorno al telefono. Tocca due posti nello schema per scambiarli; tocca un giocatore nell'elenco per cambiarlo.",
-  "done": "Fatto"
+  "done": "Fatto",
+  "newFolder": "Nuova cartella",
+  "moveToFolder": "Sposta in cartella",
+  "copyToFolder": "Copia in cartella",
+  "duplicate": "Duplica",
+  "deckCopyName": "{name} (copia)",
+  "@deckCopyName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deckDuplicated": "Mazzo duplicato",
+  "deleteFolderConfirm": "Eliminare la cartella «{name}»? I mazzi e le sottocartelle che contiene passano alla cartella superiore.",
+  "@deleteFolderConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteDecksConfirm": "{count, plural, =1{Eliminare 1 mazzo?} other{Eliminare {count} mazzi?}}",
+  "@deleteDecksConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteFoldersNote": "Le cartelle eliminate lasciano mazzi e sottocartelle alla cartella superiore.",
+  "folderSummary": "{decks, plural, =0{nessun mazzo} =1{1 mazzo} other{{decks} mazzi}}{folders, plural, =0{} =1{ · 1 cartella} other{ · {folders} cartelle}}",
+  "@folderSummary": {
+    "placeholders": {
+      "decks": {
+        "type": "int"
+      },
+      "folders": {
+        "type": "int"
+      }
+    }
+  },
+  "folderEmpty": "Cartella vuota.\nCrea un mazzo qui o spostaci quelli esistenti.",
+  "selectedItems": "{count, plural, =1{1 selezionato} other{{count} selezionati}}",
+  "@selectedItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterTypesHint": "Un tocco: richiesto. Due tocchi: escluso.",
+  "typeMatchAll": "Tutti i tipi",
+  "typeMatchAny": "Almeno uno",
+  "textMatchAll": "Tutte (E)",
+  "textMatchAny": "Almeno una (O)",
+  "textRuleContains": "Contiene (tocca per escludere)",
+  "textRuleExcludes": "Non contiene (tocca per includere)",
+  "textRuleHint": "es. pesca \"una carta\"",
+  "addTextRule": "Condizione",
+  "filterPower": "Forza",
+  "filterToughness": "Costituzione",
+  "filterSpecial": "Speciali"
 }

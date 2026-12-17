@@ -31,7 +31,9 @@ class _FiltersSheet extends ConsumerStatefulWidget {
 class _FiltersSheetState extends ConsumerState<_FiltersSheet> {
   late SearchQuery _draft;
   late final TextEditingController _subtype;
-  late final TextEditingController _oracleText;
+
+  /// Condizioni sul testo: un campo per riga (almeno una riga, anche vuota).
+  final List<({TextEditingController controller, bool exclude})> _rules = [];
   late final TextEditingController _priceMin;
   late final TextEditingController _priceMax;
   int _lastCount = 0;
@@ -43,14 +45,16 @@ class _FiltersSheetState extends ConsumerState<_FiltersSheet> {
     super.initState();
     _draft = ref.read(searchQueryControllerProvider);
     _subtype = TextEditingController(text: _draft.subtype);
-    _oracleText = TextEditingController(text: _draft.oracleText);
+    for (final r in _draft.textRules.isEmpty ? const [TextRule('')] : _draft.textRules) {
+      _rules.add((controller: TextEditingController(text: r.text), exclude: r.exclude));
+    }
     _priceMin = TextEditingController(text: _centsToText(_draft.priceMinCents));
     _priceMax = TextEditingController(text: _centsToText(_draft.priceMaxCents));
   }
 
   @override
   void dispose() {
-    for (final c in [_subtype, _oracleText, _priceMin, _priceMax]) {
+    for (final c in [_subtype, _priceMin, _priceMax, for (final r in _rules) r.controller]) {
       c.dispose();
     }
     super.dispose();
@@ -70,10 +74,55 @@ class _FiltersSheetState extends ConsumerState<_FiltersSheet> {
   }
 
   void _reset() {
-    for (final c in [_subtype, _oracleText, _priceMin, _priceMax]) {
+    for (final c in [_subtype, _priceMin, _priceMax]) {
       c.clear();
     }
+    for (final r in _rules.skip(1)) {
+      r.controller.dispose();
+    }
+    _rules
+      ..removeRange(1, _rules.length)
+      ..[0] = (controller: _rules.first.controller..clear(), exclude: false);
     _update(_draft.withoutFilters());
+  }
+
+  /// Riporta le righe di testo nella bozza.
+  void _syncRules() => setState(() => _draft = _draft.copyWith(textRules: [
+        for (final r in _rules)
+          if (r.controller.text.trim().isNotEmpty) TextRule(r.controller.text, exclude: r.exclude),
+      ]));
+
+  void _addRule() {
+    _rules.add((controller: TextEditingController(), exclude: false));
+    _syncRules();
+  }
+
+  void _removeRule(int i) {
+    if (_rules.length == 1) {
+      _rules[0].controller.clear();
+      _rules[0] = (controller: _rules[0].controller, exclude: false);
+    } else {
+      _rules.removeAt(i).controller.dispose();
+    }
+    _syncRules();
+  }
+
+  void _toggleExclude(int i) {
+    HapticFeedback.selectionClick();
+    _rules[i] = (controller: _rules[i].controller, exclude: !_rules[i].exclude);
+    _syncRules();
+  }
+
+  /// Tipo: spento → richiesto → escluso → spento.
+  void _cycleType(CardType type) {
+    final bit = type.bit;
+    if (_draft.types & bit != 0) {
+      _update(_draft.copyWith(types: _draft.types & ~bit, excludedTypes: _draft.excludedTypes | bit));
+    } else if (_draft.excludedTypes & bit != 0) {
+      _update(_draft.copyWith(excludedTypes: _draft.excludedTypes & ~bit));
+    } else {
+      _update(_draft.copyWith(types: _draft.types | bit));
+    }
   }
 
   void _apply() {
@@ -129,24 +178,78 @@ class _FiltersSheetState extends ConsumerState<_FiltersSheet> {
                 showColorless: false,
                 onChanged: (colors, _) => _update(_draft.copyWith(identity: () => colors == 0 ? null : colors)),
               ),
-              _Section(l10n.filterTypes),
+              _Section(l10n.filterTypes, hint: l10n.filterTypesHint),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: [
                   for (final type in CardType.values)
-                    FilterChip(
-                      label: Text(l10n.cardType(type)),
-                      selected: _draft.types & type.bit != 0,
-                      onSelected: (_) => _update(_draft.copyWith(types: _draft.types ^ type.bit)),
+                    _TriChip(
+                      label: l10n.cardType(type),
+                      included: _draft.types & type.bit != 0,
+                      excluded: _draft.excludedTypes & type.bit != 0,
+                      onTap: () => _cycleType(type),
                     ),
                 ],
               ),
+              if (_draft.types & (_draft.types - 1) != 0) ...[
+                const SizedBox(height: 10),
+                _ModeSwitch(
+                  mode: _draft.typeMode,
+                  allLabel: l10n.typeMatchAll,
+                  anyLabel: l10n.typeMatchAny,
+                  onChanged: (m) => _update(_draft.copyWith(typeMode: m)),
+                ),
+              ],
               const SizedBox(height: 12),
               TextField(
                 controller: _subtype,
                 decoration: InputDecoration(labelText: l10n.filterSubtype, hintText: l10n.filterSubtypeHint),
                 onChanged: (v) => setState(() => _draft = _draft.copyWith(subtype: v)),
+              ),
+              _Section(l10n.filterOracleText, hint: l10n.filterOracleTextHint),
+              for (final (i, r) in _rules.indexed)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    children: [
+                      _ExcludeToggle(exclude: r.exclude, onTap: () => _toggleExclude(i)),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: TextField(
+                          key: ValueKey('textRule$i'),
+                          controller: r.controller,
+                          textInputAction: TextInputAction.done,
+                          decoration: InputDecoration(
+                            hintText: i == 0 ? l10n.textRuleHint : null,
+                            isDense: true,
+                            suffixIcon: _rules.length > 1 || r.controller.text.isNotEmpty
+                                ? IconButton(icon: const Icon(Icons.close_rounded, size: 20), onPressed: () => _removeRule(i))
+                                : null,
+                          ),
+                          onChanged: (_) => _syncRules(),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              if (_rules.where((r) => !r.exclude && r.controller.text.trim().isNotEmpty).length > 1)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: _ModeSwitch(
+                    mode: _draft.textMode,
+                    allLabel: l10n.textMatchAll,
+                    anyLabel: l10n.textMatchAny,
+                    onChanged: (m) => _update(_draft.copyWith(textMode: m)),
+                  ),
+                ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: _addRule,
+                  icon: const Icon(Icons.add_rounded),
+                  label: Text(l10n.addTextRule),
+                ),
               ),
               _Section(l10n.filterCmc),
               _CmcRange(
@@ -154,6 +257,20 @@ class _FiltersSheetState extends ConsumerState<_FiltersSheet> {
                 max: _draft.cmcMax,
                 sliderMax: _cmcMaxSlider,
                 onChanged: (min, max) => _update(_draft.copyWith(cmcMin: () => min, cmcMax: () => max)),
+              ),
+              _Section(l10n.filterPower),
+              _CmcRange(
+                min: _draft.powerMin,
+                max: _draft.powerMax,
+                sliderMax: _cmcMaxSlider,
+                onChanged: (min, max) => _update(_draft.copyWith(powerMin: () => min, powerMax: () => max)),
+              ),
+              _Section(l10n.filterToughness),
+              _CmcRange(
+                min: _draft.toughnessMin,
+                max: _draft.toughnessMax,
+                sliderMax: _cmcMaxSlider,
+                onChanged: (min, max) => _update(_draft.copyWith(toughnessMin: () => min, toughnessMax: () => max)),
               ),
               _Section(l10n.filterRarity),
               Wrap(
@@ -187,11 +304,22 @@ class _FiltersSheetState extends ConsumerState<_FiltersSheet> {
                 setCode: _draft.setCode,
                 onChanged: (code) => _update(_draft.copyWith(setCode: () => code)),
               ),
-              _Section(l10n.filterOracleText),
-              TextField(
-                controller: _oracleText,
-                decoration: InputDecoration(hintText: l10n.filterOracleTextHint),
-                onChanged: (v) => setState(() => _draft = _draft.copyWith(oracleText: v)),
+              _Section(l10n.filterSpecial),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  FilterChip(
+                    label: Text(l10n.gameChanger),
+                    selected: _draft.gameChanger,
+                    onSelected: (v) => _update(_draft.copyWith(gameChanger: v)),
+                  ),
+                  FilterChip(
+                    label: Text(l10n.reservedList),
+                    selected: _draft.reserved,
+                    onSelected: (v) => _update(_draft.copyWith(reserved: v)),
+                  ),
+                ],
               ),
               _Section(l10n.filterPrice),
               Row(
@@ -260,6 +388,84 @@ class _Section extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Chip a tre stati per i tipi: spento, richiesto (spunta), escluso (rosso, barrato).
+class _TriChip extends StatelessWidget {
+  const _TriChip({required this.label, required this.included, required this.excluded, required this.onTap});
+  final String label;
+  final bool included;
+  final bool excluded;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    if (!excluded) {
+      return FilterChip(label: Text(label), selected: included, onSelected: (_) => onTap());
+    }
+    return FilterChip(
+      label: Text(label, style: TextStyle(decoration: TextDecoration.lineThrough, color: scheme.error)),
+      avatar: Icon(Icons.block_rounded, size: 18, color: scheme.error),
+      selected: true,
+      showCheckmark: false,
+      selectedColor: scheme.error.withValues(alpha: 0.14),
+      side: BorderSide(color: scheme.error.withValues(alpha: 0.6)),
+      onSelected: (_) => onTap(),
+    );
+  }
+}
+
+/// "Contiene" / "Non contiene" davanti a una condizione di testo.
+class _ExcludeToggle extends StatelessWidget {
+  const _ExcludeToggle({required this.exclude, required this.onTap});
+  final bool exclude;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    final color = exclude ? scheme.error : scheme.primary;
+    return Tooltip(
+      message: exclude ? l10n.textRuleExcludes : l10n.textRuleContains,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: onTap,
+        child: Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: color.withValues(alpha: 0.5)),
+          ),
+          child: Icon(exclude ? Icons.remove_rounded : Icons.add_rounded, color: color),
+        ),
+      ),
+    );
+  }
+}
+
+/// Interruttore E / O tra più condizioni.
+class _ModeSwitch extends StatelessWidget {
+  const _ModeSwitch({required this.mode, required this.allLabel, required this.anyLabel, required this.onChanged});
+  final MatchMode mode;
+  final String allLabel;
+  final String anyLabel;
+  final ValueChanged<MatchMode> onChanged;
+
+  @override
+  Widget build(BuildContext context) => SegmentedButton<MatchMode>(
+        showSelectedIcon: false,
+        style: const ButtonStyle(visualDensity: VisualDensity.compact),
+        segments: [
+          ButtonSegment(value: MatchMode.all, label: Text(allLabel)),
+          ButtonSegment(value: MatchMode.any, label: Text(anyLabel)),
+        ],
+        selected: {mode},
+        onSelectionChanged: (s) => onChanged(s.first),
+      );
 }
 
 /// Selettore WUBRG (+ incolore) con simboli di mana grandi e toccabili.

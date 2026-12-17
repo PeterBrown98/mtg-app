@@ -10,7 +10,7 @@ export 'user_tables.dart';
 part 'user_database.g.dart';
 
 /// Dati dell'utente (liste, collezione, mazzi). Mai toccato dagli aggiornamenti del catalogo.
-@DriftDatabase(tables: [Lists, ListItems, Decks, DeckCards, DeckTags, Players, PlayerDecks, PlayerMediaItems])
+@DriftDatabase(tables: [Lists, ListItems, DeckFolders, Decks, DeckCards, DeckTags, Players, PlayerDecks, PlayerMediaItems])
 class UserDatabase extends _$UserDatabase {
   UserDatabase(super.executor);
 
@@ -18,7 +18,7 @@ class UserDatabase extends _$UserDatabase {
       UserDatabase(NativeDatabase.createInBackground(file));
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -70,6 +70,11 @@ class UserDatabase extends _$UserDatabase {
               await (update(playerMediaItems)..where((i) => i.id.equals(image.id)))
                   .write(PlayerMediaItemsCompanion(mood: Value(moodFromLegacyMoments(image.moments))));
             }
+          }
+          if (from < 6) {
+            // v6: cartelle dei mazzi.
+            await m.createTable(deckFolders);
+            await m.addColumn(decks, decks.folderId);
           }
         },
         beforeOpen: (details) async {
@@ -220,8 +225,67 @@ class UserDatabase extends _$UserDatabase {
   Stream<List<Deck>> watchDecks() =>
       (select(decks)..orderBy([(d) => OrderingTerm.desc(d.updatedAt)])).watch();
 
-  Future<int> createDeck(String name, String format) =>
-      into(decks).insert(DecksCompanion.insert(name: name.trim(), format: format));
+  Future<int> createDeck(String name, String format, {int? folderId}) =>
+      into(decks).insert(DecksCompanion.insert(name: name.trim(), format: format, folderId: Value(folderId)));
+
+  // ------------------------------------------------------------ cartelle dei mazzi
+
+  Stream<List<DeckFolder>> watchDeckFolders() =>
+      (select(deckFolders)..orderBy([(f) => OrderingTerm.asc(f.name.collate(Collate.noCase))])).watch();
+
+  Future<int> createDeckFolder(String name, {int? parentId}) =>
+      into(deckFolders).insert(DeckFoldersCompanion.insert(name: name.trim(), parentId: Value(parentId)));
+
+  Future<void> renameDeckFolder(int folderId, String name) =>
+      (update(deckFolders)..where((f) => f.id.equals(folderId))).write(DeckFoldersCompanion(name: Value(name.trim())));
+
+  /// Sposta una cartella dentro [parentId] (null = radice). Ignorato se si tenta di
+  /// metterla dentro sé stessa o una sua sottocartella. Restituisce true se spostata.
+  Future<bool> moveDeckFolder(int folderId, int? parentId) => transaction(() async {
+        final all = await select(deckFolders).get();
+        if (parentId != null && folderDescendants(all, folderId).contains(parentId)) return false;
+        await (update(deckFolders)..where((f) => f.id.equals(folderId)))
+            .write(DeckFoldersCompanion(parentId: Value(parentId)));
+        return true;
+      });
+
+  /// Elimina una cartella senza perdere nulla: mazzi e sottocartelle salgono di un livello.
+  Future<void> deleteDeckFolder(int folderId) => transaction(() async {
+        final folder = await (select(deckFolders)..where((f) => f.id.equals(folderId))).getSingleOrNull();
+        if (folder == null) return;
+        await (update(deckFolders)..where((f) => f.parentId.equals(folderId)))
+            .write(DeckFoldersCompanion(parentId: Value(folder.parentId)));
+        await (update(decks)..where((d) => d.folderId.equals(folderId)))
+            .write(DecksCompanion(folderId: Value(folder.parentId)));
+        await (delete(deckFolders)..where((f) => f.id.equals(folderId))).go();
+      });
+
+  /// Sposta più mazzi nella cartella indicata (null = radice).
+  Future<void> moveDecks(Iterable<int> deckIds, int? folderId) =>
+      (update(decks)..where((d) => d.id.isIn(deckIds))).write(DecksCompanion(folderId: Value(folderId)));
+
+  /// Copia completa di un mazzo (carte, quantità, board, tag) con il nome indicato, nella
+  /// stessa cartella o in [folderId] se dato. Restituisce l'id della copia.
+  Future<int> duplicateDeck(int deckId, {required String name, int? Function()? folderId}) =>
+      transaction(() async {
+        final deck = await (select(decks)..where((d) => d.id.equals(deckId))).getSingle();
+        final copyId = await into(decks).insert(DecksCompanion.insert(
+          name: name.trim(),
+          format: deck.format,
+          description: Value(deck.description),
+          coverScryfallUuid: Value(deck.coverScryfallUuid),
+          folderId: Value(folderId != null ? folderId() : deck.folderId),
+        ));
+        final cards = await (select(deckCards)..where((c) => c.deckId.equals(deckId))).get();
+        await batch((b) {
+          for (final c in cards) {
+            b.insert(deckCards, c.toCompanion(false).copyWith(id: const Value.absent(), deckId: Value(copyId)));
+          }
+        });
+        return copyId;
+      });
+
+  Future<void> deleteDecks(Iterable<int> deckIds) => (delete(decks)..where((d) => d.id.isIn(deckIds))).go();
 
   /// Aggiunge [quantity] copie di [card] al mazzo (incrementa se già presente nello stesso board).
   Future<void> addCardToDeck(
@@ -592,6 +656,19 @@ Mood moodFromLegacyMoments(List<String> moments) {
   final pos = moments.where(positive.contains).length;
   final neg = moments.where(negative.contains).length;
   return pos > neg ? Mood.positive : (neg > pos ? Mood.negative : Mood.neutral);
+}
+
+/// Id della cartella [folderId] e di tutte le sue sottocartelle (a qualsiasi profondità).
+Set<int> folderDescendants(List<DeckFolder> folders, int folderId) {
+  final result = {folderId};
+  var added = true;
+  while (added) {
+    added = false;
+    for (final f in folders) {
+      if (f.parentId != null && result.contains(f.parentId) && result.add(f.id)) added = true;
+    }
+  }
+  return result;
 }
 
 /// Unisce liste di tag eliminando vuoti e duplicati (senza distinguere maiuscole), mantenendo l'ordine.

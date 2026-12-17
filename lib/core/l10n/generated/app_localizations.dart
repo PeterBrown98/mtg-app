@@ -383,7 +383,7 @@ abstract class AppLocalizations {
   /// No description provided for @filterSubtypeHint.
   ///
   /// In it, this message translates to:
-  /// **'es. Goblin, Equipaggiamento'**
+  /// **'es. Goblin, Elfo (virgola = uno dei due)'**
   String get filterSubtypeHint;
 
   /// No description provided for @filterCmc.
@@ -461,7 +461,7 @@ abstract class AppLocalizations {
   /// No description provided for @filterOracleTextHint.
   ///
   /// In it, this message translates to:
-  /// **'es. pesca una carta'**
+  /// **'Parole in qualsiasi ordine, \"tra virgolette\" per una frase esatta. Il pulsante a sinistra passa da contiene (+) a non contiene (−).'**
   String get filterOracleTextHint;
 
   /// No description provided for @filterPrice.
@@ -2911,6 +2911,150 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Fatto'**
   String get done;
+
+  /// No description provided for @newFolder.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuova cartella'**
+  String get newFolder;
+
+  /// No description provided for @moveToFolder.
+  ///
+  /// In it, this message translates to:
+  /// **'Sposta in cartella'**
+  String get moveToFolder;
+
+  /// No description provided for @copyToFolder.
+  ///
+  /// In it, this message translates to:
+  /// **'Copia in cartella'**
+  String get copyToFolder;
+
+  /// No description provided for @duplicate.
+  ///
+  /// In it, this message translates to:
+  /// **'Duplica'**
+  String get duplicate;
+
+  /// No description provided for @deckCopyName.
+  ///
+  /// In it, this message translates to:
+  /// **'{name} (copia)'**
+  String deckCopyName(String name);
+
+  /// No description provided for @deckDuplicated.
+  ///
+  /// In it, this message translates to:
+  /// **'Mazzo duplicato'**
+  String get deckDuplicated;
+
+  /// No description provided for @deleteFolderConfirm.
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminare la cartella «{name}»? I mazzi e le sottocartelle che contiene passano alla cartella superiore.'**
+  String deleteFolderConfirm(String name);
+
+  /// No description provided for @deleteDecksConfirm.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Eliminare 1 mazzo?} other{Eliminare {count} mazzi?}}'**
+  String deleteDecksConfirm(int count);
+
+  /// No description provided for @deleteFoldersNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Le cartelle eliminate lasciano mazzi e sottocartelle alla cartella superiore.'**
+  String get deleteFoldersNote;
+
+  /// No description provided for @folderSummary.
+  ///
+  /// In it, this message translates to:
+  /// **'{decks, plural, =0{nessun mazzo} =1{1 mazzo} other{{decks} mazzi}}{folders, plural, =0{} =1{ · 1 cartella} other{ · {folders} cartelle}}'**
+  String folderSummary(int decks, int folders);
+
+  /// No description provided for @folderEmpty.
+  ///
+  /// In it, this message translates to:
+  /// **'Cartella vuota.\nCrea un mazzo qui o spostaci quelli esistenti.'**
+  String get folderEmpty;
+
+  /// No description provided for @selectedItems.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 selezionato} other{{count} selezionati}}'**
+  String selectedItems(int count);
+
+  /// No description provided for @filterTypesHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Un tocco: richiesto. Due tocchi: escluso.'**
+  String get filterTypesHint;
+
+  /// No description provided for @typeMatchAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti i tipi'**
+  String get typeMatchAll;
+
+  /// No description provided for @typeMatchAny.
+  ///
+  /// In it, this message translates to:
+  /// **'Almeno uno'**
+  String get typeMatchAny;
+
+  /// No description provided for @textMatchAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutte (E)'**
+  String get textMatchAll;
+
+  /// No description provided for @textMatchAny.
+  ///
+  /// In it, this message translates to:
+  /// **'Almeno una (O)'**
+  String get textMatchAny;
+
+  /// No description provided for @textRuleContains.
+  ///
+  /// In it, this message translates to:
+  /// **'Contiene (tocca per escludere)'**
+  String get textRuleContains;
+
+  /// No description provided for @textRuleExcludes.
+  ///
+  /// In it, this message translates to:
+  /// **'Non contiene (tocca per includere)'**
+  String get textRuleExcludes;
+
+  /// No description provided for @textRuleHint.
+  ///
+  /// In it, this message translates to:
+  /// **'es. pesca \"una carta\"'**
+  String get textRuleHint;
+
+  /// No description provided for @addTextRule.
+  ///
+  /// In it, this message translates to:
+  /// **'Condizione'**
+  String get addTextRule;
+
+  /// No description provided for @filterPower.
+  ///
+  /// In it, this message translates to:
+  /// **'Forza'**
+  String get filterPower;
+
+  /// No description provided for @filterToughness.
+  ///
+  /// In it, this message translates to:
+  /// **'Costituzione'**
+  String get filterToughness;
+
+  /// No description provided for @filterSpecial.
+  ///
+  /// In it, this message translates to:
+  /// **'Speciali'**
+  String get filterSpecial;
 }
 
 class _AppLocalizationsDelegate

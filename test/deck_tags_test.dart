@@ -84,7 +84,7 @@ void main() {
     await db.setDeckCardTags((await cards()).single.id, ['Ramp', 'Combo']);
     await db.addDeckTag('Combo');
     final json = await db.exportBackup();
-    expect(json['backup_version'], 4);
+    expect(json['backup_version'], kBackupVersion);
 
     final other = UserDatabase(NativeDatabase.memory());
     addTearDown(other.close);
@@ -142,7 +142,7 @@ void main() {
     final tags = (await old.watchDeckTags().first).map((t) => t.name).toList();
     expect(tags, [...kDefaultDeckTags, 'Removal']);
     final version = await old.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 5);
+    expect(version.read<int>('user_version'), old.schemaVersion);
   });
 
   test('CSV mazzo: board e tag, andata e ritorno; aggiunta con tag', () async {
@@ -197,5 +197,58 @@ Quantity,Name,Section,Category
     await db.deleteDeckCards([a.id]);
     rows = await cards();
     expect(rows.single.scryfallUuid, 'print-b');
+  });
+
+  test('cartelle: sottocartelle, spostamenti senza cicli, eliminazione che non perde nulla', () async {
+    final a = await db.createDeckFolder('Commander');
+    final b = await db.createDeckFolder('Amici', parentId: a);
+    final c = await db.createDeckFolder('Vecchi', parentId: b);
+    await db.moveDecks([deckId], c);
+
+    expect(await db.moveDeckFolder(a, c), isFalse, reason: 'una cartella non può finire dentro sé stessa');
+    expect(await db.moveDeckFolder(c, null), isTrue);
+    expect(folderDescendants(await db.select(db.deckFolders).get(), a), {a, b});
+
+    await db.moveDeckFolder(c, b);
+    await db.deleteDeckFolder(b);
+    final folders = await db.select(db.deckFolders).get();
+    expect(folders.map((f) => f.id), unorderedEquals([a, c]));
+    expect(folders.firstWhere((f) => f.id == c).parentId, a, reason: 'la sottocartella sale di un livello');
+    expect((await db.watchDeck(deckId).first).folderId, c);
+  });
+
+  test('duplica un mazzo con carte, board e tag; elimina più mazzi', () async {
+    await db.addCardToDeck(deckId, _a, quantity: 2, tags: ['Ramp']);
+    await db.addCardToDeck(deckId, _b, board: DeckBoard.sideboard);
+    final folder = await db.createDeckFolder('Copie');
+    final copy = await db.duplicateDeck(deckId, name: 'Test (copia)', folderId: () => folder);
+    final deck = await db.watchDeck(copy).first;
+    expect((deck.name, deck.format, deck.folderId), ('Test (copia)', 'commander', folder));
+    final cards = await db.watchDeckCards(copy).first;
+    expect(cards.length, 2);
+    final a = cards.firstWhere((c) => c.scryfallUuid == 'print-a');
+    expect(a.quantity, 2);
+    expect(a.tags, ['Ramp']);
+    expect(cards.firstWhere((c) => c.scryfallUuid == 'print-b').board, DeckBoard.sideboard);
+
+    await db.deleteDecks([deckId, copy]);
+    expect(await db.select(db.decks).get(), isEmpty);
+    expect(await db.select(db.deckCards).get(), isEmpty);
+  });
+
+  test('backup v5: le cartelle e la cartella dei mazzi sopravvivono al ripristino', () async {
+    final a = await db.createDeckFolder('Commander');
+    final b = await db.createDeckFolder('Amici', parentId: a);
+    await db.moveDecks([deckId], b);
+    final json = await db.exportBackup();
+    expect(json['backup_version'], 5);
+
+    final other = UserDatabase(NativeDatabase.memory());
+    addTearDown(other.close);
+    await other.restoreBackup(json);
+    final folders = await other.select(other.deckFolders).get();
+    final amici = folders.firstWhere((f) => f.name == 'Amici');
+    expect(folders.firstWhere((f) => f.id == amici.parentId).name, 'Commander');
+    expect((await other.select(other.decks).get()).single.folderId, amici.id);
   });
 }

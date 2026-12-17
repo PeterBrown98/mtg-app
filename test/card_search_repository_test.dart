@@ -100,12 +100,56 @@ void main() {
     expect(await names(const SearchQuery(setCode: 'fbb')), ['Lightning Bolt']);
     expect(await names(const SearchQuery(format: 'modern')), isNot(contains('Sol Ring')));
     // Ogni parola (anche come prefisso) deve comparire nel testo, in qualsiasi ordine.
-    final countering = await names(const SearchQuery(oracleText: 'counter target spell'));
+    final countering = await names(const SearchQuery(textRules: [TextRule('counter target spell')]));
     expect(countering, contains('Counterspell'));
     expect(countering, isNot(contains('Lightning Bolt')));
-    expect(await names(const SearchQuery(oracleText: 'neutralizza magia')), ['Counterspell']);
+    expect(await names(const SearchQuery(textRules: [TextRule('neutralizza magia')])), ['Counterspell']);
     final cheap = await names(const SearchQuery(priceMaxCents: 100, sort: SearchSort.priceAsc));
     expect(cheap.first, 'Bonecrusher Giant // Stomp');
+  });
+
+  group('ricerca avanzata', () {
+    test('testo: frase esatta, E / O tra condizioni, esclusione', () async {
+      // Frase esatta: le parole devono essere consecutive.
+      expect(await names(const SearchQuery(textRules: [TextRule('"target spell"')])), contains('Counterspell'));
+      expect(await names(const SearchQuery(textRules: [TextRule('"spell target"')])), isEmpty);
+
+      const counter = TextRule('counter target');
+      const damage = TextRule('"deals 3 damage"');
+      final both = await names(const SearchQuery(textRules: [counter, damage]));
+      expect(both, isEmpty);
+      final either = await names(const SearchQuery(textRules: [counter, damage], textMode: MatchMode.any));
+      expect(either, containsAll(['Counterspell', 'Lightning Bolt']));
+
+      final notCounter = await names(const SearchQuery(textRules: [TextRule('counter', exclude: true)]));
+      expect(notCounter, isNot(contains('Counterspell')));
+      expect(notCounter, contains('Sol Ring'));
+      // Condizioni vuote o solo punteggiatura vengono ignorate.
+      expect(await repo.count(const SearchQuery(textRules: [TextRule('  '), TextRule('"')])), 9);
+    });
+
+    test('tipi: tutti / almeno uno / esclusi; sottotipi alternativi', () async {
+      final anyOf = SearchQuery(types: CardType.artifact.bit | CardType.sorcery.bit, typeMode: MatchMode.any);
+      expect(await names(anyOf), contains('Sol Ring'));
+      expect(await names(SearchQuery(types: CardType.artifact.bit | CardType.sorcery.bit)), isEmpty);
+      final noInstants = await names(SearchQuery(excludedTypes: CardType.instant.bit));
+      expect(noInstants, isNot(contains('Counterspell')));
+      expect(noInstants, contains('Sol Ring'));
+      expect(await names(const SearchQuery(subtype: 'giant, wizard')),
+          containsAll(['Bonecrusher Giant // Stomp', 'Delver of Secrets // Insectile Aberration']));
+    });
+
+    test('forza e costituzione (anche sulle facce)', () async {
+      // Bonecrusher Giant 4/3; Delver 1/1 (retro 3/2).
+      expect(await names(const SearchQuery(powerMin: 4, toughnessMax: 3)), contains('Bonecrusher Giant // Stomp'));
+      expect(await names(const SearchQuery(powerMin: 3, powerMax: 3)), contains('Delver of Secrets // Insectile Aberration'));
+      expect(await names(const SearchQuery(powerMin: 1)), isNot(contains('Sol Ring')));
+    });
+
+    test('espressione FTS del testo', () {
+      expect(CardSearchRepository.ftsTextExpression('draw "a card"'), '"draw"* AND "a card"');
+      expect(CardSearchRepository.ftsTextExpression(' , '), isNull);
+    });
   });
 
   test('con filtro set mostra la stampa di quel set', () async {

@@ -184,7 +184,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get filterSubtype => 'Sottotipo o parola nel tipo';
 
   @override
-  String get filterSubtypeHint => 'es. Goblin, Equipaggiamento';
+  String get filterSubtypeHint => 'es. Goblin, Elfo (virgola = uno dei due)';
 
   @override
   String get filterCmc => 'Valore di mana';
@@ -223,7 +223,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get filterOracleText => 'Testo della carta';
 
   @override
-  String get filterOracleTextHint => 'es. pesca una carta';
+  String get filterOracleTextHint =>
+      'Parole in qualsiasi ordine, \"tra virgolette\" per una frase esatta. Il pulsante a sinistra passa da contiene (+) a non contiene (−).';
 
   @override
   String get filterPrice => 'Prezzo (stampa più economica)';
@@ -1676,4 +1677,114 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get done => 'Fatto';
+
+  @override
+  String get newFolder => 'Nuova cartella';
+
+  @override
+  String get moveToFolder => 'Sposta in cartella';
+
+  @override
+  String get copyToFolder => 'Copia in cartella';
+
+  @override
+  String get duplicate => 'Duplica';
+
+  @override
+  String deckCopyName(String name) {
+    return '$name (copia)';
+  }
+
+  @override
+  String get deckDuplicated => 'Mazzo duplicato';
+
+  @override
+  String deleteFolderConfirm(String name) {
+    return 'Eliminare la cartella «$name»? I mazzi e le sottocartelle che contiene passano alla cartella superiore.';
+  }
+
+  @override
+  String deleteDecksConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Eliminare $count mazzi?',
+      one: 'Eliminare 1 mazzo?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteFoldersNote =>
+      'Le cartelle eliminate lasciano mazzi e sottocartelle alla cartella superiore.';
+
+  @override
+  String folderSummary(int decks, int folders) {
+    String _temp0 = intl.Intl.pluralLogic(
+      decks,
+      locale: localeName,
+      other: '$decks mazzi',
+      one: '1 mazzo',
+      zero: 'nessun mazzo',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      folders,
+      locale: localeName,
+      other: ' · $folders cartelle',
+      one: ' · 1 cartella',
+      zero: '',
+    );
+    return '$_temp0$_temp1';
+  }
+
+  @override
+  String get folderEmpty =>
+      'Cartella vuota.\nCrea un mazzo qui o spostaci quelli esistenti.';
+
+  @override
+  String selectedItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count selezionati',
+      one: '1 selezionato',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filterTypesHint => 'Un tocco: richiesto. Due tocchi: escluso.';
+
+  @override
+  String get typeMatchAll => 'Tutti i tipi';
+
+  @override
+  String get typeMatchAny => 'Almeno uno';
+
+  @override
+  String get textMatchAll => 'Tutte (E)';
+
+  @override
+  String get textMatchAny => 'Almeno una (O)';
+
+  @override
+  String get textRuleContains => 'Contiene (tocca per escludere)';
+
+  @override
+  String get textRuleExcludes => 'Non contiene (tocca per includere)';
+
+  @override
+  String get textRuleHint => 'es. pesca \"una carta\"';
+
+  @override
+  String get addTextRule => 'Condizione';
+
+  @override
+  String get filterPower => 'Forza';
+
+  @override
+  String get filterToughness => 'Costituzione';
+
+  @override
+  String get filterSpecial => 'Speciali';
 }

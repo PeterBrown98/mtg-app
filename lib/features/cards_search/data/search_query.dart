@@ -5,6 +5,32 @@ enum ColorMatch { exact, including, atMost }
 
 enum SearchSort { relevance, name, cmc, priceAsc, priceDesc }
 
+/// Come combinare più condizioni: tutte (E) o almeno una (O).
+enum MatchMode { all, any }
+
+/// Condizione sul testo della carta. Le parti tra virgolette sono frasi esatte, le altre
+/// parole devono comparire tutte (anche come inizio di parola), in qualsiasi ordine.
+/// Con [exclude] la carta NON deve contenere il testo.
+@immutable
+class TextRule {
+  const TextRule(this.text, {this.exclude = false});
+  final String text;
+  final bool exclude;
+
+  bool get isEmpty => text.trim().isEmpty;
+
+  TextRule copyWith({String? text, bool? exclude}) => TextRule(text ?? this.text, exclude: exclude ?? this.exclude);
+
+  @override
+  bool operator ==(Object other) => other is TextRule && other.text == text && other.exclude == exclude;
+
+  @override
+  int get hashCode => Object.hash(text, exclude);
+
+  @override
+  String toString() => '${exclude ? '-' : '+'}$text';
+}
+
 /// Tipi principali filtrabili (bit nella maschera [SearchQuery.types]).
 enum CardType {
   creature('Creature'),
@@ -45,13 +71,22 @@ class SearchQuery {
     this.colorMatch = ColorMatch.including,
     this.identity,
     this.types = 0,
+    this.excludedTypes = 0,
+    this.typeMode = MatchMode.all,
     this.subtype = '',
     this.cmcMin,
     this.cmcMax,
     this.rarities = 0,
     this.setCode,
     this.format,
-    this.oracleText = '',
+    this.textRules = const [],
+    this.textMode = MatchMode.all,
+    this.powerMin,
+    this.powerMax,
+    this.toughnessMin,
+    this.toughnessMax,
+    this.gameChanger = false,
+    this.reserved = false,
     this.priceMinCents,
     this.priceMaxCents,
     this.sort = SearchSort.relevance,
@@ -71,10 +106,15 @@ class SearchQuery {
   /// Identità di colore massima (Commander): null = filtro disattivo.
   final int? identity;
 
-  /// Bitmask di [CardType]: la carta deve avere tutti i tipi selezionati.
+  /// Bitmask di [CardType] richiesti: tutti o almeno uno secondo [typeMode].
   final int types;
 
-  /// Sottotipo o parola libera nella type line (inglese o italiana).
+  /// Bitmask di [CardType] esclusi: la carta non deve averne nessuno.
+  final int excludedTypes;
+  final MatchMode typeMode;
+
+  /// Sottotipi o parole libere nella type line (inglese o italiana); più valori separati
+  /// da virgola valgono come alternative ("Elfo, Goblin").
   final String subtype;
   final int? cmcMin;
   final int? cmcMax;
@@ -85,7 +125,19 @@ class SearchQuery {
 
   /// Chiave del formato (vedi kFormats): solo carte legali.
   final String? format;
-  final String oracleText;
+  /// Condizioni sul testo della carta, combinate secondo [textMode] (le esclusioni valgono sempre).
+  final List<TextRule> textRules;
+  final MatchMode textMode;
+
+  /// Forza e costituzione (solo valori numerici; per le bifronte basta una faccia).
+  final int? powerMin;
+  final int? powerMax;
+  final int? toughnessMin;
+  final int? toughnessMax;
+
+  /// Solo carte della lista Game Changers (bracket Commander) / della Reserved List.
+  final bool gameChanger;
+  final bool reserved;
   final int? priceMinCents;
   final int? priceMaxCents;
   final SearchSort sort;
@@ -99,13 +151,15 @@ class SearchQuery {
   int get activeFilterCount => [
         colors != 0 || colorless,
         identity != null,
-        types != 0,
+        types != 0 || excludedTypes != 0,
         subtype.trim().isNotEmpty,
         cmcMin != null || cmcMax != null,
         rarities != 0,
         setCode != null,
         format != null,
-        oracleText.trim().isNotEmpty,
+        textRules.any((r) => !r.isEmpty),
+        powerMin != null || powerMax != null || toughnessMin != null || toughnessMax != null,
+        gameChanger || reserved,
         priceMinCents != null || priceMaxCents != null,
       ].where((active) => active).length;
 
@@ -119,13 +173,22 @@ class SearchQuery {
     ColorMatch? colorMatch,
     ValueGetter<int?>? identity,
     int? types,
+    int? excludedTypes,
+    MatchMode? typeMode,
     String? subtype,
     ValueGetter<int?>? cmcMin,
     ValueGetter<int?>? cmcMax,
     int? rarities,
     ValueGetter<String?>? setCode,
     ValueGetter<String?>? format,
-    String? oracleText,
+    List<TextRule>? textRules,
+    MatchMode? textMode,
+    ValueGetter<int?>? powerMin,
+    ValueGetter<int?>? powerMax,
+    ValueGetter<int?>? toughnessMin,
+    ValueGetter<int?>? toughnessMax,
+    bool? gameChanger,
+    bool? reserved,
     ValueGetter<int?>? priceMinCents,
     ValueGetter<int?>? priceMaxCents,
     SearchSort? sort,
@@ -138,13 +201,22 @@ class SearchQuery {
         colorMatch: colorMatch ?? this.colorMatch,
         identity: identity != null ? identity() : this.identity,
         types: types ?? this.types,
+        excludedTypes: excludedTypes ?? this.excludedTypes,
+        typeMode: typeMode ?? this.typeMode,
         subtype: subtype ?? this.subtype,
         cmcMin: cmcMin != null ? cmcMin() : this.cmcMin,
         cmcMax: cmcMax != null ? cmcMax() : this.cmcMax,
         rarities: rarities ?? this.rarities,
         setCode: setCode != null ? setCode() : this.setCode,
         format: format != null ? format() : this.format,
-        oracleText: oracleText ?? this.oracleText,
+        textRules: textRules ?? this.textRules,
+        textMode: textMode ?? this.textMode,
+        powerMin: powerMin != null ? powerMin() : this.powerMin,
+        powerMax: powerMax != null ? powerMax() : this.powerMax,
+        toughnessMin: toughnessMin != null ? toughnessMin() : this.toughnessMin,
+        toughnessMax: toughnessMax != null ? toughnessMax() : this.toughnessMax,
+        gameChanger: gameChanger ?? this.gameChanger,
+        reserved: reserved ?? this.reserved,
         priceMinCents: priceMinCents != null ? priceMinCents() : this.priceMinCents,
         priceMaxCents: priceMaxCents != null ? priceMaxCents() : this.priceMaxCents,
         sort: sort ?? this.sort,
@@ -154,11 +226,11 @@ class SearchQuery {
   (Object?, Object?, Object?, Object?, Object?, Object?, Object?, Object?, Object?) get _key => (
         text,
         (colors, colorless, colorMatch, identity),
-        (types, subtype),
-        (cmcMin, cmcMax),
-        rarities,
+        (types, excludedTypes, typeMode, subtype),
+        (cmcMin, cmcMax, powerMin, powerMax, toughnessMin, toughnessMax),
+        (rarities, gameChanger, reserved),
         (setCode, format),
-        oracleText,
+        (Object.hashAll(textRules), textRules.length, textMode, textRules.join('\u0001')),
         (priceMinCents, priceMaxCents),
         (sort, italian),
       );

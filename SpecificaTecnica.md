@@ -183,6 +183,10 @@ I riferimenti al catalogo sono "leggeri" (nessuna FK tra i due file): `scryfall_
 **`decks`**
 * `id` (INTEGER PK), `name`, `format` (TEXT), `description` (TEXT, NULLABLE), `cover_scryfall_uuid` (TEXT, NULLABLE), `sort_order`, `created_at`, `updated_at`
 
+**`deck_folders`** (cartelle dei mazzi)
+* `id` (INTEGER PK), `name`, `parent_id` (INTEGER, NULLABLE, FK → `deck_folders.id` — null = radice), `created_at`
+* `decks.folder_id` (INTEGER, NULLABLE, FK → `deck_folders.id` ON DELETE SET NULL)
+
 **`deck_cards`**
 * `id` (INTEGER PK), `deck_id` (INTEGER FK → `decks.id`, ON DELETE CASCADE)
 * `scryfall_uuid`, `oracle_uuid` (INDEX), `set_code`, `collector_number`
@@ -215,7 +219,7 @@ I riferimenti al catalogo sono "leggeri" (nessuna FK tra i due file): `scryfall_
 * `target_player_id` (INTEGER, NULLABLE, FK → `players.id` ON DELETE SET NULL — solo frasi: la frase parte solo contro / a causa di quel giocatore)
 * `image_id` (non più usato da v5: prima abbinava una frase a un'immagine; resta per compatibilità, sempre NULL)
 * I file stanno in `<support>/media/`; eliminando la riga si elimina il file.
-* Schema `user.db` v3 (v4: colonna `players.tts_voice`; v5: `mood` e `target_player_id`, categoria delle vecchie immagini dedotta dai loro momenti, `bigHit` → `damageTaken`). Backup **v4 in formato .zip** (`backup.json` + cartella `media/`); i backup precedenti (.zip v3 e `.json`) restano importabili.
+* Schema `user.db` v3 (v4: colonna `players.tts_voice`; v5: `mood` e `target_player_id`, categoria delle vecchie immagini dedotta dai loro momenti, `bigHit` → `damageTaken`; v6: `deck_folders` e `decks.folder_id`). Backup **v5 in formato .zip** (v5 aggiunge le cartelle dei mazzi) (`backup.json` + cartella `media/`); i backup precedenti (.zip v3 e `.json`) restano importabili.
 
 ---
 
@@ -227,7 +231,10 @@ I riferimenti al catalogo sono "leggeri" (nessuna FK tra i due file): `scryfall_
 
 ### Modulo 1: Ricerca Avanzata & Dettaglio Carta
 * **Barra di ricerca istantanea:** Ricerca per nome (IT/EN) con aggiornamento dei risultati ad ogni battitura (< 30ms via FTS5 `trigram`), con debounce minimo (~50ms) e query eseguite fuori dal thread UI.
-* **Filtri granulari:** Colori (esatti, inclusi, al massimo — via bitmask), Identità di colore (Commander), Tipo/Sottotipo, Costo di Mana (CMC), Rarità, Espansione (Set), Formato legale (via bitmask), Testo nel box (FTS5), Range di prezzo EUR.
+* **Filtri granulari:** Colori (esatti, inclusi, al massimo — via bitmask), Identità di colore (Commander), Tipo/Sottotipo, Costo di Mana (CMC), Forza e Costituzione, Rarità, Espansione (Set), Formato legale (via bitmask), Testo nel box (FTS5), Speciali (Game Changer, Reserved List), Range di prezzo EUR.
+  * **Tipi a tre stati:** un tocco = richiesto, due = escluso; con più tipi richiesti si sceglie "Tutti i tipi" o "Almeno uno". Sottotipi separati da virgola = alternative ("Elfo, Goblin").
+  * **Testo della carta a condizioni:** più righe, ciascuna "contiene" (+) o "non contiene" (−); le condizioni incluse si combinano in **E** (tutte) o **O** (almeno una), le esclusioni valgono sempre. In una riga le parole vanno trovate in qualsiasi ordine (anche come inizio di parola), le parti "tra virgolette" sono frasi esatte. Ogni condizione è una sottoquery su `text_fts` (testo inglese e italiano), combinata in SQL.
+  * **Forza/Costituzione:** solo valori numerici; per le carte multi-faccia basta una faccia (`card_faces`).
 * **Scheda Dettaglio Carta:**
   * Visualizzazione immagine ad alta risoluzione (con flip animato per carte bifronte / MDFC, usando `has_back_image` e `card_faces`).
   * Selettore rapido di tutte le **versioni/ristampe** (stesso `oracle_id`) con confronto prezzi Cardmarket (Foil / Non-Foil).
@@ -236,6 +243,7 @@ I riferimenti al catalogo sono "leggeri" (nessuna FK tra i due file): `scryfall_
 
 ### Modulo 2: Deckbuilder & Gestione Collezione
 * **Deckbuilder:**
+  * **Cartelle dei mazzi** (tabella `deck_folders`, sottocartelle a qualsiasi profondità; `decks.folder_id`): si entra toccando una cartella, percorso in alto, indietro = cartella superiore. Per ogni mazzo: rinomina, **duplica**, **copia in** cartella, **sposta in** cartella, elimina (anche dall'interno del mazzo). Per ogni cartella: rinomina, sposta (mai dentro sé stessa), elimina — mazzi e sottocartelle salgono di un livello, nulla va perso. Pressione prolungata = selezione multipla di mazzi e cartelle (sposta, duplica, elimina).
   * Creazione mazzi con validazione regole formato (es. 100 carte singleton + identità colore per Commander, usando `color_identity` bitmask).
   * Raggruppamento per Tipo, Costo di Mana, Colore o Tag (una carta compare in ognuno dei suoi tag). Vista a **lista** compatta (illustrazione ritagliata `art_crop` grande con la quantità, nome, costo di mana; sotto simbolo del set colorato per rarità, pallino di possesso, tag come etichette colorate e prezzo) o a **griglia** di immagini.
   * **Selezione multipla:** pressione prolungata su una carta (lista o griglia) attiva la selezione; i tocchi successivi aggiungono/tolgono carte. Barra contestuale con conteggio, "Seleziona tutto", **sposta** in Mazzo / Sideboard / Forse / Comandante (le righe uguali si uniscono), **tag** (spuntato se tutte le selezionate lo hanno, trattino se solo alcune; tocco = aggiungi a tutte o togli) e rimozione. Indietro esce dalla selezione.

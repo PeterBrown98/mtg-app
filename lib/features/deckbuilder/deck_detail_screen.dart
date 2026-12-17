@@ -10,6 +10,7 @@ import '../../core/database/user/deck_formats.dart';
 import '../../core/database/user/user_database.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/providers.dart';
+import '../../core/router/app_router.dart';
 import '../../core/services/file_transfer.dart';
 import '../collection/data/collection_csv.dart';
 import '../../core/settings/settings.dart';
@@ -30,6 +31,7 @@ import 'deck_providers.dart';
 import 'widgets/add_cards_sheet.dart';
 import 'widgets/deck_card_sheet.dart';
 import 'widgets/deck_stats_view.dart';
+import 'widgets/folder_picker.dart';
 
 class DeckDetailScreen extends ConsumerStatefulWidget {
   const DeckDetailScreen({super.key, required this.deckId});
@@ -133,6 +135,12 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
           content: exportDeckCsv(analysis.entries),
           mimeType: 'text/csv',
         );
+      case 'duplicate':
+        final copy = await _db.duplicateDeck(deck.id, name: l10n.deckCopyName(deck.name));
+        if (mounted) context.go(Routes.deck(copy));
+      case 'folder':
+        final target = await showFolderPicker(context, ref, title: l10n.moveToFolder, current: deck.folderId);
+        if (target != null) await _db.moveDecks([deck.id], target.id);
       case 'delete':
         if (await confirmDelete(context, l10n.deleteDeckConfirm(deck.name))) {
           await _db.deleteDeck(deck.id);
@@ -257,6 +265,8 @@ class _DeckDetailScreenState extends ConsumerState<DeckDetailScreen> {
           itemBuilder: (_) => [
             PopupMenuItem(value: 'rename', child: Text(l10n.rename)),
             PopupMenuItem(value: 'format', child: Text(l10n.deckFormat)),
+            PopupMenuItem(value: 'duplicate', child: Text(l10n.duplicate)),
+            PopupMenuItem(value: 'folder', child: Text(l10n.moveToFolder)),
             PopupMenuItem(value: 'import', child: Text(l10n.importText)),
             PopupMenuItem(value: 'export', child: Text(l10n.exportText)),
             PopupMenuItem(value: 'importCsv', child: Text(l10n.importCsv)),

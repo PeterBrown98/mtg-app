@@ -1108,6 +1108,308 @@ class ListItemsCompanion extends UpdateCompanion<ListItem> {
   }
 }
 
+class $DeckFoldersTable extends DeckFolders
+    with TableInfo<$DeckFoldersTable, DeckFolder> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DeckFoldersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _parentIdMeta = const VerificationMeta(
+    'parentId',
+  );
+  @override
+  late final GeneratedColumn<int> parentId = GeneratedColumn<int>(
+    'parent_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES deck_folders (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, parentId, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'deck_folders';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DeckFolder> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('parent_id')) {
+      context.handle(
+        _parentIdMeta,
+        parentId.isAcceptableOrUnknown(data['parent_id']!, _parentIdMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DeckFolder map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DeckFolder(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      parentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}parent_id'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $DeckFoldersTable createAlias(String alias) {
+    return $DeckFoldersTable(attachedDatabase, alias);
+  }
+}
+
+class DeckFolder extends DataClass implements Insertable<DeckFolder> {
+  final int id;
+  final String name;
+
+  /// Cartella che la contiene (null = radice).
+  final int? parentId;
+  final DateTime createdAt;
+  const DeckFolder({
+    required this.id,
+    required this.name,
+    this.parentId,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || parentId != null) {
+      map['parent_id'] = Variable<int>(parentId);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  DeckFoldersCompanion toCompanion(bool nullToAbsent) {
+    return DeckFoldersCompanion(
+      id: Value(id),
+      name: Value(name),
+      parentId: parentId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(parentId),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory DeckFolder.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DeckFolder(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      parentId: serializer.fromJson<int?>(json['parentId']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'parentId': serializer.toJson<int?>(parentId),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  DeckFolder copyWith({
+    int? id,
+    String? name,
+    Value<int?> parentId = const Value.absent(),
+    DateTime? createdAt,
+  }) => DeckFolder(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    parentId: parentId.present ? parentId.value : this.parentId,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  DeckFolder copyWithCompanion(DeckFoldersCompanion data) {
+    return DeckFolder(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      parentId: data.parentId.present ? data.parentId.value : this.parentId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DeckFolder(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('parentId: $parentId, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, parentId, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DeckFolder &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.parentId == this.parentId &&
+          other.createdAt == this.createdAt);
+}
+
+class DeckFoldersCompanion extends UpdateCompanion<DeckFolder> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<int?> parentId;
+  final Value<DateTime> createdAt;
+  const DeckFoldersCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.parentId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  DeckFoldersCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    this.parentId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  }) : name = Value(name);
+  static Insertable<DeckFolder> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<int>? parentId,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (parentId != null) 'parent_id': parentId,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  DeckFoldersCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<int?>? parentId,
+    Value<DateTime>? createdAt,
+  }) {
+    return DeckFoldersCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      parentId: parentId ?? this.parentId,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (parentId.present) {
+      map['parent_id'] = Variable<int>(parentId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DeckFoldersCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('parentId: $parentId, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $DecksTable extends Decks with TableInfo<$DecksTable, Deck> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -1143,6 +1445,20 @@ class $DecksTable extends Decks with TableInfo<$DecksTable, Deck> {
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+  );
+  static const VerificationMeta _folderIdMeta = const VerificationMeta(
+    'folderId',
+  );
+  @override
+  late final GeneratedColumn<int> folderId = GeneratedColumn<int>(
+    'folder_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES deck_folders (id) ON DELETE SET NULL',
+    ),
   );
   static const VerificationMeta _descriptionMeta = const VerificationMeta(
     'description',
@@ -1208,6 +1524,7 @@ class $DecksTable extends Decks with TableInfo<$DecksTable, Deck> {
     id,
     name,
     format,
+    folderId,
     description,
     coverScryfallUuid,
     sortOrder,
@@ -1244,6 +1561,12 @@ class $DecksTable extends Decks with TableInfo<$DecksTable, Deck> {
       );
     } else if (isInserting) {
       context.missing(_formatMeta);
+    }
+    if (data.containsKey('folder_id')) {
+      context.handle(
+        _folderIdMeta,
+        folderId.isAcceptableOrUnknown(data['folder_id']!, _folderIdMeta),
+      );
     }
     if (data.containsKey('description')) {
       context.handle(
@@ -1302,6 +1625,10 @@ class $DecksTable extends Decks with TableInfo<$DecksTable, Deck> {
         DriftSqlType.string,
         data['${effectivePrefix}format'],
       )!,
+      folderId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}folder_id'],
+      ),
       description: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}description'],
@@ -1335,6 +1662,9 @@ class Deck extends DataClass implements Insertable<Deck> {
   final int id;
   final String name;
   final String format;
+
+  /// Cartella del mazzo (null = radice).
+  final int? folderId;
   final String? description;
   final String? coverScryfallUuid;
   final int sortOrder;
@@ -1344,6 +1674,7 @@ class Deck extends DataClass implements Insertable<Deck> {
     required this.id,
     required this.name,
     required this.format,
+    this.folderId,
     this.description,
     this.coverScryfallUuid,
     required this.sortOrder,
@@ -1356,6 +1687,9 @@ class Deck extends DataClass implements Insertable<Deck> {
     map['id'] = Variable<int>(id);
     map['name'] = Variable<String>(name);
     map['format'] = Variable<String>(format);
+    if (!nullToAbsent || folderId != null) {
+      map['folder_id'] = Variable<int>(folderId);
+    }
     if (!nullToAbsent || description != null) {
       map['description'] = Variable<String>(description);
     }
@@ -1373,6 +1707,9 @@ class Deck extends DataClass implements Insertable<Deck> {
       id: Value(id),
       name: Value(name),
       format: Value(format),
+      folderId: folderId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(folderId),
       description: description == null && nullToAbsent
           ? const Value.absent()
           : Value(description),
@@ -1394,6 +1731,7 @@ class Deck extends DataClass implements Insertable<Deck> {
       id: serializer.fromJson<int>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       format: serializer.fromJson<String>(json['format']),
+      folderId: serializer.fromJson<int?>(json['folderId']),
       description: serializer.fromJson<String?>(json['description']),
       coverScryfallUuid: serializer.fromJson<String?>(
         json['coverScryfallUuid'],
@@ -1410,6 +1748,7 @@ class Deck extends DataClass implements Insertable<Deck> {
       'id': serializer.toJson<int>(id),
       'name': serializer.toJson<String>(name),
       'format': serializer.toJson<String>(format),
+      'folderId': serializer.toJson<int?>(folderId),
       'description': serializer.toJson<String?>(description),
       'coverScryfallUuid': serializer.toJson<String?>(coverScryfallUuid),
       'sortOrder': serializer.toJson<int>(sortOrder),
@@ -1422,6 +1761,7 @@ class Deck extends DataClass implements Insertable<Deck> {
     int? id,
     String? name,
     String? format,
+    Value<int?> folderId = const Value.absent(),
     Value<String?> description = const Value.absent(),
     Value<String?> coverScryfallUuid = const Value.absent(),
     int? sortOrder,
@@ -1431,6 +1771,7 @@ class Deck extends DataClass implements Insertable<Deck> {
     id: id ?? this.id,
     name: name ?? this.name,
     format: format ?? this.format,
+    folderId: folderId.present ? folderId.value : this.folderId,
     description: description.present ? description.value : this.description,
     coverScryfallUuid: coverScryfallUuid.present
         ? coverScryfallUuid.value
@@ -1444,6 +1785,7 @@ class Deck extends DataClass implements Insertable<Deck> {
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
       format: data.format.present ? data.format.value : this.format,
+      folderId: data.folderId.present ? data.folderId.value : this.folderId,
       description: data.description.present
           ? data.description.value
           : this.description,
@@ -1462,6 +1804,7 @@ class Deck extends DataClass implements Insertable<Deck> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('format: $format, ')
+          ..write('folderId: $folderId, ')
           ..write('description: $description, ')
           ..write('coverScryfallUuid: $coverScryfallUuid, ')
           ..write('sortOrder: $sortOrder, ')
@@ -1476,6 +1819,7 @@ class Deck extends DataClass implements Insertable<Deck> {
     id,
     name,
     format,
+    folderId,
     description,
     coverScryfallUuid,
     sortOrder,
@@ -1489,6 +1833,7 @@ class Deck extends DataClass implements Insertable<Deck> {
           other.id == this.id &&
           other.name == this.name &&
           other.format == this.format &&
+          other.folderId == this.folderId &&
           other.description == this.description &&
           other.coverScryfallUuid == this.coverScryfallUuid &&
           other.sortOrder == this.sortOrder &&
@@ -1500,6 +1845,7 @@ class DecksCompanion extends UpdateCompanion<Deck> {
   final Value<int> id;
   final Value<String> name;
   final Value<String> format;
+  final Value<int?> folderId;
   final Value<String?> description;
   final Value<String?> coverScryfallUuid;
   final Value<int> sortOrder;
@@ -1509,6 +1855,7 @@ class DecksCompanion extends UpdateCompanion<Deck> {
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.format = const Value.absent(),
+    this.folderId = const Value.absent(),
     this.description = const Value.absent(),
     this.coverScryfallUuid = const Value.absent(),
     this.sortOrder = const Value.absent(),
@@ -1519,6 +1866,7 @@ class DecksCompanion extends UpdateCompanion<Deck> {
     this.id = const Value.absent(),
     required String name,
     required String format,
+    this.folderId = const Value.absent(),
     this.description = const Value.absent(),
     this.coverScryfallUuid = const Value.absent(),
     this.sortOrder = const Value.absent(),
@@ -1530,6 +1878,7 @@ class DecksCompanion extends UpdateCompanion<Deck> {
     Expression<int>? id,
     Expression<String>? name,
     Expression<String>? format,
+    Expression<int>? folderId,
     Expression<String>? description,
     Expression<String>? coverScryfallUuid,
     Expression<int>? sortOrder,
@@ -1540,6 +1889,7 @@ class DecksCompanion extends UpdateCompanion<Deck> {
       if (id != null) 'id': id,
       if (name != null) 'name': name,
       if (format != null) 'format': format,
+      if (folderId != null) 'folder_id': folderId,
       if (description != null) 'description': description,
       if (coverScryfallUuid != null) 'cover_scryfall_uuid': coverScryfallUuid,
       if (sortOrder != null) 'sort_order': sortOrder,
@@ -1552,6 +1902,7 @@ class DecksCompanion extends UpdateCompanion<Deck> {
     Value<int>? id,
     Value<String>? name,
     Value<String>? format,
+    Value<int?>? folderId,
     Value<String?>? description,
     Value<String?>? coverScryfallUuid,
     Value<int>? sortOrder,
@@ -1562,6 +1913,7 @@ class DecksCompanion extends UpdateCompanion<Deck> {
       id: id ?? this.id,
       name: name ?? this.name,
       format: format ?? this.format,
+      folderId: folderId ?? this.folderId,
       description: description ?? this.description,
       coverScryfallUuid: coverScryfallUuid ?? this.coverScryfallUuid,
       sortOrder: sortOrder ?? this.sortOrder,
@@ -1581,6 +1933,9 @@ class DecksCompanion extends UpdateCompanion<Deck> {
     }
     if (format.present) {
       map['format'] = Variable<String>(format.value);
+    }
+    if (folderId.present) {
+      map['folder_id'] = Variable<int>(folderId.value);
     }
     if (description.present) {
       map['description'] = Variable<String>(description.value);
@@ -1606,6 +1961,7 @@ class DecksCompanion extends UpdateCompanion<Deck> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('format: $format, ')
+          ..write('folderId: $folderId, ')
           ..write('description: $description, ')
           ..write('coverScryfallUuid: $coverScryfallUuid, ')
           ..write('sortOrder: $sortOrder, ')
@@ -4302,6 +4658,7 @@ abstract class _$UserDatabase extends GeneratedDatabase {
   $UserDatabaseManager get managers => $UserDatabaseManager(this);
   late final $ListsTable lists = $ListsTable(this);
   late final $ListItemsTable listItems = $ListItemsTable(this);
+  late final $DeckFoldersTable deckFolders = $DeckFoldersTable(this);
   late final $DecksTable decks = $DecksTable(this);
   late final $DeckCardsTable deckCards = $DeckCardsTable(this);
   late final $DeckTagsTable deckTags = $DeckTagsTable(this);
@@ -4325,6 +4682,7 @@ abstract class _$UserDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     lists,
     listItems,
+    deckFolders,
     decks,
     deckCards,
     deckTags,
@@ -4342,6 +4700,20 @@ abstract class _$UserDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('list_items', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'deck_folders',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('deck_folders', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'deck_folders',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('decks', kind: UpdateKind.update)],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
@@ -5148,10 +5520,387 @@ typedef $$ListItemsTableProcessedTableManager =
       ListItem,
       PrefetchHooks Function({bool listId})
     >;
+typedef $$DeckFoldersTableCreateCompanionBuilder =
+    DeckFoldersCompanion Function({
+      Value<int> id,
+      required String name,
+      Value<int?> parentId,
+      Value<DateTime> createdAt,
+    });
+typedef $$DeckFoldersTableUpdateCompanionBuilder =
+    DeckFoldersCompanion Function({
+      Value<int> id,
+      Value<String> name,
+      Value<int?> parentId,
+      Value<DateTime> createdAt,
+    });
+
+final class $$DeckFoldersTableReferences
+    extends BaseReferences<_$UserDatabase, $DeckFoldersTable, DeckFolder> {
+  $$DeckFoldersTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $DeckFoldersTable _parentIdTable(_$UserDatabase db) =>
+      db.deckFolders.createAlias('deck_folders__parent_id__deck_folders__id');
+
+  $$DeckFoldersTableProcessedTableManager? get parentId {
+    final $_column = $_itemColumn<int>('parent_id');
+    if ($_column == null) return null;
+    final manager = $$DeckFoldersTableTableManager(
+      $_db,
+      $_db.deckFolders,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_parentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$DecksTable, List<Deck>> _decksRefsTable(
+    _$UserDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.decks,
+    aliasName: 'deck_folders__id__decks__folder_id',
+  );
+
+  $$DecksTableProcessedTableManager get decksRefs {
+    final manager = $$DecksTableTableManager(
+      $_db,
+      $_db.decks,
+    ).filter((f) => f.folderId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_decksRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$DeckFoldersTableFilterComposer
+    extends Composer<_$UserDatabase, $DeckFoldersTable> {
+  $$DeckFoldersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$DeckFoldersTableFilterComposer get parentId {
+    final $$DeckFoldersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.parentId,
+      referencedTable: $db.deckFolders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DeckFoldersTableFilterComposer(
+            $db: $db,
+            $table: $db.deckFolders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> decksRefs(
+    Expression<bool> Function($$DecksTableFilterComposer f) f,
+  ) {
+    final $$DecksTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.decks,
+      getReferencedColumn: (t) => t.folderId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DecksTableFilterComposer(
+            $db: $db,
+            $table: $db.decks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$DeckFoldersTableOrderingComposer
+    extends Composer<_$UserDatabase, $DeckFoldersTable> {
+  $$DeckFoldersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$DeckFoldersTableOrderingComposer get parentId {
+    final $$DeckFoldersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.parentId,
+      referencedTable: $db.deckFolders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DeckFoldersTableOrderingComposer(
+            $db: $db,
+            $table: $db.deckFolders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DeckFoldersTableAnnotationComposer
+    extends Composer<_$UserDatabase, $DeckFoldersTable> {
+  $$DeckFoldersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$DeckFoldersTableAnnotationComposer get parentId {
+    final $$DeckFoldersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.parentId,
+      referencedTable: $db.deckFolders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DeckFoldersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.deckFolders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> decksRefs<T extends Object>(
+    Expression<T> Function($$DecksTableAnnotationComposer a) f,
+  ) {
+    final $$DecksTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.decks,
+      getReferencedColumn: (t) => t.folderId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DecksTableAnnotationComposer(
+            $db: $db,
+            $table: $db.decks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$DeckFoldersTableTableManager
+    extends
+        RootTableManager<
+          _$UserDatabase,
+          $DeckFoldersTable,
+          DeckFolder,
+          $$DeckFoldersTableFilterComposer,
+          $$DeckFoldersTableOrderingComposer,
+          $$DeckFoldersTableAnnotationComposer,
+          $$DeckFoldersTableCreateCompanionBuilder,
+          $$DeckFoldersTableUpdateCompanionBuilder,
+          (DeckFolder, $$DeckFoldersTableReferences),
+          DeckFolder,
+          PrefetchHooks Function({bool parentId, bool decksRefs})
+        > {
+  $$DeckFoldersTableTableManager(_$UserDatabase db, $DeckFoldersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DeckFoldersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DeckFoldersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DeckFoldersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<int?> parentId = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => DeckFoldersCompanion(
+                id: id,
+                name: name,
+                parentId: parentId,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                Value<int?> parentId = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => DeckFoldersCompanion.insert(
+                id: id,
+                name: name,
+                parentId: parentId,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DeckFoldersTable, DeckFolder>(table),
+                  $$DeckFoldersTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({parentId = false, decksRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (decksRefs) db.decks],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (parentId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.parentId,
+                        referencedTable: $$DeckFoldersTableReferences
+                            ._parentIdTable(db),
+                        referencedColumn: $$DeckFoldersTableReferences
+                            ._parentIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (decksRefs)
+                    await $_getPrefetchedDataByColumns<
+                      DeckFolder,
+                      $DeckFoldersTable,
+                      Deck,
+                      $DecksTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$DeckFoldersTableReferences
+                          ._decksRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$DeckFoldersTableReferences(db, table, p0).decksRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'folder_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$DeckFoldersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$UserDatabase,
+      $DeckFoldersTable,
+      DeckFolder,
+      $$DeckFoldersTableFilterComposer,
+      $$DeckFoldersTableOrderingComposer,
+      $$DeckFoldersTableAnnotationComposer,
+      $$DeckFoldersTableCreateCompanionBuilder,
+      $$DeckFoldersTableUpdateCompanionBuilder,
+      (DeckFolder, $$DeckFoldersTableReferences),
+      DeckFolder,
+      PrefetchHooks Function({bool parentId, bool decksRefs})
+    >;
 typedef $$DecksTableCreateCompanionBuilder = DecksCompanion Function({
   Value<int> id,
   required String name,
   required String format,
+  Value<int?> folderId,
   Value<String?> description,
   Value<String?> coverScryfallUuid,
   Value<int> sortOrder,
@@ -5162,6 +5911,7 @@ typedef $$DecksTableUpdateCompanionBuilder = DecksCompanion Function({
   Value<int> id,
   Value<String> name,
   Value<String> format,
+  Value<int?> folderId,
   Value<String?> description,
   Value<String?> coverScryfallUuid,
   Value<int> sortOrder,
@@ -5172,6 +5922,23 @@ typedef $$DecksTableUpdateCompanionBuilder = DecksCompanion Function({
 final class $$DecksTableReferences
     extends BaseReferences<_$UserDatabase, $DecksTable, Deck> {
   $$DecksTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $DeckFoldersTable _folderIdTable(_$UserDatabase db) =>
+      db.deckFolders.createAlias('decks__folder_id__deck_folders__id');
+
+  $$DeckFoldersTableProcessedTableManager? get folderId {
+    final $_column = $_itemColumn<int>('folder_id');
+    if ($_column == null) return null;
+    final manager = $$DeckFoldersTableTableManager(
+      $_db,
+      $_db.deckFolders,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_folderIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
 
   static MultiTypedResultKey<$DeckCardsTable, List<DeckCard>>
   _deckCardsRefsTable(_$UserDatabase db) => MultiTypedResultKey.fromTable(
@@ -5257,6 +6024,29 @@ class $$DecksTableFilterComposer extends Composer<_$UserDatabase, $DecksTable> {
     column: $table.updatedAt,
     builder: (column) => ColumnFilters(column),
   );
+
+  $$DeckFoldersTableFilterComposer get folderId {
+    final $$DeckFoldersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.folderId,
+      referencedTable: $db.deckFolders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DeckFoldersTableFilterComposer(
+            $db: $db,
+            $table: $db.deckFolders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 
   Expression<bool> deckCardsRefs(
     Expression<bool> Function($$DeckCardsTableFilterComposer f) f,
@@ -5357,6 +6147,29 @@ class $$DecksTableOrderingComposer
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  $$DeckFoldersTableOrderingComposer get folderId {
+    final $$DeckFoldersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.folderId,
+      referencedTable: $db.deckFolders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DeckFoldersTableOrderingComposer(
+            $db: $db,
+            $table: $db.deckFolders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$DecksTableAnnotationComposer
@@ -5395,6 +6208,29 @@ class $$DecksTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$DeckFoldersTableAnnotationComposer get folderId {
+    final $$DeckFoldersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.folderId,
+      referencedTable: $db.deckFolders,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DeckFoldersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.deckFolders,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 
   Expression<T> deckCardsRefs<T extends Object>(
     Expression<T> Function($$DeckCardsTableAnnotationComposer a) f,
@@ -5460,7 +6296,11 @@ class $$DecksTableTableManager
           $$DecksTableUpdateCompanionBuilder,
           (Deck, $$DecksTableReferences),
           Deck,
-          PrefetchHooks Function({bool deckCardsRefs, bool playerDecksRefs})
+          PrefetchHooks Function({
+            bool folderId,
+            bool deckCardsRefs,
+            bool playerDecksRefs,
+          })
         > {
   $$DecksTableTableManager(_$UserDatabase db, $DecksTable table)
     : super(
@@ -5478,6 +6318,7 @@ class $$DecksTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<String> format = const Value.absent(),
+                Value<int?> folderId = const Value.absent(),
                 Value<String?> description = const Value.absent(),
                 Value<String?> coverScryfallUuid = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
@@ -5487,6 +6328,7 @@ class $$DecksTableTableManager
                 id: id,
                 name: name,
                 format: format,
+                folderId: folderId,
                 description: description,
                 coverScryfallUuid: coverScryfallUuid,
                 sortOrder: sortOrder,
@@ -5498,6 +6340,7 @@ class $$DecksTableTableManager
                 Value<int> id = const Value.absent(),
                 required String name,
                 required String format,
+                Value<int?> folderId = const Value.absent(),
                 Value<String?> description = const Value.absent(),
                 Value<String?> coverScryfallUuid = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
@@ -5507,6 +6350,7 @@ class $$DecksTableTableManager
                 id: id,
                 name: name,
                 format: format,
+                folderId: folderId,
                 description: description,
                 coverScryfallUuid: coverScryfallUuid,
                 sortOrder: sortOrder,
@@ -5522,14 +6366,47 @@ class $$DecksTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({deckCardsRefs = false, playerDecksRefs = false}) {
+              ({
+                folderId = false,
+                deckCardsRefs = false,
+                playerDecksRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (deckCardsRefs) db.deckCards,
                     if (playerDecksRefs) db.playerDecks,
                   ],
-                  addJoins: null,
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (folderId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.folderId,
+                            referencedTable: $$DecksTableReferences
+                                ._folderIdTable(db),
+                            referencedColumn: $$DecksTableReferences
+                                ._folderIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (deckCardsRefs)
@@ -5592,7 +6469,11 @@ typedef $$DecksTableProcessedTableManager =
       $$DecksTableUpdateCompanionBuilder,
       (Deck, $$DecksTableReferences),
       Deck,
-      PrefetchHooks Function({bool deckCardsRefs, bool playerDecksRefs})
+      PrefetchHooks Function({
+        bool folderId,
+        bool deckCardsRefs,
+        bool playerDecksRefs,
+      })
     >;
 typedef $$DeckCardsTableCreateCompanionBuilder = DeckCardsCompanion Function({
   required String scryfallUuid,
@@ -7618,6 +8499,8 @@ class $UserDatabaseManager {
       $$ListsTableTableManager(_db, _db.lists);
   $$ListItemsTableTableManager get listItems =>
       $$ListItemsTableTableManager(_db, _db.listItems);
+  $$DeckFoldersTableTableManager get deckFolders =>
+      $$DeckFoldersTableTableManager(_db, _db.deckFolders);
   $$DecksTableTableManager get decks =>
       $$DecksTableTableManager(_db, _db.decks);
   $$DeckCardsTableTableManager get deckCards =>

@@ -165,19 +165,42 @@ class CardSearchRepository {
       vars.add(Variable.withInt(~identity & 31));
     }
 
+    final included = [for (final t in CardType.values) if (q.types & t.bit != 0) t];
+    if (included.isNotEmpty) {
+      final join = q.typeMode == MatchMode.all ? ' AND ' : ' OR ';
+      conds.add('(${List.filled(included.length, 'o.type_line LIKE ?').join(join)})');
+      vars.addAll([for (final t in included) Variable.withString('%${t.typeLine}%')]);
+    }
     for (final type in CardType.values) {
-      if (q.types & type.bit != 0) {
-        conds.add('o.type_line LIKE ?');
+      if (q.excludedTypes & type.bit != 0) {
+        conds.add('o.type_line NOT LIKE ?');
         vars.add(Variable.withString('%${type.typeLine}%'));
       }
     }
 
-    final subtype = q.subtype.trim();
-    if (subtype.isNotEmpty) {
-      conds.add(r"(o.type_line LIKE ? ESCAPE '\' OR t.type_line LIKE ? ESCAPE '\')");
-      final pattern = '%${_escapeLike(subtype)}%';
-      vars.addAll([Variable.withString(pattern), Variable.withString(pattern)]);
+    // Più sottotipi separati da virgola: basta uno.
+    final subtypes = q.subtype.split(',').map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
+    if (subtypes.isNotEmpty) {
+      conds.add('(${List.filled(subtypes.length, r"o.type_line LIKE ? ESCAPE '\' OR t.type_line LIKE ? ESCAPE '\'").join(' OR ')})');
+      for (final s in subtypes) {
+        final pattern = '%${_escapeLike(s)}%';
+        vars.addAll([Variable.withString(pattern), Variable.withString(pattern)]);
+      }
     }
+
+    void stat(String column, int? min, int? max) {
+      if (min == null && max == null) return;
+      final range = "$column GLOB '[0-9]*' AND CAST($column AS INTEGER) BETWEEN ? AND ?";
+      conds.add('((${range.replaceAll(column, 'o.$column')}) OR EXISTS (SELECT 1 FROM card_faces f '
+          'WHERE f.oracle_id = o.id AND ${range.replaceAll(column, 'f.$column')}))');
+      final bounds = [Variable.withInt(min ?? -99), Variable.withInt(max ?? 999)];
+      vars.addAll([...bounds, ...bounds]);
+    }
+
+    stat('power', q.powerMin, q.powerMax);
+    stat('toughness', q.toughnessMin, q.toughnessMax);
+    if (q.gameChanger) conds.add('o.is_game_changer = 1');
+    if (q.reserved) conds.add('o.is_reserved = 1');
 
     if (q.cmcMin case final min?) {
       conds.add('o.cmc >= ?');
@@ -208,12 +231,20 @@ class CardSearchRepository {
       vars.add(Variable.withInt(formatBit(format)));
     }
 
-    final oracleText = q.oracleText.trim();
-    if (oracleText.isNotEmpty) {
-      final words = oracleText.split(RegExp(r'\s+')).map((w) => '${_ftsPhrase(w)}*').join(' AND ');
-      conds.add('o.id IN (SELECT rowid FROM text_fts WHERE text_fts MATCH ?)');
-      vars.add(Variable.withString('{oracle_text text_it} : ($words)'));
+    // Testo della carta: condizioni incluse in E/O, esclusioni sempre in E.
+    final positive = <String>[];
+    for (final rule in q.textRules) {
+      final expr = ftsTextExpression(rule.text);
+      if (expr == null) continue;
+      final cond = 'o.id ${rule.exclude ? 'NOT IN' : 'IN'} (SELECT rowid FROM text_fts WHERE text_fts MATCH ?)';
+      vars.add(Variable.withString('{oracle_text text_it} : ($expr)'));
+      if (rule.exclude) {
+        conds.add(cond);
+      } else {
+        positive.add(cond);
+      }
     }
+    if (positive.isNotEmpty) conds.add('(${positive.join(q.textMode == MatchMode.all ? ' AND ' : ' OR ')})');
 
     if (q.priceMinCents case final min?) {
       conds.add('o.min_price_eur_cents >= ?');
@@ -256,6 +287,22 @@ class CardSearchRepository {
       case SearchSort.priceDesc:
         return const _Sql('o.min_price_eur_cents IS NULL, o.min_price_eur_cents DESC, o.name', []);
     }
+  }
+
+  /// Espressione FTS5 per una condizione di testo: le parti tra virgolette diventano frasi
+  /// esatte, le altre parole prefissi; tutte in AND. null se non c'è niente da cercare.
+  static String? ftsTextExpression(String text) {
+    final parts = <String>[];
+    for (final m in RegExp(r'"([^"]*)"?|(\S+)').allMatches(text)) {
+      final phrase = m.group(1);
+      if (phrase != null) {
+        if (phrase.trim().isNotEmpty) parts.add(_ftsPhrase(phrase.trim()));
+      } else {
+        final word = m.group(2)!.replaceAll('"', '');
+        if (RegExp(r'[\p{L}\p{N}]', unicode: true).hasMatch(word)) parts.add('${_ftsPhrase(word)}*');
+      }
+    }
+    return parts.isEmpty ? null : parts.join(' AND ');
   }
 
   /// Frase FTS5 tra virgolette (le virgolette interne vanno raddoppiate).

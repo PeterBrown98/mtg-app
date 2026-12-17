@@ -50,11 +50,25 @@ class ListItems extends Table with CatalogCardRef {
       ];
 }
 
+/// Cartelle (e sottocartelle) dei mazzi.
+@DataClassName('DeckFolder')
+class DeckFolders extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text()();
+
+  /// Cartella che la contiene (null = radice).
+  IntColumn get parentId => integer().nullable().references(DeckFolders, #id, onDelete: KeyAction.cascade)();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
 @DataClassName('Deck')
 class Decks extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get name => text()();
   TextColumn get format => text()();
+
+  /// Cartella del mazzo (null = radice).
+  IntColumn get folderId => integer().nullable().references(DeckFolders, #id, onDelete: KeyAction.setNull)();
   TextColumn get description => text().nullable()();
   TextColumn get coverScryfallUuid => text().nullable()();
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();

@@ -5,7 +5,8 @@ import '../database/user/user_database.dart';
 /// v2: tag multipli per carta (prima una sola "category") ed elenco dei tag.
 /// v3: profili dei giocatori (mazzi, immagini, frasi); i file stanno nello zip.
 /// v4: categoria delle immagini e giocatore bersaglio delle frasi.
-const int kBackupVersion = 4;
+/// v5: cartelle dei mazzi.
+const int kBackupVersion = 5;
 
 class BackupFormatException implements Exception {
   BackupFormatException(this.message);
@@ -20,6 +21,7 @@ extension UserBackup on UserDatabase {
   Future<Map<String, Object?>> exportBackup() async {
     final allLists = await select(lists).get();
     final allItems = await select(listItems).get();
+    final allFolders = await select(deckFolders).get();
     final allDecks = await select(decks).get();
     final allCards = await select(deckCards).get();
     final allTags = await (select(deckTags)..orderBy([(t) => OrderingTerm.asc(t.sortOrder)])).get();
@@ -60,6 +62,9 @@ extension UserBackup on UserDatabase {
           },
       ],
       'deck_tags': [for (final t in allTags) t.name],
+      'deck_folders': [
+        for (final f in allFolders) {'id': f.id, 'name': f.name, 'parent_id': f.parentId},
+      ],
       'decks': [
         for (final d in allDecks)
           {
@@ -68,6 +73,7 @@ extension UserBackup on UserDatabase {
             'format': d.format,
             'description': d.description,
             'cover_scryfall_uuid': d.coverScryfallUuid,
+            'folder_id': d.folderId,
             'created_at': d.createdAt.toUtc().toIso8601String(),
             'updated_at': d.updatedAt.toUtc().toIso8601String(),
             'cards': [
@@ -147,6 +153,7 @@ extension UserBackup on UserDatabase {
         }
       }
       await delete(decks).go();
+      await delete(deckFolders).go();
       await delete(listItems).go();
       await delete(lists).go();
 
@@ -183,6 +190,20 @@ extension UserBackup on UserDatabase {
         }
       }
 
+      // Cartelle: prima tutte, poi i collegamenti alla cartella madre (nuovi id).
+      final folderIds = <int, int>{};
+      final backupFolders = (json['deck_folders'] as List? ?? const []).cast<Map<String, Object?>>();
+      for (final f in backupFolders) {
+        final id = await into(deckFolders).insert(DeckFoldersCompanion.insert(name: f['name'] as String));
+        if (f['id'] is int) folderIds[f['id'] as int] = id;
+      }
+      for (final f in backupFolders) {
+        final id = folderIds[f['id']];
+        final parent = folderIds[f['parent_id']];
+        if (id == null || parent == null) continue;
+        await (update(deckFolders)..where((x) => x.id.equals(id))).write(DeckFoldersCompanion(parentId: Value(parent)));
+      }
+
       final deckIds = <int, int>{};
       for (final d in backupDecks) {
         final deckId = await into(decks).insert(DecksCompanion.insert(
@@ -190,6 +211,7 @@ extension UserBackup on UserDatabase {
           format: d['format'] as String,
           description: Value(d['description'] as String?),
           coverScryfallUuid: Value(d['cover_scryfall_uuid'] as String?),
+          folderId: Value(folderIds[d['folder_id']]),
           createdAt: Value(date(d['created_at'])),
           updatedAt: Value(date(d['updated_at'])),
         ));

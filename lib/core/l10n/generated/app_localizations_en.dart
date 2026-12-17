@@ -184,7 +184,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterSubtype => 'Subtype or word in type line';
 
   @override
-  String get filterSubtypeHint => 'e.g. Goblin, Equipment';
+  String get filterSubtypeHint => 'e.g. Goblin, Elf (comma = either)';
 
   @override
   String get filterCmc => 'Mana value';
@@ -223,7 +223,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterOracleText => 'Card text';
 
   @override
-  String get filterOracleTextHint => 'e.g. draw a card';
+  String get filterOracleTextHint =>
+      'Words in any order, \"in quotes\" for an exact phrase. The button on the left switches between contains (+) and doesn\'t contain (−).';
 
   @override
   String get filterPrice => 'Price (cheapest printing)';
@@ -1670,4 +1671,114 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get done => 'Done';
+
+  @override
+  String get newFolder => 'New folder';
+
+  @override
+  String get moveToFolder => 'Move to folder';
+
+  @override
+  String get copyToFolder => 'Copy to folder';
+
+  @override
+  String get duplicate => 'Duplicate';
+
+  @override
+  String deckCopyName(String name) {
+    return '$name (copy)';
+  }
+
+  @override
+  String get deckDuplicated => 'Deck duplicated';
+
+  @override
+  String deleteFolderConfirm(String name) {
+    return 'Delete the folder “$name”? Its decks and subfolders move to the parent folder.';
+  }
+
+  @override
+  String deleteDecksConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Delete $count decks?',
+      one: 'Delete 1 deck?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteFoldersNote =>
+      'Deleted folders leave their decks and subfolders to the parent folder.';
+
+  @override
+  String folderSummary(int decks, int folders) {
+    String _temp0 = intl.Intl.pluralLogic(
+      decks,
+      locale: localeName,
+      other: '$decks decks',
+      one: '1 deck',
+      zero: 'no decks',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      folders,
+      locale: localeName,
+      other: ' · $folders folders',
+      one: ' · 1 folder',
+      zero: '',
+    );
+    return '$_temp0$_temp1';
+  }
+
+  @override
+  String get folderEmpty =>
+      'Empty folder.\nCreate a deck here or move existing ones in.';
+
+  @override
+  String selectedItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count selected',
+      one: '1 selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filterTypesHint => 'One tap: required. Two taps: excluded.';
+
+  @override
+  String get typeMatchAll => 'All types';
+
+  @override
+  String get typeMatchAny => 'Any of them';
+
+  @override
+  String get textMatchAll => 'All (AND)';
+
+  @override
+  String get textMatchAny => 'Any (OR)';
+
+  @override
+  String get textRuleContains => 'Contains (tap to exclude)';
+
+  @override
+  String get textRuleExcludes => 'Doesn\'t contain (tap to include)';
+
+  @override
+  String get textRuleHint => 'e.g. draw \"a card\"';
+
+  @override
+  String get addTextRule => 'Condition';
+
+  @override
+  String get filterPower => 'Power';
+
+  @override
+  String get filterToughness => 'Toughness';
+
+  @override
+  String get filterSpecial => 'Special';
 }
