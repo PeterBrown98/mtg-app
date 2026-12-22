@@ -8,10 +8,12 @@ import 'search_query.dart';
 class CardSummary {
   const CardSummary({
     required this.oracleId,
+    this.oracleUuid = '',
     required this.name,
     required this.nameIt,
     required this.manaCost,
     required this.typeLine,
+    this.typeLineIt,
     required this.printingId,
     required this.scryfallUuid,
     required this.hasBackImage,
@@ -20,10 +22,12 @@ class CardSummary {
   });
 
   final int oracleId;
+  final String oracleUuid;
   final String name;
   final String? nameIt;
   final String? manaCost;
   final String typeLine;
+  final String? typeLineIt;
   final int printingId;
   final String scryfallUuid;
   final bool hasBackImage;
@@ -31,6 +35,8 @@ class CardSummary {
   final int? foilPriceCents;
 
   String displayName({required bool italian}) => italian ? (nameIt ?? name) : name;
+
+  String displayType({required bool italian}) => italian ? (typeLineIt ?? typeLine) : typeLine;
 
   /// Prezzo da mostrare: non-foil, altrimenti foil.
   int? get displayPriceCents => priceCents ?? foilPriceCents;
@@ -80,7 +86,7 @@ class CardSearchRepository {
           );
 
     final rows = await _db.customSelect(
-      'SELECT o.id, o.name, t.name AS name_it, o.mana_cost, o.type_line, '
+      'SELECT o.id, o.oracle_uuid, o.name, t.name AS name_it, o.mana_cost, o.type_line, t.type_line AS type_line_it, '
       'p.id AS printing_id, p.scryfall_uuid, p.has_back_image, p.price_eur_cents, p.price_eur_foil_cents '
       '$_from JOIN printings p ON p.id = $printingExpr '
       '${where.sql} ORDER BY ${order.sql} LIMIT ? OFFSET ?',
@@ -97,10 +103,12 @@ class CardSearchRepository {
       for (final r in rows)
         CardSummary(
           oracleId: r.read<int>('id'),
+          oracleUuid: r.read<String>('oracle_uuid'),
           name: r.read<String>('name'),
           nameIt: r.readNullable<String>('name_it'),
           manaCost: r.readNullable<String>('mana_cost'),
           typeLine: r.read<String>('type_line'),
+          typeLineIt: r.readNullable<String>('type_line_it'),
           printingId: r.read<int>('printing_id'),
           scryfallUuid: r.read<String>('scryfall_uuid'),
           hasBackImage: r.read<int>('has_back_image') == 1,

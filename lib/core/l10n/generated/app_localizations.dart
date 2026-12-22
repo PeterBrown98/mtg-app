@@ -3055,6 +3055,42 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Speciali'**
   String get filterSpecial;
+
+  /// No description provided for @layoutTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Disposizione'**
+  String get layoutTitle;
+
+  /// No description provided for @layoutRows.
+  ///
+  /// In it, this message translates to:
+  /// **'Una per riga'**
+  String get layoutRows;
+
+  /// No description provided for @layoutColumns.
+  ///
+  /// In it, this message translates to:
+  /// **'{count} colonne'**
+  String layoutColumns(int count);
+
+  /// No description provided for @addFilterIdentity.
+  ///
+  /// In it, this message translates to:
+  /// **'Identità del comandante'**
+  String get addFilterIdentity;
+
+  /// No description provided for @addFilterLegal.
+  ///
+  /// In it, this message translates to:
+  /// **'Legali in {format}'**
+  String addFilterLegal(String format);
+
+  /// No description provided for @addingTo.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi in: {board}'**
+  String addingTo(String board);
 }
 
 class _AppLocalizationsDelegate

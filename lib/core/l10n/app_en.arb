@@ -564,5 +564,11 @@
   "addTextRule": "Condition",
   "filterPower": "Power",
   "filterToughness": "Toughness",
-  "filterSpecial": "Special"
+  "filterSpecial": "Special",
+  "layoutTitle": "Layout",
+  "layoutRows": "One per row",
+  "layoutColumns": "{count} columns",
+  "addFilterIdentity": "Commander identity",
+  "addFilterLegal": "Legal in {format}",
+  "addingTo": "Adding to: {board}"
 }

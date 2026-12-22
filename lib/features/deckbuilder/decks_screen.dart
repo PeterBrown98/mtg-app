@@ -47,6 +47,12 @@ class _DecksScreenState extends ConsumerState<DecksScreen> {
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(text), duration: const Duration(seconds: 2)));
 
+  static IconData _layoutIcon(int columns) => switch (columns) {
+        1 => Icons.view_agenda_outlined,
+        2 => Icons.grid_view_rounded,
+        _ => Icons.apps_rounded,
+      };
+
   Future<void> _newDeck() async {
     final input = await showNewDeckDialog(context);
     if (input == null) return;
@@ -149,10 +155,10 @@ class _DecksScreenState extends ConsumerState<DecksScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
     final allDecks = ref.watch(decksProvider).value;
     final folders = ref.watch(deckFoldersProvider).value ?? const <DeckFolder>[];
     final summaries = ref.watch(deckSummariesProvider).value ?? const {};
+    final columns = ref.watch(deckListColumnsProvider);
 
     // La cartella aperta potrebbe essere stata eliminata (es. da un ripristino).
     if (_folderId != null && folders.isNotEmpty && !folders.any((f) => f.id == _folderId)) _folderId = null;
@@ -196,6 +202,27 @@ class _DecksScreenState extends ConsumerState<DecksScreen> {
             ),
       title: Text(path.isEmpty ? l10n.navDecks : path.last.name, maxLines: 1, overflow: TextOverflow.ellipsis),
       actions: [
+        PopupMenuButton<int>(
+          tooltip: l10n.layoutTitle,
+          icon: Icon(_layoutIcon(columns)),
+          initialValue: columns,
+          onSelected: (c) {
+            HapticFeedback.selectionClick();
+            ref.read(deckListColumnsProvider.notifier).set(c);
+          },
+          itemBuilder: (_) => [
+            for (final c in const [1, 2, 3])
+              CheckedPopupMenuItem(
+                value: c,
+                checked: c == columns,
+                child: Row(children: [
+                  Icon(_layoutIcon(c), size: 20),
+                  const SizedBox(width: 12),
+                  Text(c == 1 ? l10n.layoutRows : l10n.layoutColumns(c)),
+                ]),
+              ),
+          ],
+        ),
         IconButton(tooltip: l10n.newFolder, icon: const Icon(Icons.create_new_folder_outlined), onPressed: _newFolder),
       ],
     );
@@ -232,54 +259,45 @@ class _DecksScreenState extends ConsumerState<DecksScreen> {
                         message: _folderId == null && folders.isEmpty ? l10n.decksEmptyHint : l10n.folderEmpty,
                       ),
                     ),
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-                    sliver: SliverList.builder(
-                      itemCount: subfolders.length,
-                      itemBuilder: (context, i) {
-                        final f = subfolders[i];
-                        final deckCount = allDecks.where((d) => d.folderId == f.id).length;
-                        final folderCount = folders.where((x) => x.parentId == f.id).length;
-                        final selected = _selFolders.contains(f.id);
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: Material(
-                            color: selected ? scheme.primary.withValues(alpha: 0.16) : scheme.surfaceContainer,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                              side: BorderSide(color: selected ? scheme.primary : scheme.outline, width: selected ? 2 : 1),
+                  if (subfolders.isNotEmpty)
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                      sliver: SliverGrid.builder(
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: columns,
+                          mainAxisSpacing: 8,
+                          crossAxisSpacing: 8,
+                          mainAxisExtent: columns == 3 ? 92 : (columns == 2 ? 64 : 66),
+                        ),
+                        itemCount: subfolders.length,
+                        itemBuilder: (context, i) {
+                          final f = subfolders[i];
+                          return _FolderTile(
+                            name: f.name,
+                            summary: l10n.folderSummary(
+                              allDecks.where((d) => d.folderId == f.id).length,
+                              folders.where((x) => x.parentId == f.id).length,
                             ),
-                            clipBehavior: Clip.antiAlias,
-                            child: ListTile(
-                              leading: Icon(
-                                selected ? Icons.check_circle_rounded : Icons.folder_rounded,
-                                color: scheme.primary,
-                              ),
-                              title: Text(f.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                              subtitle: Text(l10n.folderSummary(deckCount, folderCount)),
-                              onTap: () => _selecting ? _toggle(_selFolders, f.id) : setState(() => _folderId = f.id),
-                              onLongPress: () => _toggle(_selFolders, f.id),
-                              trailing: _selecting
-                                  ? null
-                                  : PopupMenuButton<String>(
-                                      onSelected: (a) => _folderAction(a, f, folders),
-                                      itemBuilder: (_) => [
-                                        PopupMenuItem(value: 'rename', child: Text(l10n.rename)),
-                                        PopupMenuItem(value: 'move', child: Text(l10n.moveToFolder)),
-                                        PopupMenuItem(value: 'delete', child: Text(l10n.delete)),
-                                      ],
-                                    ),
-                            ),
-                          ),
-                        );
-                      },
+                            columns: columns,
+                            selected: _selFolders.contains(f.id),
+                            showMenu: !_selecting,
+                            onTap: () => _selecting ? _toggle(_selFolders, f.id) : setState(() => _folderId = f.id),
+                            onLongPress: () => _toggle(_selFolders, f.id),
+                            onMenu: (a) => _folderAction(a, f, folders),
+                          );
+                        },
+                      ),
                     ),
-                  ),
                   SliverPadding(
-                    padding: EdgeInsets.fromLTRB(16, subfolders.isEmpty ? 4 : 8, 16, 96),
-                    sliver: SliverList.separated(
+                    padding: EdgeInsets.fromLTRB(16, subfolders.isEmpty ? 4 : 12, 16, 96),
+                    sliver: SliverGrid.builder(
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: columns,
+                        mainAxisSpacing: columns == 1 ? 12 : 10,
+                        crossAxisSpacing: 10,
+                        mainAxisExtent: switch (columns) { 1 => 120, 2 => 150, _ => 170 },
+                      ),
                       itemCount: decks.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 12),
                       itemBuilder: (context, i) {
                         final deck = decks[i];
                         final summary = summaries[deck.id] ?? DeckSummary.empty;
@@ -288,6 +306,7 @@ class _DecksScreenState extends ConsumerState<DecksScreen> {
                           format: deckFormatName(context, deck.format),
                           summary: summary,
                           coverUuid: deck.coverScryfallUuid ?? summary.coverUuid,
+                          columns: columns,
                           selected: _selDecks.contains(deck.id),
                           showMenu: !_selecting,
                           onTap: () => _selecting ? _toggle(_selDecks, deck.id) : context.go(Routes.deck(deck.id)),
@@ -349,6 +368,7 @@ class _DeckCardTile extends StatelessWidget {
     required this.format,
     required this.summary,
     required this.coverUuid,
+    required this.columns,
     required this.selected,
     required this.showMenu,
     required this.onTap,
@@ -360,6 +380,7 @@ class _DeckCardTile extends StatelessWidget {
   final String format;
   final DeckSummary summary;
   final String? coverUuid;
+  final int columns;
   final bool selected;
   final bool showMenu;
   final VoidCallback onTap;
@@ -372,80 +393,229 @@ class _DeckCardTile extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final locale = Localizations.localeOf(context);
 
+    final compact = columns > 1;
+    final small = columns == 3;
+    final details = '$format · ${l10n.cardsCount(summary.cards)}';
+    final value = formatEuro(summary.valueCents, locale);
+
     return Card(
+      margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
-      shape: selected
-          ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: scheme.primary, width: 3))
-          : null,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(small ? 12 : 16),
+        side: selected ? BorderSide(color: scheme.primary, width: 3) : BorderSide.none,
+      ),
       child: InkWell(
         onTap: onTap,
         onLongPress: onLongPress,
-        child: SizedBox(
-          height: 120,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              if (coverUuid != null)
-                CachedNetworkImage(
-                  imageUrl: scryfallImageUrl(coverUuid!, size: ScryfallImageSize.artCrop),
-                  fit: BoxFit.cover,
-                  alignment: const Alignment(0, -0.3),
-                  errorWidget: (_, _, _) => const SizedBox.shrink(),
-                )
-              else
-                ColoredBox(color: scheme.surfaceContainerHigh),
-              // Sfumatura per la leggibilità del testo sopra l'arte.
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                    colors: [Colors.black.withValues(alpha: 0.88), Colors.black.withValues(alpha: 0.25)],
-                  ),
-                ),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (coverUuid != null)
+              CachedNetworkImage(
+                imageUrl: scryfallImageUrl(coverUuid!, size: ScryfallImageSize.artCrop),
+                fit: BoxFit.cover,
+                alignment: const Alignment(0, -0.3),
+                errorWidget: (_, _, _) => const SizedBox.shrink(),
+              )
+            else
+              ColoredBox(
+                color: scheme.surfaceContainerHigh,
+                child: Icon(Icons.style_outlined, size: compact ? 36 : 44, color: scheme.onSurfaceVariant.withValues(alpha: 0.4)),
               ),
-              if (selected) ColoredBox(color: scheme.primary.withValues(alpha: 0.25)),
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
+            // Sfumatura per la leggibilità del testo sopra l'arte: da sinistra in riga, dal basso in tabella.
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: compact
+                    ? LinearGradient(
+                        begin: Alignment.bottomCenter,
+                        end: Alignment.topCenter,
+                        stops: const [0, 0.55, 1],
+                        colors: [
+                          Colors.black.withValues(alpha: 0.92),
+                          Colors.black.withValues(alpha: 0.45),
+                          Colors.black.withValues(alpha: 0.05),
+                        ],
+                      )
+                    : LinearGradient(
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                        colors: [Colors.black.withValues(alpha: 0.88), Colors.black.withValues(alpha: 0.25)],
+                      ),
+              ),
+            ),
+            if (selected) ColoredBox(color: scheme.primary.withValues(alpha: 0.25)),
+            Padding(
+              padding: EdgeInsets.all(small ? 8 : (compact ? 12 : 16)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Text(
+                    name,
+                    maxLines: compact ? 2 : 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: small ? 13 : (compact ? 15 : 18),
+                      height: 1.15,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  SizedBox(height: small ? 2 : 4),
+                  if (compact) ...[
                     Text(
-                      name,
+                      details,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700),
+                      style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: small ? 10.5 : 12).tabular,
                     ),
-                    const SizedBox(height: 4),
                     Text(
-                      '$format · ${l10n.cardsCount(summary.cards)} · ${formatEuro(summary.valueCents, locale)}',
+                      value,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: small ? 11 : 12.5,
+                        fontWeight: FontWeight.w600,
+                      ).tabular,
+                    ),
+                  ] else
+                    Text(
+                      '$details · $value',
                       style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 13).tabular,
                     ),
+                ],
+              ),
+            ),
+            if (selected)
+              Positioned(
+                top: small ? 6 : 10,
+                left: small ? 6 : 12,
+                child: Icon(Icons.check_circle_rounded, color: scheme.primary, size: small ? 22 : 26),
+              ),
+            if (showMenu)
+              Positioned(
+                top: 0,
+                right: 0,
+                child: PopupMenuButton<String>(
+                  icon: Icon(Icons.more_vert_rounded, color: Colors.white, size: small ? 20 : 24),
+                  padding: EdgeInsets.zero,
+                  style: small ? IconButton.styleFrom(minimumSize: const Size(32, 32), tapTargetSize: MaterialTapTargetSize.shrinkWrap) : null,
+                  onSelected: onMenu,
+                  itemBuilder: (_) => [
+                    PopupMenuItem(value: 'rename', child: Text(l10n.rename)),
+                    PopupMenuItem(value: 'duplicate', child: Text(l10n.duplicate)),
+                    PopupMenuItem(value: 'copy', child: Text(l10n.copyToFolder)),
+                    PopupMenuItem(value: 'move', child: Text(l10n.moveToFolder)),
+                    PopupMenuItem(value: 'delete', child: Text(l10n.delete)),
                   ],
                 ),
               ),
-              if (selected)
-                Positioned(top: 10, left: 12, child: Icon(Icons.check_circle_rounded, color: scheme.primary, size: 26)),
-              if (showMenu)
-                Positioned(
-                  top: 2,
-                  right: 2,
-                  child: PopupMenuButton<String>(
-                    icon: const Icon(Icons.more_vert_rounded, color: Colors.white),
-                    onSelected: onMenu,
-                    itemBuilder: (_) => [
-                      PopupMenuItem(value: 'rename', child: Text(l10n.rename)),
-                      PopupMenuItem(value: 'duplicate', child: Text(l10n.duplicate)),
-                      PopupMenuItem(value: 'copy', child: Text(l10n.copyToFolder)),
-                      PopupMenuItem(value: 'move', child: Text(l10n.moveToFolder)),
-                      PopupMenuItem(value: 'delete', child: Text(l10n.delete)),
-                    ],
-                  ),
-                ),
-            ],
-          ),
+          ],
         ),
+      ),
+    );
+  }
+}
+
+/// Cartella: in riga icona, nome e contenuto; in tabella a 3 colonne icona sopra e testo sotto.
+class _FolderTile extends StatelessWidget {
+  const _FolderTile({
+    required this.name,
+    required this.summary,
+    required this.columns,
+    required this.selected,
+    required this.showMenu,
+    required this.onTap,
+    required this.onLongPress,
+    required this.onMenu,
+  });
+
+  final String name;
+  final String summary;
+  final int columns;
+  final bool selected;
+  final bool showMenu;
+  final VoidCallback onTap;
+  final VoidCallback onLongPress;
+  final ValueChanged<String> onMenu;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    final muted = scheme.onSurfaceVariant;
+    final small = columns == 3;
+    final icon = Icon(
+      selected ? Icons.check_circle_rounded : Icons.folder_rounded,
+      color: scheme.primary,
+      size: small ? 26 : 24,
+    );
+    final menu = showMenu
+        ? PopupMenuButton<String>(
+            icon: Icon(Icons.more_vert_rounded, size: small ? 18 : 22, color: muted),
+            padding: EdgeInsets.zero,
+            style: IconButton.styleFrom(minimumSize: const Size(32, 32), tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+            onSelected: onMenu,
+            itemBuilder: (_) => [
+              PopupMenuItem(value: 'rename', child: Text(l10n.rename)),
+              PopupMenuItem(value: 'move', child: Text(l10n.moveToFolder)),
+              PopupMenuItem(value: 'delete', child: Text(l10n.delete)),
+            ],
+          )
+        : null;
+    final title = Text(
+      name,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(fontWeight: FontWeight.w600, fontSize: small ? 13 : 15),
+    );
+    final subtitle = Text(
+      summary,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(color: muted, fontSize: small ? 11 : 12.5),
+    );
+
+    return Material(
+      color: selected ? scheme.primary.withValues(alpha: 0.16) : scheme.surfaceContainer,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(small ? 12 : 14),
+        side: BorderSide(color: selected ? scheme.primary : scheme.outline, width: selected ? 2 : 1),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        onLongPress: onLongPress,
+        child: small
+            ? Stack(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 12, 10, 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [icon, const Spacer(), title, subtitle],
+                    ),
+                  ),
+                  if (menu != null) Positioned(top: 2, right: 0, child: menu),
+                ],
+              )
+            : Padding(
+                padding: EdgeInsets.only(left: columns == 1 ? 16 : 12, right: 4),
+                child: Row(
+                  children: [
+                    icon,
+                    SizedBox(width: columns == 1 ? 16 : 10),
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [title, const SizedBox(height: 2), subtitle],
+                      ),
+                    ),
+                    ?menu,
+                  ],
+                ),
+              ),
       ),
     );
   }

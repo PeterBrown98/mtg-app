@@ -1787,4 +1787,28 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get filterSpecial => 'Speciali';
+
+  @override
+  String get layoutTitle => 'Disposizione';
+
+  @override
+  String get layoutRows => 'Una per riga';
+
+  @override
+  String layoutColumns(int count) {
+    return '$count colonne';
+  }
+
+  @override
+  String get addFilterIdentity => 'Identità del comandante';
+
+  @override
+  String addFilterLegal(String format) {
+    return 'Legali in $format';
+  }
+
+  @override
+  String addingTo(String board) {
+    return 'Aggiungi in: $board';
+  }
 }

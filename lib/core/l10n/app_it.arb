@@ -1005,5 +1005,32 @@
   "addTextRule": "Condizione",
   "filterPower": "Forza",
   "filterToughness": "Costituzione",
-  "filterSpecial": "Speciali"
+  "filterSpecial": "Speciali",
+  "layoutTitle": "Disposizione",
+  "layoutRows": "Una per riga",
+  "layoutColumns": "{count} colonne",
+  "@layoutColumns": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addFilterIdentity": "Identità del comandante",
+  "addFilterLegal": "Legali in {format}",
+  "@addFilterLegal": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      }
+    }
+  },
+  "addingTo": "Aggiungi in: {board}",
+  "@addingTo": {
+    "placeholders": {
+      "board": {
+        "type": "String"
+      }
+    }
+  }
 }

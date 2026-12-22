@@ -163,6 +163,14 @@ void main() {
     final sol = result.firstWhere((c) => c.name == 'Sol Ring');
     expect(sol.displayName(italian: true), 'Anello Solare');
     expect(sol.displayName(italian: false), 'Sol Ring');
+    // Tipo tradotto e oracle_uuid (per contare le copie nel mazzo e in collezione).
+    final bolt = result.firstWhere((c) => c.name == 'Lightning Bolt');
+    final tr = await (db.select(db.cardTranslations)..where((t) => t.oracleId.equals(bolt.oracleId))).getSingle();
+    expect(bolt.typeLineIt, tr.typeLine);
+    expect(bolt.displayType(italian: true), tr.typeLine ?? 'Instant');
+    expect(bolt.displayType(italian: false), 'Instant');
+    final oracle = await (db.select(db.oracleCards)..where((o) => o.id.equals(bolt.oracleId))).getSingle();
+    expect(bolt.oracleUuid, oracle.oracleUuid);
   });
 
   test('scheda carta: facce, traduzioni e stampe', () async {

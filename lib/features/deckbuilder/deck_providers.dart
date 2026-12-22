@@ -94,6 +94,21 @@ final deckTagsProvider = StreamProvider.autoDispose<List<DeckTag>>(
 /// Visualizzazione delle carte del mazzo: lista compatta o griglia di immagini.
 final deckGridViewProvider = NotifierProvider<DeckGridView, bool>(DeckGridView.new);
 
+/// Colonne dell'elenco di mazzi e cartelle: 1 = una riga ciascuno, 2 o 3 = tabella.
+final deckListColumnsProvider = NotifierProvider<DeckListColumns, int>(DeckListColumns.new);
+
+class DeckListColumns extends Notifier<int> {
+  static const _key = 'decks.columns';
+
+  @override
+  int build() => (ref.watch(sharedPreferencesProvider).getInt(_key) ?? 1).clamp(1, 3);
+
+  Future<void> set(int columns) async {
+    state = columns.clamp(1, 3);
+    await ref.read(sharedPreferencesProvider).setInt(_key, state);
+  }
+}
+
 class DeckGridView extends Notifier<bool> {
   static const _key = 'deck.grid_view';
 
