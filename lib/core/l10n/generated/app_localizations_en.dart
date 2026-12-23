@@ -2033,4 +2033,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guessYearsAny => 'All years';
+
+  @override
+  String webAddCard(String name) {
+    return 'Add $name';
+  }
+
+  @override
+  String webInDeck(int count) {
+    return '$count in deck';
+  }
 }

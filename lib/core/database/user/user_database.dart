@@ -225,6 +225,16 @@ class UserDatabase extends _$UserDatabase {
   Stream<List<Deck>> watchDecks() =>
       (select(decks)..orderBy([(d) => OrderingTerm.desc(d.updatedAt)])).watch();
 
+  /// Copie di una carta (per oracle_uuid) in ciascun mazzo, escluso il "forse": id mazzo → copie.
+  Stream<Map<int, int>> watchDeckCountsForOracle(String oracleUuid) {
+    final total = deckCards.quantity.sum();
+    final query = selectOnly(deckCards)
+      ..addColumns([deckCards.deckId, total])
+      ..where(deckCards.oracleUuid.equals(oracleUuid) & deckCards.board.equalsValue(DeckBoard.maybeboard).not())
+      ..groupBy([deckCards.deckId]);
+    return query.watch().map((rows) => {for (final r in rows) r.read(deckCards.deckId)!: r.read(total) ?? 0});
+  }
+
   Future<int> createDeck(String name, String format, {int? folderId}) =>
       into(decks).insert(DecksCompanion.insert(name: name.trim(), format: format, folderId: Value(folderId)));
 

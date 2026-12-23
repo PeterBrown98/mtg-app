@@ -2042,4 +2042,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get guessYearsAny => 'Tutti gli anni';
+
+  @override
+  String webAddCard(String name) {
+    return 'Aggiungi $name';
+  }
+
+  @override
+  String webInDeck(int count) {
+    return '$count nel mazzo';
+  }
 }

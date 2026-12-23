@@ -290,6 +290,7 @@ I riferimenti al catalogo sono "leggeri" (nessuna FK tra i due file): `scryfall_
 * **Navigazione Contestuale:**
   * Dalla scheda di una carta: apertura diretta su EDHREC (`https://edhrec.com/route/?cc={nome}`, vedi §5). Per i comandanti si costruisce `edhrec.com/commanders/<slug>` dal nome (minuscolo, spazi → `-`, rimozione punteggiatura/apostrofi; per le coppie partner `<slug1>-<slug2>`).
   * Il browser integrato è una pagina della tab Home (`/home/web/browse?url=…`), non a tutto schermo: la barra di navigazione resta visibile e, cambiando tab, il sito resta aperto dov'era (es. EDHREC nella Home e il mazzo nella tab Mazzi). I link si aprono con `go`: un nuovo link riusa la stessa pagina.
+  * **Aggiunta al mazzo dal browser:** sulle pagine di una carta (EDHREC `cards/`, `commanders/`, `average-decks/`, `route/?cc=`; Scryfall `card/<set>/<numero>`) compare il pulsante "Aggiungi <carta>". Lo slug EDHREC si confronta con `edhrecSlug` dei nomi del catalogo; per le coppie di partner si propongono entrambe le carte. Il pannello mostra la carta (con link alla scheda), la sezione (Mazzo / Sideboard / Forse / Comandante) e i mazzi dal più recente, con le copie già presenti in ciascuno.
   * Dal browser integrato: barra superiore minimale con pulsante "Indietro", "Copia URL", "Apri nel browser di sistema" e "Chiudi". Il pulsante "Apri nel browser di sistema" è il fallback per i siti che bloccano le WebView (es. protezione Cloudflare su Cardmarket).
 
 ### Modulo 7: Giocatori & Reazioni (Lifetap personalizzato)

@@ -3451,6 +3451,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Tutti gli anni'**
   String get guessYearsAny;
+
+  /// No description provided for @webAddCard.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi {name}'**
+  String webAddCard(String name);
+
+  /// No description provided for @webInDeck.
+  ///
+  /// In it, this message translates to:
+  /// **'{count} nel mazzo'**
+  String webInDeck(int count);
 }
 
 class _AppLocalizationsDelegate

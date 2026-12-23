@@ -163,6 +163,34 @@ extension CatalogLookup on CatalogDatabase {
     return row == null ? null : _read(row);
   }
 
+  /// Carte con lo slug EDHREC indicato (es. "sol-ring"); per le coppie di comandanti partner
+  /// ("tymna-the-weaver-thrasios-triton-hero") restituisce entrambe. Lista vuota se non trovate.
+  Future<List<CatalogCard>> cardsByEdhrecSlug(String slug, String Function(String name) slugOf) async {
+    Future<List<CatalogCard>> candidates(String s) async {
+      final first = s.split('-').first;
+      if (first.isEmpty) return const [];
+      final rows = await customSelect(
+        'SELECT $_columns $_from WHERE p.id IN ('
+        "SELECT default_printing_id FROM oracle_cards WHERE name LIKE ? ESCAPE '\\')",
+        variables: [Variable.withString('${_escapeLike(first)}%')],
+      ).get();
+      return rows.map(_read).toList();
+    }
+
+    final found = await candidates(slug);
+    final exact = found.where((c) => slugOf(c.name) == slug).firstOrNull;
+    if (exact != null) return [exact];
+    // Coppia di partner: il primo nome è un prefisso dello slug, il resto è il secondo.
+    for (final c in found) {
+      final prefix = '${slugOf(c.name)}-';
+      if (!slug.startsWith(prefix)) continue;
+      final rest = slug.substring(prefix.length);
+      final second = (await candidates(rest)).where((c2) => slugOf(c2.name) == rest).firstOrNull;
+      if (second != null) return [c, second];
+    }
+    return const [];
+  }
+
   static String _escapeLike(String text) =>
       text.replaceAll(r'\', r'\\').replaceAll('%', r'\%').replaceAll('_', r'\_');
 }

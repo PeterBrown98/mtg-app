@@ -630,5 +630,7 @@
   "guessHelpMiss": "Different",
   "guessHelpArrows": "The hidden card has a higher (↑) or lower (↓) value. For EDHREC a lower number means more played.",
   "guessHelpHints": "After some misses hints unlock: blurred art (sharper each time), mana cost, text and first letter.",
-  "guessYearsAny": "All years"
+  "guessYearsAny": "All years",
+  "webAddCard": "Add {name}",
+  "webInDeck": "{count} in deck"
 }

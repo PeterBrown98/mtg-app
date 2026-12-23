@@ -1,27 +1,55 @@
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import '../../core/catalog_sync/catalog_providers.dart';
+import '../../core/database/catalog/catalog_lookup.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/router/app_router.dart';
+import '../../core/settings/settings.dart';
+import 'data/web_card_link.dart';
+import 'widgets/web_card_sheet.dart';
 
 /// Browser integrato minimale: indietro, copia URL, apri nel browser di sistema, chiudi.
 /// "Apri nel browser" è il ripiego per i siti che bloccano le WebView (es. Cloudflare).
-class BrowserScreen extends StatefulWidget {
+/// Sulle pagine di una carta (EDHREC, Scryfall) compare il pulsante per aggiungerla a un mazzo.
+class BrowserScreen extends ConsumerStatefulWidget {
   const BrowserScreen({super.key, required this.initialUri});
   final Uri initialUri;
 
   @override
-  State<BrowserScreen> createState() => _BrowserScreenState();
+  ConsumerState<BrowserScreen> createState() => _BrowserScreenState();
 }
 
-class _BrowserScreenState extends State<BrowserScreen> {
+class _BrowserScreenState extends ConsumerState<BrowserScreen> {
   late final WebViewController _controller;
   double _progress = 0;
   String _title = '';
   late Uri _current = widget.initialUri;
+
+  /// Carta riconosciuta nella pagina aperta e carte corrispondenti nel catalogo.
+  WebCardLink? _link;
+  List<CatalogCard> _cards = const [];
+
+  void _setUrl(Uri uri) {
+    setState(() => _current = uri);
+    final link = WebCardLink.parse(uri);
+    if (link == _link) return;
+    setState(() {
+      _link = link;
+      _cards = const [];
+    });
+    if (link == null) return;
+    () async {
+      final handle = await ref.read(catalogProvider.future);
+      if (handle == null) return;
+      final cards = await link.resolve(handle.db);
+      if (mounted && _link == link) setState(() => _cards = cards);
+    }();
+  }
 
   @override
   void initState() {
@@ -32,7 +60,7 @@ class _BrowserScreenState extends State<BrowserScreen> {
         onProgress: (p) => mounted ? setState(() => _progress = p / 100) : null,
         onUrlChange: (change) {
           final url = change.url;
-          if (url != null && mounted) setState(() => _current = Uri.parse(url));
+          if (url != null && mounted) _setUrl(Uri.parse(url));
         },
         onPageFinished: (_) async {
           final title = await _controller.getTitle();
@@ -40,6 +68,9 @@ class _BrowserScreenState extends State<BrowserScreen> {
         },
       ))
       ..loadRequest(widget.initialUri);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _setUrl(widget.initialUri);
+    });
   }
 
   @override
@@ -47,8 +78,8 @@ class _BrowserScreenState extends State<BrowserScreen> {
     super.didUpdateWidget(old);
     // Nuovo link aperto mentre il browser era già aperto: si carica nella stessa pagina.
     if (widget.initialUri != old.initialUri) {
-      _current = widget.initialUri;
       _title = '';
+      _setUrl(widget.initialUri);
       _controller.loadRequest(widget.initialUri);
     }
   }
@@ -116,6 +147,22 @@ class _BrowserScreenState extends State<BrowserScreen> {
             ),
           ),
         ),
+        floatingActionButton: _cards.isEmpty
+            ? null
+            : FloatingActionButton.extended(
+                onPressed: () => showWebCardSheet(context, cards: _cards),
+                icon: const Icon(Icons.playlist_add_rounded),
+                label: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 200),
+                  child: Text(
+                    l10n.webAddCard(_cards
+                        .map((c) => c.displayName(italian: ref.watch(settingsProvider).cardLanguage == AppLanguage.it))
+                        .join(' + ')),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
         body: WebViewWidget(controller: _controller),
       ),
     );

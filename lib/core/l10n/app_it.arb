@@ -1161,5 +1161,21 @@
   "guessHelpMiss": "Diverso",
   "guessHelpArrows": "La carta nascosta ha un valore più alto (↑) o più basso (↓). Per EDHREC un numero più basso vuol dire più giocata.",
   "guessHelpHints": "Dopo alcuni errori si sbloccano gli aiuti: illustrazione sfocata (sempre più nitida), costo di mana, testo e iniziale.",
-  "guessYearsAny": "Tutti gli anni"
+  "guessYearsAny": "Tutti gli anni",
+  "webAddCard": "Aggiungi {name}",
+  "@webAddCard": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "webInDeck": "{count} nel mazzo",
+  "@webInDeck": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }
