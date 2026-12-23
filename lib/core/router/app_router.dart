@@ -12,6 +12,7 @@ import '../../features/deckbuilder/deck_detail_screen.dart';
 import '../../features/deckbuilder/decks_screen.dart';
 import '../../features/lifetap/game_screen.dart';
 import '../../features/lifetap/lifetap_screen.dart';
+import '../../features/guess_card/guess_screen.dart';
 import '../../features/market_trends/trends_screen.dart';
 import '../../features/scanner/scanner_screen.dart';
 import '../../features/web_hub/browser_screen.dart';
@@ -41,6 +42,7 @@ abstract final class Routes {
   static const players = '/home/players';
   static const trends = '/home/trends';
   static const webHub = '/home/web';
+  static const guess = '/home/guess';
   static const browser = '/browser';
   static const game = '/game';
   static const scanner = '/scanner';
@@ -135,6 +137,7 @@ GoRouter router(Ref ref) {
                 ),
                 GoRoute(path: 'trends', builder: (_, _) => const TrendsScreen()),
                 GoRoute(path: 'web', builder: (_, _) => const WebHubScreen()),
+                GoRoute(path: 'guess', builder: (_, _) => const GuessScreen()),
               ],
             ),
           ]),

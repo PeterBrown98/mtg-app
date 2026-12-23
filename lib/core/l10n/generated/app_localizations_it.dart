@@ -1811,4 +1811,235 @@ class AppLocalizationsIt extends AppLocalizations {
   String addingTo(String board) {
     return 'Aggiungi in: $board';
   }
+
+  @override
+  String get guessTitle => 'Indovina la carta';
+
+  @override
+  String get homeGuess => 'Indovina';
+
+  @override
+  String get guessInputHint => 'Scrivi il nome di una carta…';
+
+  @override
+  String guessAttempts(int count, int max) {
+    return 'Tentativo $count di $max';
+  }
+
+  @override
+  String guessAttemptsUnlimited(int count) {
+    return 'Tentativo $count';
+  }
+
+  @override
+  String get guessAttrColors => 'Colori';
+
+  @override
+  String get guessAttrManaValue => 'Mana';
+
+  @override
+  String get guessAttrTypes => 'Tipo';
+
+  @override
+  String get guessAttrSubtypes => 'Sottotipi';
+
+  @override
+  String get guessAttrRarity => 'Rarità';
+
+  @override
+  String get guessAttrYear => 'Anno';
+
+  @override
+  String get guessAttrPT => 'F/C';
+
+  @override
+  String get guessAttrPopularity => 'EDHREC';
+
+  @override
+  String guessNextHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Prossimo aiuto dopo $count errori',
+      one: 'Prossimo aiuto dopo 1 errore',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get guessHintManaCost => 'Costo di mana';
+
+  @override
+  String get guessHintText => 'Testo';
+
+  @override
+  String guessHintFirstLetter(String letter) {
+    return 'Inizia con «$letter»';
+  }
+
+  @override
+  String guessWon(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Indovinata in $count tentativi!',
+      one: 'Indovinata al primo colpo!',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get guessLost => 'Era questa la carta';
+
+  @override
+  String get guessNewGame => 'Nuova partita';
+
+  @override
+  String get guessGiveUp => 'Arrenditi';
+
+  @override
+  String get guessGiveUpConfirm =>
+      'Vuoi vedere la carta? La partita conta come persa.';
+
+  @override
+  String get guessOpenCard => 'Apri scheda';
+
+  @override
+  String get guessEmptyPool =>
+      'Nessuna carta con queste impostazioni.\nAllarga i filtri.';
+
+  @override
+  String get guessAlready => 'Già tentata';
+
+  @override
+  String get guessFirstGuess =>
+      'Prova con una carta qualsiasi: ogni tentativo ti dice cosa ha in comune con quella nascosta.';
+
+  @override
+  String get guessSettingsTitle => 'Impostazioni del gioco';
+
+  @override
+  String get guessPoolSize => 'Carte più giocate (classifica EDHREC)';
+
+  @override
+  String get guessPoolAll => 'Tutte';
+
+  @override
+  String guessPoolTop(int count) {
+    return 'Prime $count';
+  }
+
+  @override
+  String get guessYears => 'Anno della prima stampa';
+
+  @override
+  String guessYearsRange(int from, int to) {
+    return 'dal $from al $to';
+  }
+
+  @override
+  String get guessFormat => 'Legali in';
+
+  @override
+  String get guessFormatAny => 'Qualsiasi formato';
+
+  @override
+  String get guessColors => 'Colori (al massimo questi)';
+
+  @override
+  String get guessTypes => 'Tipi (almeno uno; nessuno = tutti)';
+
+  @override
+  String get guessMaxAttempts => 'Tentativi';
+
+  @override
+  String get guessUnlimited => 'Illimitati';
+
+  @override
+  String get guessHintEvery => 'Aiuti';
+
+  @override
+  String get guessHintEveryOff => 'Disattivati';
+
+  @override
+  String guessHintEveryN(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Uno ogni $count errori',
+      one: 'Uno a ogni errore',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String guessPoolCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count carte possibili',
+      one: '1 carta possibile',
+      zero: 'Nessuna carta possibile',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get guessSaveAndNew => 'Salva e nuova partita';
+
+  @override
+  String get guessSettingsNote =>
+      'Le modifiche valgono dalla prossima partita.';
+
+  @override
+  String get guessStatsTitle => 'Statistiche';
+
+  @override
+  String get guessStatsPlayed => 'Partite';
+
+  @override
+  String get guessStatsWinRate => 'Vinte';
+
+  @override
+  String get guessStatsStreak => 'Serie';
+
+  @override
+  String get guessStatsBest => 'Record';
+
+  @override
+  String get guessStatsDistribution => 'Tentativi per vittoria';
+
+  @override
+  String get guessStatsLost => 'Perse';
+
+  @override
+  String get guessStatsReset => 'Azzera statistiche';
+
+  @override
+  String get guessHelpTitle => 'Come si gioca';
+
+  @override
+  String get guessHelpIntro =>
+      'Indovina la carta nascosta. Scrivi il nome di una carta qualsiasi: per ogni caratteristica vedi quanto si avvicina a quella nascosta.';
+
+  @override
+  String get guessHelpMatch => 'Uguale';
+
+  @override
+  String get guessHelpClose =>
+      'Vicino: in parte in comune, o differenza piccola';
+
+  @override
+  String get guessHelpMiss => 'Diverso';
+
+  @override
+  String get guessHelpArrows =>
+      'La carta nascosta ha un valore più alto (↑) o più basso (↓). Per EDHREC un numero più basso vuol dire più giocata.';
+
+  @override
+  String get guessHelpHints =>
+      'Dopo alcuni errori si sbloccano gli aiuti: illustrazione sfocata (sempre più nitida), costo di mana, testo e iniziale.';
+
+  @override
+  String get guessYearsAny => 'Tutti gli anni';
 }

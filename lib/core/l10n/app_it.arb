@@ -1032,5 +1032,134 @@
         "type": "String"
       }
     }
-  }
+  },
+  "guessTitle": "Indovina la carta",
+  "homeGuess": "Indovina",
+  "guessInputHint": "Scrivi il nome di una carta…",
+  "guessAttempts": "Tentativo {count} di {max}",
+  "@guessAttempts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "guessAttemptsUnlimited": "Tentativo {count}",
+  "@guessAttemptsUnlimited": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "guessAttrColors": "Colori",
+  "guessAttrManaValue": "Mana",
+  "guessAttrTypes": "Tipo",
+  "guessAttrSubtypes": "Sottotipi",
+  "guessAttrRarity": "Rarità",
+  "guessAttrYear": "Anno",
+  "guessAttrPT": "F/C",
+  "guessAttrPopularity": "EDHREC",
+  "guessNextHint": "{count, plural, =1{Prossimo aiuto dopo 1 errore} other{Prossimo aiuto dopo {count} errori}}",
+  "@guessNextHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "guessHintManaCost": "Costo di mana",
+  "guessHintText": "Testo",
+  "guessHintFirstLetter": "Inizia con «{letter}»",
+  "@guessHintFirstLetter": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "guessWon": "{count, plural, =1{Indovinata al primo colpo!} other{Indovinata in {count} tentativi!}}",
+  "@guessWon": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "guessLost": "Era questa la carta",
+  "guessNewGame": "Nuova partita",
+  "guessGiveUp": "Arrenditi",
+  "guessGiveUpConfirm": "Vuoi vedere la carta? La partita conta come persa.",
+  "guessOpenCard": "Apri scheda",
+  "guessEmptyPool": "Nessuna carta con queste impostazioni.\nAllarga i filtri.",
+  "guessAlready": "Già tentata",
+  "guessFirstGuess": "Prova con una carta qualsiasi: ogni tentativo ti dice cosa ha in comune con quella nascosta.",
+  "guessSettingsTitle": "Impostazioni del gioco",
+  "guessPoolSize": "Carte più giocate (classifica EDHREC)",
+  "guessPoolAll": "Tutte",
+  "guessPoolTop": "Prime {count}",
+  "@guessPoolTop": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "guessYears": "Anno della prima stampa",
+  "guessYearsRange": "dal {from} al {to}",
+  "@guessYearsRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "guessFormat": "Legali in",
+  "guessFormatAny": "Qualsiasi formato",
+  "guessColors": "Colori (al massimo questi)",
+  "guessTypes": "Tipi (almeno uno; nessuno = tutti)",
+  "guessMaxAttempts": "Tentativi",
+  "guessUnlimited": "Illimitati",
+  "guessHintEvery": "Aiuti",
+  "guessHintEveryOff": "Disattivati",
+  "guessHintEveryN": "{count, plural, =1{Uno a ogni errore} other{Uno ogni {count} errori}}",
+  "@guessHintEveryN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "guessPoolCount": "{count, plural, =0{Nessuna carta possibile} =1{1 carta possibile} other{{count} carte possibili}}",
+  "@guessPoolCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "guessSaveAndNew": "Salva e nuova partita",
+  "guessSettingsNote": "Le modifiche valgono dalla prossima partita.",
+  "guessStatsTitle": "Statistiche",
+  "guessStatsPlayed": "Partite",
+  "guessStatsWinRate": "Vinte",
+  "guessStatsStreak": "Serie",
+  "guessStatsBest": "Record",
+  "guessStatsDistribution": "Tentativi per vittoria",
+  "guessStatsLost": "Perse",
+  "guessStatsReset": "Azzera statistiche",
+  "guessHelpTitle": "Come si gioca",
+  "guessHelpIntro": "Indovina la carta nascosta. Scrivi il nome di una carta qualsiasi: per ogni caratteristica vedi quanto si avvicina a quella nascosta.",
+  "guessHelpMatch": "Uguale",
+  "guessHelpClose": "Vicino: in parte in comune, o differenza piccola",
+  "guessHelpMiss": "Diverso",
+  "guessHelpArrows": "La carta nascosta ha un valore più alto (↑) o più basso (↓). Per EDHREC un numero più basso vuol dire più giocata.",
+  "guessHelpHints": "Dopo alcuni errori si sbloccano gli aiuti: illustrazione sfocata (sempre più nitida), costo di mana, testo e iniziale.",
+  "guessYearsAny": "Tutti gli anni"
 }

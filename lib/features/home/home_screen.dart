@@ -252,6 +252,8 @@ class _QuickActions extends StatelessWidget {
       action(Icons.trending_up_rounded, l10n.homeTrends, () => context.go(Routes.trends)),
       const SizedBox(width: 10),
       action(Icons.public_rounded, l10n.moreWebHub, () => context.go(Routes.webHub)),
+      const SizedBox(width: 10),
+      action(Icons.quiz_outlined, l10n.homeGuess, () => context.go(Routes.guess)),
     ]);
   }
 }

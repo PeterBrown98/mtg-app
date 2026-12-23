@@ -226,7 +226,7 @@ I riferimenti al catalogo sono "leggeri" (nessuna FK tra i due file): `scryfall_
 ## 6. Specifiche Dettagliate delle Funzionalità
 
 ### Home
-* Prima tab e schermata d'avvio. Dall'alto: logo e nome; **scheda Partita** (se c'è una partita in corso: giocatori con punti vita, turno, "Riprendi"; altrimenti "Nuova partita", che con un tocco riparte dall'ultima configurazione salvata — `GameSetup` in `lib/features/lifetap/game_setup.dart` — e "Prepara" per la configurazione completa); **azioni rapide** (Scanner, Giocatori, Trend, Siti MTG); **I tuoi mazzi** (carosello con le illustrazioni, dal più recente); **Collezione** (valore, carte e carte diverse); **Mercato oggi** (3 rialzi e 3 ribassi delle ultime 24 ore, se c'è storico).
+* Prima tab e schermata d'avvio. Dall'alto: logo e nome; **scheda Partita** (se c'è una partita in corso: giocatori con punti vita, turno, "Riprendi"; altrimenti "Nuova partita", che con un tocco riparte dall'ultima configurazione salvata — `GameSetup` in `lib/features/lifetap/game_setup.dart` — e "Prepara" per la configurazione completa); **azioni rapide** (Scanner, Giocatori, Trend, Siti MTG, Indovina la carta); **I tuoi mazzi** (carosello con le illustrazioni, dal più recente); **Collezione** (valore, carte e carte diverse); **Mercato oggi** (3 rialzi e 3 ribassi delle ultime 24 ore, se c'è storico).
 * Preparazione partita, Giocatori, Trend e Siti MTG sono pagine della Home (`/home/...`); le Impostazioni sono una tab.
 
 ### Modulo 1: Ricerca Avanzata & Dettaglio Carta
@@ -311,6 +311,14 @@ I riferimenti al catalogo sono "leggeri" (nessuna FK tra i due file): `scryfall_
 * **Implementazione:** riconoscimento dei momenti (`GameEventDetector`, produce `Actor(posto, momento, altro giocatore)`) e scelta della reazione (`ReactionPicker`, produce `Reaction` con le facce e la frase) sono logica pura e testata in `lib/features/lifetap/reactions/reaction_engine.dart`; l'annulla non genera reazioni. Nella partita salvata ogni posto conserva una copia dell'aspetto del profilo (`SeatLook`: foto, mazzo, illustrazione), così la partita non dipende dal database.
 * **Impostazioni → Partita:** voce predefinita (per i giocatori senza voce scelta), frequenza reazioni (spente, 1/5, 1/3 predefinita, 1/2, sempre), momenti speciali sempre (eliminato, elimina, vittoria), pausa minima, soglia "vicino alla morte" (automatica: 15 con 40 punti vita, 5 altrimenti), muto rapido dal menu della partita.
 
+### Modulo 8: Indovina la carta (minigioco)
+* Dalla Home (azione rapida "Indovina", rotta `/home/guess`). Gioco a indizi in stile Wordle, tutto offline sul catalogo: si pesca una carta nascosta a caso (una nuova a ogni partita) e si tenta scrivendo il nome di una carta qualsiasi (suggerimenti dalla ricerca per nome, IT/EN).
+* **Indizi per ogni tentativo** (8 caselle, verde = uguale, giallo = vicino, rosso = diverso, ↑/↓ = la carta nascosta ha un valore più alto/basso): Colori (giallo se in parte in comune), Valore di mana (vicino ±1), Tipo (supertipi + tipi della prima faccia; giallo se almeno un tipo non-supertipo in comune), Sottotipi, Rarità della stampa predefinita (comune < non comune < rara < mitica < speciale; vicino ±1), Anno della prima stampa (vicino ±2), Forza/Costituzione (frecce separate; due non-creature = verde), Popolarità EDHREC (posizione; vicino entro il 10% o 25 posizioni).
+* **Aiuti** sbloccati ogni N errori, nell'ordine: illustrazione `art_crop` sfocata (sempre più nitida), costo di mana, testo con il nome nascosto (anche facce e nome breve dei leggendari), iniziale.
+* **Impostazioni** (preferenze `guess.settings`): prime N carte per classifica EDHREC (100 … 10.000 o tutte; predefinito 2000), anni della prima stampa (da/a), legalità in un formato, colori ammessi ("al massimo", più incolore), tipi (almeno uno), tentativi (5 … 30 o illimitati; predefinito 15), aiuti ogni N errori (predefinito 3, 0 = nessuno). Il gruppo esclude pedine, carte digitali e non ufficiali (deve essere legale in almeno un formato cartaceo). Valgono dalla partita successiva; il pannello mostra quante carte sono possibili.
+* Partita in corso salvata (`guess.game`, solo gli id) e statistiche (`guess.stats`: partite, % vinte, serie, record, tentativi per vittoria). Arrendersi o iniziarne un'altra a metà conta come sconfitta.
+* Logica pura e testata in `lib/features/guess_card/data/guess_logic.dart`, query in `guess_repository.dart`.
+
 ### Modulo 6: Scanner Carte (Priorità Bassa — Fase Finale)
 * **Pipeline di Riconoscimento:**
   1. Preview fotocamera con riquadro guida proporzionato a una carta MTG.
@@ -352,6 +360,7 @@ I riferimenti al catalogo sono "leggeri" (nessuna FK tra i due file): `scryfall_
 │   │   ├── players/       # Profili giocatori: mazzi, immagini, frasi, voce
 │   │   ├── market_trends/ # Dashboard rialzi/ribassi
 │   │   ├── web_hub/       # Browser in-app e link rapidi siti MTG
+│   │   ├── guess_card/    # Minigioco "Indovina la carta"
 │   │   └── scanner/       # Fotocamera + ML Kit OCR
 │   ├── shared/
 │   │   └── widgets/       # Componenti UI riutilizzabili (CardTile, ManaSymbols, ecc.)

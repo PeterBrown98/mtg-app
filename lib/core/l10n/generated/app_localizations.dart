@@ -3091,6 +3091,366 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Aggiungi in: {board}'**
   String addingTo(String board);
+
+  /// No description provided for @guessTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Indovina la carta'**
+  String get guessTitle;
+
+  /// No description provided for @homeGuess.
+  ///
+  /// In it, this message translates to:
+  /// **'Indovina'**
+  String get homeGuess;
+
+  /// No description provided for @guessInputHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivi il nome di una carta…'**
+  String get guessInputHint;
+
+  /// No description provided for @guessAttempts.
+  ///
+  /// In it, this message translates to:
+  /// **'Tentativo {count} di {max}'**
+  String guessAttempts(int count, int max);
+
+  /// No description provided for @guessAttemptsUnlimited.
+  ///
+  /// In it, this message translates to:
+  /// **'Tentativo {count}'**
+  String guessAttemptsUnlimited(int count);
+
+  /// No description provided for @guessAttrColors.
+  ///
+  /// In it, this message translates to:
+  /// **'Colori'**
+  String get guessAttrColors;
+
+  /// No description provided for @guessAttrManaValue.
+  ///
+  /// In it, this message translates to:
+  /// **'Mana'**
+  String get guessAttrManaValue;
+
+  /// No description provided for @guessAttrTypes.
+  ///
+  /// In it, this message translates to:
+  /// **'Tipo'**
+  String get guessAttrTypes;
+
+  /// No description provided for @guessAttrSubtypes.
+  ///
+  /// In it, this message translates to:
+  /// **'Sottotipi'**
+  String get guessAttrSubtypes;
+
+  /// No description provided for @guessAttrRarity.
+  ///
+  /// In it, this message translates to:
+  /// **'Rarità'**
+  String get guessAttrRarity;
+
+  /// No description provided for @guessAttrYear.
+  ///
+  /// In it, this message translates to:
+  /// **'Anno'**
+  String get guessAttrYear;
+
+  /// No description provided for @guessAttrPT.
+  ///
+  /// In it, this message translates to:
+  /// **'F/C'**
+  String get guessAttrPT;
+
+  /// No description provided for @guessAttrPopularity.
+  ///
+  /// In it, this message translates to:
+  /// **'EDHREC'**
+  String get guessAttrPopularity;
+
+  /// No description provided for @guessNextHint.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Prossimo aiuto dopo 1 errore} other{Prossimo aiuto dopo {count} errori}}'**
+  String guessNextHint(int count);
+
+  /// No description provided for @guessHintManaCost.
+  ///
+  /// In it, this message translates to:
+  /// **'Costo di mana'**
+  String get guessHintManaCost;
+
+  /// No description provided for @guessHintText.
+  ///
+  /// In it, this message translates to:
+  /// **'Testo'**
+  String get guessHintText;
+
+  /// No description provided for @guessHintFirstLetter.
+  ///
+  /// In it, this message translates to:
+  /// **'Inizia con «{letter}»'**
+  String guessHintFirstLetter(String letter);
+
+  /// No description provided for @guessWon.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Indovinata al primo colpo!} other{Indovinata in {count} tentativi!}}'**
+  String guessWon(int count);
+
+  /// No description provided for @guessLost.
+  ///
+  /// In it, this message translates to:
+  /// **'Era questa la carta'**
+  String get guessLost;
+
+  /// No description provided for @guessNewGame.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuova partita'**
+  String get guessNewGame;
+
+  /// No description provided for @guessGiveUp.
+  ///
+  /// In it, this message translates to:
+  /// **'Arrenditi'**
+  String get guessGiveUp;
+
+  /// No description provided for @guessGiveUpConfirm.
+  ///
+  /// In it, this message translates to:
+  /// **'Vuoi vedere la carta? La partita conta come persa.'**
+  String get guessGiveUpConfirm;
+
+  /// No description provided for @guessOpenCard.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri scheda'**
+  String get guessOpenCard;
+
+  /// No description provided for @guessEmptyPool.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna carta con queste impostazioni.\nAllarga i filtri.'**
+  String get guessEmptyPool;
+
+  /// No description provided for @guessAlready.
+  ///
+  /// In it, this message translates to:
+  /// **'Già tentata'**
+  String get guessAlready;
+
+  /// No description provided for @guessFirstGuess.
+  ///
+  /// In it, this message translates to:
+  /// **'Prova con una carta qualsiasi: ogni tentativo ti dice cosa ha in comune con quella nascosta.'**
+  String get guessFirstGuess;
+
+  /// No description provided for @guessSettingsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Impostazioni del gioco'**
+  String get guessSettingsTitle;
+
+  /// No description provided for @guessPoolSize.
+  ///
+  /// In it, this message translates to:
+  /// **'Carte più giocate (classifica EDHREC)'**
+  String get guessPoolSize;
+
+  /// No description provided for @guessPoolAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutte'**
+  String get guessPoolAll;
+
+  /// No description provided for @guessPoolTop.
+  ///
+  /// In it, this message translates to:
+  /// **'Prime {count}'**
+  String guessPoolTop(int count);
+
+  /// No description provided for @guessYears.
+  ///
+  /// In it, this message translates to:
+  /// **'Anno della prima stampa'**
+  String get guessYears;
+
+  /// No description provided for @guessYearsRange.
+  ///
+  /// In it, this message translates to:
+  /// **'dal {from} al {to}'**
+  String guessYearsRange(int from, int to);
+
+  /// No description provided for @guessFormat.
+  ///
+  /// In it, this message translates to:
+  /// **'Legali in'**
+  String get guessFormat;
+
+  /// No description provided for @guessFormatAny.
+  ///
+  /// In it, this message translates to:
+  /// **'Qualsiasi formato'**
+  String get guessFormatAny;
+
+  /// No description provided for @guessColors.
+  ///
+  /// In it, this message translates to:
+  /// **'Colori (al massimo questi)'**
+  String get guessColors;
+
+  /// No description provided for @guessTypes.
+  ///
+  /// In it, this message translates to:
+  /// **'Tipi (almeno uno; nessuno = tutti)'**
+  String get guessTypes;
+
+  /// No description provided for @guessMaxAttempts.
+  ///
+  /// In it, this message translates to:
+  /// **'Tentativi'**
+  String get guessMaxAttempts;
+
+  /// No description provided for @guessUnlimited.
+  ///
+  /// In it, this message translates to:
+  /// **'Illimitati'**
+  String get guessUnlimited;
+
+  /// No description provided for @guessHintEvery.
+  ///
+  /// In it, this message translates to:
+  /// **'Aiuti'**
+  String get guessHintEvery;
+
+  /// No description provided for @guessHintEveryOff.
+  ///
+  /// In it, this message translates to:
+  /// **'Disattivati'**
+  String get guessHintEveryOff;
+
+  /// No description provided for @guessHintEveryN.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Uno a ogni errore} other{Uno ogni {count} errori}}'**
+  String guessHintEveryN(int count);
+
+  /// No description provided for @guessPoolCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =0{Nessuna carta possibile} =1{1 carta possibile} other{{count} carte possibili}}'**
+  String guessPoolCount(int count);
+
+  /// No description provided for @guessSaveAndNew.
+  ///
+  /// In it, this message translates to:
+  /// **'Salva e nuova partita'**
+  String get guessSaveAndNew;
+
+  /// No description provided for @guessSettingsNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Le modifiche valgono dalla prossima partita.'**
+  String get guessSettingsNote;
+
+  /// No description provided for @guessStatsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Statistiche'**
+  String get guessStatsTitle;
+
+  /// No description provided for @guessStatsPlayed.
+  ///
+  /// In it, this message translates to:
+  /// **'Partite'**
+  String get guessStatsPlayed;
+
+  /// No description provided for @guessStatsWinRate.
+  ///
+  /// In it, this message translates to:
+  /// **'Vinte'**
+  String get guessStatsWinRate;
+
+  /// No description provided for @guessStatsStreak.
+  ///
+  /// In it, this message translates to:
+  /// **'Serie'**
+  String get guessStatsStreak;
+
+  /// No description provided for @guessStatsBest.
+  ///
+  /// In it, this message translates to:
+  /// **'Record'**
+  String get guessStatsBest;
+
+  /// No description provided for @guessStatsDistribution.
+  ///
+  /// In it, this message translates to:
+  /// **'Tentativi per vittoria'**
+  String get guessStatsDistribution;
+
+  /// No description provided for @guessStatsLost.
+  ///
+  /// In it, this message translates to:
+  /// **'Perse'**
+  String get guessStatsLost;
+
+  /// No description provided for @guessStatsReset.
+  ///
+  /// In it, this message translates to:
+  /// **'Azzera statistiche'**
+  String get guessStatsReset;
+
+  /// No description provided for @guessHelpTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Come si gioca'**
+  String get guessHelpTitle;
+
+  /// No description provided for @guessHelpIntro.
+  ///
+  /// In it, this message translates to:
+  /// **'Indovina la carta nascosta. Scrivi il nome di una carta qualsiasi: per ogni caratteristica vedi quanto si avvicina a quella nascosta.'**
+  String get guessHelpIntro;
+
+  /// No description provided for @guessHelpMatch.
+  ///
+  /// In it, this message translates to:
+  /// **'Uguale'**
+  String get guessHelpMatch;
+
+  /// No description provided for @guessHelpClose.
+  ///
+  /// In it, this message translates to:
+  /// **'Vicino: in parte in comune, o differenza piccola'**
+  String get guessHelpClose;
+
+  /// No description provided for @guessHelpMiss.
+  ///
+  /// In it, this message translates to:
+  /// **'Diverso'**
+  String get guessHelpMiss;
+
+  /// No description provided for @guessHelpArrows.
+  ///
+  /// In it, this message translates to:
+  /// **'La carta nascosta ha un valore più alto (↑) o più basso (↓). Per EDHREC un numero più basso vuol dire più giocata.'**
+  String get guessHelpArrows;
+
+  /// No description provided for @guessHelpHints.
+  ///
+  /// In it, this message translates to:
+  /// **'Dopo alcuni errori si sbloccano gli aiuti: illustrazione sfocata (sempre più nitida), costo di mana, testo e iniziale.'**
+  String get guessHelpHints;
+
+  /// No description provided for @guessYearsAny.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti gli anni'**
+  String get guessYearsAny;
 }
 
 class _AppLocalizationsDelegate
