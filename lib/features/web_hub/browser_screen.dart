@@ -56,13 +56,16 @@ class _BrowserScreenState extends ConsumerState<BrowserScreen> {
     super.initState();
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..enableZoom(true)
       ..setNavigationDelegate(NavigationDelegate(
         onProgress: (p) => mounted ? setState(() => _progress = p / 100) : null,
         onUrlChange: (change) {
           final url = change.url;
           if (url != null && mounted) _setUrl(Uri.parse(url));
+          _allowPinchZoom();
         },
         onPageFinished: (_) async {
+          _allowPinchZoom();
           final title = await _controller.getTitle();
           if (mounted) setState(() => _title = title ?? '');
         },
@@ -82,6 +85,24 @@ class _BrowserScreenState extends ConsumerState<BrowserScreen> {
       _setUrl(widget.initialUri);
       _controller.loadRequest(widget.initialUri);
     }
+  }
+
+  /// Molti siti per mobile bloccano lo zoom nel meta viewport (`user-scalable=no`,
+  /// `maximum-scale=1`): lo si riscrive per permettere lo zoom con due dita.
+  void _allowPinchZoom() {
+    _controller.runJavaScript('''
+      (function () {
+        var content = 'width=device-width, initial-scale=1, minimum-scale=0.5, maximum-scale=5, user-scalable=yes';
+        var metas = document.querySelectorAll('meta[name="viewport"]');
+        if (metas.length === 0) {
+          var m = document.createElement('meta');
+          m.name = 'viewport';
+          (document.head || document.documentElement).appendChild(m);
+          metas = [m];
+        }
+        for (var i = 0; i < metas.length; i++) metas[i].setAttribute('content', content);
+      })();
+    ''').catchError((_) {});
   }
 
   void _close() => context.canPop() ? context.pop() : context.go(Routes.webHub);
