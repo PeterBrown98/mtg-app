@@ -46,7 +46,7 @@ class WebHubScreen extends StatelessWidget {
           return Card(
             clipBehavior: Clip.antiAlias,
             child: InkWell(
-              onTap: () => context.push(Routes.browse(Uri.parse(site.url))),
+              onTap: () => context.go(Routes.browse(Uri.parse(site.url))),
               child: Padding(
                 padding: const EdgeInsets.all(14),
                 child: Column(

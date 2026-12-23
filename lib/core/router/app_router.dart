@@ -43,11 +43,12 @@ abstract final class Routes {
   static const trends = '/home/trends';
   static const webHub = '/home/web';
   static const guess = '/home/guess';
-  static const browser = '/browser';
+  static const browser = '/home/web/browse';
   static const game = '/game';
   static const scanner = '/scanner';
 
-  /// Browser integrato sull'URL indicato.
+  /// Browser integrato sull'URL indicato (nella tab Home; da aprire con `context.go`,
+  /// così si riusa la stessa pagina e le altre tab restano come sono).
   static String browse(Uri uri) => '$browser?url=${Uri.encodeComponent(uri.toString())}';
 
   /// Scheda carta dentro la tab indicata da [base]; [printingId] seleziona la stampa iniziale.
@@ -111,10 +112,6 @@ GoRouter router(Ref ref) {
       // Schermate a tutto schermo, fuori dalla barra di navigazione.
       GoRoute(path: Routes.game, builder: (_, _) => const GameScreen()),
       GoRoute(path: Routes.scanner, builder: (_, _) => const ScannerScreen()),
-      GoRoute(
-        path: Routes.browser,
-        builder: (_, state) => BrowserScreen(initialUri: Uri.parse(state.uri.queryParameters['url'] ?? 'https://scryfall.com')),
-      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell),
         branches: [
@@ -136,7 +133,20 @@ GoRouter router(Ref ref) {
                   ],
                 ),
                 GoRoute(path: 'trends', builder: (_, _) => const TrendsScreen()),
-                GoRoute(path: 'web', builder: (_, _) => const WebHubScreen()),
+                GoRoute(
+                  path: 'web',
+                  builder: (_, _) => const WebHubScreen(),
+                  routes: [
+                    // Browser dentro la tab Home: la barra resta visibile e, cambiando tab,
+                    // il sito resta aperto (es. EDHREC accanto al mazzo in costruzione).
+                    GoRoute(
+                      path: 'browse',
+                      builder: (_, state) => BrowserScreen(
+                        initialUri: Uri.parse(state.uri.queryParameters['url'] ?? 'https://scryfall.com'),
+                      ),
+                    ),
+                  ],
+                ),
                 GoRoute(path: 'guess', builder: (_, _) => const GuessScreen()),
               ],
             ),

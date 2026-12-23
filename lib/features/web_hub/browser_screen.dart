@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../core/router/app_router.dart';
 
 /// Browser integrato minimale: indietro, copia URL, apri nel browser di sistema, chiudi.
 /// "Apri nel browser" è il ripiego per i siti che bloccano le WebView (es. Cloudflare).
@@ -41,11 +42,24 @@ class _BrowserScreenState extends State<BrowserScreen> {
       ..loadRequest(widget.initialUri);
   }
 
+  @override
+  void didUpdateWidget(BrowserScreen old) {
+    super.didUpdateWidget(old);
+    // Nuovo link aperto mentre il browser era già aperto: si carica nella stessa pagina.
+    if (widget.initialUri != old.initialUri) {
+      _current = widget.initialUri;
+      _title = '';
+      _controller.loadRequest(widget.initialUri);
+    }
+  }
+
+  void _close() => context.canPop() ? context.pop() : context.go(Routes.webHub);
+
   Future<void> _back() async {
     if (await _controller.canGoBack()) {
       await _controller.goBack();
     } else if (mounted) {
-      context.pop();
+      _close();
     }
   }
 
@@ -90,7 +104,7 @@ class _BrowserScreenState extends State<BrowserScreen> {
             IconButton(
               tooltip: l10n.close,
               icon: const Icon(Icons.close_rounded),
-              onPressed: () => context.pop(),
+              onPressed: _close,
             ),
           ],
           bottom: PreferredSize(

@@ -253,7 +253,7 @@ class _PricesAndActions extends ConsumerWidget {
   final String displayName;
 
   /// Apre il link nel browser integrato.
-  void _open(BuildContext context, Uri uri) => context.push(Routes.browse(uri));
+  void _open(BuildContext context, Uri uri) => context.go(Routes.browse(uri));
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

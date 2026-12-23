@@ -289,6 +289,7 @@ I riferimenti al catalogo sono "leggeri" (nessuna FK tra i due file): `scryfall_
   * **CardTrader** (`https://www.cardtrader.com/it`)
 * **Navigazione Contestuale:**
   * Dalla scheda di una carta: apertura diretta su EDHREC (`https://edhrec.com/route/?cc={nome}`, vedi §5). Per i comandanti si costruisce `edhrec.com/commanders/<slug>` dal nome (minuscolo, spazi → `-`, rimozione punteggiatura/apostrofi; per le coppie partner `<slug1>-<slug2>`).
+  * Il browser integrato è una pagina della tab Home (`/home/web/browse?url=…`), non a tutto schermo: la barra di navigazione resta visibile e, cambiando tab, il sito resta aperto dov'era (es. EDHREC nella Home e il mazzo nella tab Mazzi). I link si aprono con `go`: un nuovo link riusa la stessa pagina.
   * Dal browser integrato: barra superiore minimale con pulsante "Indietro", "Copia URL", "Apri nel browser di sistema" e "Chiudi". Il pulsante "Apri nel browser di sistema" è il fallback per i siti che bloccano le WebView (es. protezione Cloudflare su Cardmarket).
 
 ### Modulo 7: Giocatori & Reazioni (Lifetap personalizzato)
@@ -385,7 +386,7 @@ Sviluppa il progetto seguendo rigorosamente queste fasi, verificando che ogni fa
 > **Stato (2026-12-04):** Fasi 0–7 implementate (fase 7 — Giocatori & Reazioni — in prova sul dispositivo). Pipeline in produzione su GitHub Actions; app testata su Android (OnePlus, Android 15). Scanner e browser integrato verificati sul dispositivo (lo scanner in release richiede le regole R8 `-keep` per ML Kit in `android/app/proguard-rules.pro`). I trend di prezzo si popolano man mano che la pipeline accumula storico.
 >
 > **Scelte di implementazione rilevanti:**
-> * La scheda carta è registrata in ogni tab (`/<tab>/card/:id`) per non cambiare tab quando la si apre; partita, scanner e browser sono rotte a tutto schermo fuori dalla barra di navigazione.
+> * La scheda carta è registrata in ogni tab (`/<tab>/card/:id`) per non cambiare tab quando la si apre; partita e scanner sono rotte a tutto schermo fuori dalla barra di navigazione; il browser sta nella tab Home.
 > * La partita in corso è salvata nelle preferenze (JSON) e sopravvive alla chiusura dell'app; annulla fino a 50 azioni.
 > * Contatori del Lifetap estensibili tramite il registry `kPlayerCounters` (`lib/features/lifetap/model/counters.dart`).
 > * CSV collezione: import di Moxfield/ManaBox (per Scryfall ID, set+numero o nome), export in formato Moxfield con colonna aggiuntiva `Scryfall ID`.
